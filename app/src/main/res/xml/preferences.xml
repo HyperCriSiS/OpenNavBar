@@ -53,7 +53,7 @@
 			app:title="Button Padding"
 			app:min="0"
 			android:max="50"
-			app:defaultValue="20"
+			app:defaultValue="10"
 			app:showSeekBarValue="true" />
 
 	</PreferenceCategory>
@@ -187,6 +187,15 @@
 			app:showSeekBarValue="true"
 			app:dependency="require_slide_gesture" />
 
+	</PreferenceCategory>
+
+	<PreferenceCategory app:title="Haptic Feedback">
+
+		<SwitchPreferenceCompat
+			app:key="enable_haptic"
+			app:title="Enable haptic feedback"
+			app:summary="Vibrate when pressing navigation buttons"
+			app:defaultValue="false" />
 	</PreferenceCategory>
 
 </PreferenceScreen>

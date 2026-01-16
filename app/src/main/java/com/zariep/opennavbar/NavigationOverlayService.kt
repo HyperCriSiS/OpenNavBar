@@ -24,12 +24,15 @@ import android.widget.LinearLayout
 import androidx.core.app.NotificationCompat
 import androidx.preference.PreferenceManager
 import android.view.accessibility.AccessibilityWindowInfo
+import android.os.VibrationEffect
+import android.os.Vibrator
 
 class NavigationOverlayService : AccessibilityService(),
 	SharedPreferences.OnSharedPreferenceChangeListener {
 
 	private lateinit var windowManager: WindowManager
 	private lateinit var prefs: SharedPreferences
+	private lateinit var vibrator: Vibrator
 
 	private var overlayView: View? = null
 	private var revealZoneView: View? = null
@@ -55,15 +58,14 @@ class NavigationOverlayService : AccessibilityService(),
 		super.onServiceConnected()
 		windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
 		prefs = PreferenceManager.getDefaultSharedPreferences(this)
-		
-		// --- ADD THIS BLOCK ---
+		vibrator = getSystemService(Vibrator::class.java)
+
 		// Check if nav_width is already set. If not, set it to screen width.
 		if (!prefs.contains("nav_width")) {
 			val displayMetrics = resources.displayMetrics
 			val screenWidth = displayMetrics.widthPixels
 			prefs.edit().putInt("nav_width", screenWidth).apply()
 		}
-		// ----------------------
 
 		currentOrientation = resources.configuration.orientation
 		prefs.registerOnSharedPreferenceChangeListener(this)
@@ -74,6 +76,18 @@ class NavigationOverlayService : AccessibilityService(),
 		showOverlay()
 		showRevealZone()
 	}
+
+	private fun performHapticFeedback(duration: Long = 50) {
+		if (!prefs.getBoolean("enable_haptic", true)) return
+		
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+			vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
+		} else {
+			@Suppress("DEPRECATION")
+			vibrator.vibrate(duration)
+		}
+	}
+
 
 	override fun onDestroy() {
 		super.onDestroy()
@@ -86,7 +100,7 @@ class NavigationOverlayService : AccessibilityService(),
 
 	override fun onAccessibilityEvent(event: AccessibilityEvent?) {
 		// Only run logic when windows change (keyboard appearing/disappearing)
-		if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || 
+		if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
 			event?.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
 			
 			val isKeyboardVisible = checkIsKeyboardVisible()
@@ -101,7 +115,7 @@ class NavigationOverlayService : AccessibilityService(),
 		if (isKeyboardVisible && hideOnKeyboardEnabled) {
 			// Keyboard is active and user wants it hidden
 			if (!isHidden) {
-				hideOverlay() 
+				hideOverlay()
 			}
 			if (revealZoneView == null) {
 				showRevealZone()
@@ -120,7 +134,7 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun checkIsKeyboardVisible(): Boolean {
-		val windowList = windows 
+		val windowList = windows
 		for (window in windowList) {
 			if (window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
 				return true
@@ -135,7 +149,7 @@ class NavigationOverlayService : AccessibilityService(),
 			currentOrientation = newConfig.orientation
 			// Re-draw both to handle gravity/position changes
 			updateOverlayLive()
-			showRevealZone() 
+			showRevealZone()
 		}
 	}
 
@@ -157,7 +171,7 @@ class NavigationOverlayService : AccessibilityService(),
 		)
 
 		windowManager.addView(overlayView, params)
-		updateOverlayLive() 
+		updateOverlayLive()
 	}
 
 	private fun updateOverlayLive() {
@@ -173,13 +187,13 @@ class NavigationOverlayService : AccessibilityService(),
 			val params = view.layoutParams as WindowManager.LayoutParams
 
 			val screenWidth = resources.displayMetrics.widthPixels
-			val prefWidth = prefs.getInt("nav_width", screenWidth) 
+			val prefWidth = prefs.getInt("nav_width", screenWidth)
 			val prefHeight = prefs.getInt("nav_height", 100)
 			val prefPadding = prefs.getInt("button_padding", 10)
 
 			if (isLandscape) {
-				params.width = prefHeight 
-				params.height = prefWidth 
+				params.width = prefHeight
+				params.height = prefWidth
 				params.gravity = Gravity.END or Gravity.CENTER_VERTICAL
 			} else {
 				params.width = prefWidth
@@ -366,6 +380,7 @@ class NavigationOverlayService : AccessibilityService(),
 			else -> return
 		}
 
+		performHapticFeedback(70)
 		performGlobalAction(globalAction)
 		scheduleAutoHide()
 	}
@@ -400,7 +415,7 @@ class NavigationOverlayService : AccessibilityService(),
 				lp.width = LinearLayout.LayoutParams.MATCH_PARENT
 				lp.height = 0
 				lp.weight = 1f
-				lp.setMargins(0, 2, 0, 2) 
+				lp.setMargins(0, 2, 0, 2)
 			} else {
 				lp.width = 0
 				lp.height = LinearLayout.LayoutParams.MATCH_PARENT
@@ -443,9 +458,23 @@ class NavigationOverlayService : AccessibilityService(),
 		orderedViews.forEach { container.addView(it) }
 
 		// Click Listeners
-		backButton.setOnClickListener { performGlobalAction(GLOBAL_ACTION_BACK); scheduleAutoHide() }
-		homeButton.setOnClickListener { performGlobalAction(GLOBAL_ACTION_HOME); scheduleAutoHide() }
-		recentButton.setOnClickListener { performGlobalAction(GLOBAL_ACTION_RECENTS); scheduleAutoHide() }
+		backButton.setOnClickListener {
+			performHapticFeedback()
+			performGlobalAction(GLOBAL_ACTION_BACK)
+			scheduleAutoHide()
+		}
+
+		homeButton.setOnClickListener {
+			performHapticFeedback()
+			performGlobalAction(GLOBAL_ACTION_HOME)
+			scheduleAutoHide()
+		}
+
+		recentButton.setOnClickListener {
+			performHapticFeedback()
+			performGlobalAction(GLOBAL_ACTION_RECENTS)
+			scheduleAutoHide()
+		}
 
 		// Long Press
 		backButton.setOnLongClickListener { handleLongPress("back"); true }
@@ -459,8 +488,8 @@ class NavigationOverlayService : AccessibilityService(),
 		fun load(icon: ImageView, key: String, defaultDrawable: Int) {
 			val path = prefs.getString(key, null)
 			if (path != null) {
-				BitmapFactory.decodeFile(path)?.let { 
-					icon.setImageBitmap(it) 
+				BitmapFactory.decodeFile(path)?.let {
+					icon.setImageBitmap(it)
 				} ?: run {
 					icon.setImageResource(defaultDrawable)
 				}
@@ -477,11 +506,11 @@ class NavigationOverlayService : AccessibilityService(),
 	private val updateHandler = Handler(Looper.getMainLooper())
 	override fun onSharedPreferenceChanged(shred: SharedPreferences, key: String?) {
 		updateHandler.removeCallbacksAndMessages(null)
-		updateHandler.postDelayed({ 
+		updateHandler.postDelayed({
 			if (key == "auto_hide_enabled" || key == "mask_custom_images") {
 				showRevealZone()
 			}
-			updateOverlayLive() 
+			updateOverlayLive()
 		}, 50)
 	}
 

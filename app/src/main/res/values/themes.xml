@@ -12,4 +12,7 @@
 		<item name="colorTertiary">#757575</item>
 		<item name="colorOnTertiary">#EEEEEE</item>
 	</style>
+	<style name="ToolbarTheme" parent="ThemeOverlay.Material3.Dark.ActionBar">
+		<item name="colorControlNormal">?attr/colorOnPrimary</item>
+	</style>
 </resources>

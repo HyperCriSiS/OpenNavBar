@@ -10,9 +10,8 @@
 		android:layout_width="match_parent"
 		android:layout_height="?attr/actionBarSize"
 		android:background="?attr/colorPrimary"
-		android:elevation="4dp"
-		app:titleTextColor="@android:color/white"
-		app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
+		android:theme="@style/ToolbarTheme"
+		app:titleTextColor="?attr/colorOnPrimary" />
 
 	<FrameLayout
 		android:id="@+id/settings_container"

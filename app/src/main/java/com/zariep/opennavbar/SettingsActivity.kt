@@ -13,9 +13,15 @@ class SettingsActivity : AppCompatActivity() {
 		val toolbar = findViewById<Toolbar>(R.id.settings_toolbar)
 		setSupportActionBar(toolbar)
 
-		supportActionBar?.title = "OpenNavBar Settings"
+		val onPrimaryColor = com.google.android.material.color.MaterialColors
+			.getColor(toolbar, com.google.android.material.R.attr.colorOnPrimary)
 
 		supportActionBar?.setDisplayHomeAsUpEnabled(true)
+		toolbar.navigationIcon?.setTint(onPrimaryColor)
+
+		toolbar.overflowIcon?.setTint(onPrimaryColor)
+
+		toolbar.setNavigationOnClickListener { finish() }
 		toolbar.setNavigationOnClickListener { finish() }
 
 		if (savedInstanceState == null) {

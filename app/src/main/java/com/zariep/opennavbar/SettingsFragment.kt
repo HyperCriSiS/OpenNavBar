@@ -105,8 +105,8 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
 		AlertDialog.Builder(requireContext())
 			.setTitle(
-				"${buttonType.replaceFirstChar { 
-					if (it.isLowerCase()) it.titlecase() else it.toString() 
+				"${buttonType.replaceFirstChar {
+					if (it.isLowerCase()) it.titlecase() else it.toString()
 				}} Button Image"
 			)
 
@@ -188,15 +188,20 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 	}
 
 	private fun showHelp() {
-		val wikiUrl = "https://codeberg.org/user/project/wiki/?action=_pages"
+		val wikiUrl = "https://codeberg.org/itszariep/OpenNavBar/wiki/?action=_pages"
 
 		AlertDialog.Builder(requireContext())
 			.setTitle("Help")
-			.setMessage("OpenNavBar Settings\n\n" +
-					"• Customize the appearance and behavior of your navigation bar\n" +
-					"• Set custom images for each button\n" +
-					"• Configure long press actions\n" +
-					"• Enable auto-hide features")
+			.setMessage(
+				"OpenNavBar\n\n" +
+				"• Customize the appearance and behavior of your navigation bar\n" +
+				"• Set custom images for each button\n" +
+				"• Configure long press actions\n" +
+				"• Enable auto-hide features\n\n" +
+				"If buttons stop working after an update, please go to app info, " +
+				"force stop and re-activate the accessibility service."
+			)
+
 			.setPositiveButton("OK", null)
 			.setNeutralButton("Open Wiki") { _, _ ->
 				val intent = Intent(Intent.ACTION_VIEW, Uri.parse(wikiUrl))
@@ -215,7 +220,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 	}
 
 	private fun showAbout() {
-		val sourceUrl = "https://codeberg.org/user/project"
+		val sourceUrl = "https://codeberg.org/itszariep/OpenNavBar"
 		val version = getAppVersion()
 
 		AlertDialog.Builder(requireContext())
@@ -265,13 +270,13 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 		findPreference<Preference>("button_color")?.summary = String.format("#%08X", btnColor)
 
 		// Image statuses
-		findPreference<Preference>("pick_back_image")?.summary = 
+		findPreference<Preference>("pick_back_image")?.summary =
 			if (prefs?.getString("back_image_path", null) != null) "Custom image set" else "Using default"
 
-		findPreference<Preference>("pick_home_image")?.summary = 
+		findPreference<Preference>("pick_home_image")?.summary =
 			if (prefs?.getString("home_image_path", null) != null) "Custom image set" else "Using default"
 
-		findPreference<Preference>("pick_recent_image")?.summary = 
+		findPreference<Preference>("pick_recent_image")?.summary =
 			if (prefs?.getString("recent_image_path", null) != null) "Custom image set" else "Using default"
 	}
 
