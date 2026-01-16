@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout 
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:padding="32dp"
+	android:background="?android:attr/windowBackground"
+	tools:context=".MainActivity">
+
+	<TextView
+		android:id="@+id/titleText"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:text="OpenNavBar"
+		android:textSize="28sp"
+		android:letterSpacing="-0.02"
+		android:textColor="?attr/colorOnSurface"
+		android:fontFamily="sans-serif-medium"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent" />
+
+	<TextView
+		android:id="@+id/statusText"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
+		android:text="System Configuration"
+		android:textAllCaps="true"
+		android:textSize="12sp"
+		android:letterSpacing="0.1"
+		android:textColor="?attr/colorOutline"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/titleText" />
+
+	<com.google.android.material.card.MaterialCardView
+		android:id="@+id/permissionsCard"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="32dp"
+		app:cardElevation="0dp"
+		app:strokeWidth="1dp"
+		app:strokeColor="?attr/colorOutlineVariant"
+		app:cardBackgroundColor="@android:color/transparent"
+		app:cardCornerRadius="16dp"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/statusText">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:padding="20dp">
+
+			<RelativeLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginBottom="24dp">
+
+				<LinearLayout
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_alignParentStart="true"
+					android:layout_centerVertical="true"
+					android:layout_toStartOf="@id/grantOverlayButton"
+					android:orientation="vertical">
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:text="Screen Overlay"
+						android:textColor="?attr/colorOnSurface"
+						android:textSize="16sp" />
+
+					<TextView
+						android:id="@+id/overlayStatus"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:alpha="0.6"
+						android:text="Inactive"
+						android:textColor="?attr/colorOnSurface"
+						android:textSize="13sp" />
+				</LinearLayout>
+
+				<Button
+					android:id="@+id/grantOverlayButton"
+					style="@style/Widget.Material3.Button.TonalButton"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_alignParentEnd="true"
+					android:text="Setup" />
+			</RelativeLayout>
+
+			<RelativeLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginBottom="24dp">
+
+				<LinearLayout
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_centerVertical="true"
+					android:orientation="vertical">
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:text="Notifications"
+						android:textColor="?attr/colorOnSurface"
+						android:textSize="16sp" />
+
+					<TextView
+						android:id="@+id/notificationStatus"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:alpha="0.6"
+						android:text="Inactive"
+						android:textColor="?attr/colorOnSurface"
+						android:textSize="13sp" />
+				</LinearLayout>
+
+				<Button
+					android:id="@+id/grantNotificationButton"
+					style="@style/Widget.Material3.Button.TonalButton"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_alignParentEnd="true"
+					android:text="Setup" />
+			</RelativeLayout>
+
+			<RelativeLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content">
+
+				<LinearLayout
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_centerVertical="true"
+					android:orientation="vertical">
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:text="Accessibility"
+						android:textColor="?attr/colorOnSurface"
+						android:textSize="16sp" />
+
+					<TextView
+						android:id="@+id/accessibilityStatus"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:alpha="0.6"
+						android:text="Off"
+						android:textColor="?attr/colorOnSurface"
+						android:textSize="13sp" />
+				</LinearLayout>
+
+				<Button
+					android:id="@+id/enableServiceButton"
+					style="@style/Widget.Material3.Button.TonalButton"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_alignParentEnd="true"
+					android:text="Enable" />
+			</RelativeLayout>
+		</LinearLayout>
+	</com.google.android.material.card.MaterialCardView>
+
+	<Button
+		android:id="@+id/settingsButton"
+		style="@style/Widget.Material3.Button"
+		android:layout_width="0dp"
+		android:layout_height="60dp"
+		android:layout_marginTop="32dp"
+		android:text="Customization Settings"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/permissionsCard" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

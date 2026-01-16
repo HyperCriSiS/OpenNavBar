@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string-array name="theme_entries">
+		<item>Follow System</item>
+		<item>Light</item>
+		<item>Dark</item>
+	</string-array>
+
+	<string-array name="theme_values">
+		<item>system</item>
+		<item>light</item>
+		<item>dark</item>
+	</string-array>
+
+		<string-array name="long_press_actions">
+		<item>None</item>
+		<item>Take Screenshot</item>
+		<item>Open Notifications</item>
+		<item>Quick Settings</item>
+		<item>Power Menu</item>
+		<item>App Menu (Android 11+)</item>
+		<item>Split Screen</item>
+		<item>Lock Screen</item>
+	</string-array>
+
+	<string-array name="long_press_values">
+		<item>none</item>
+		<item>screenshot</item>
+		<item>notifications</item>
+		<item>quick_settings</item>
+		<item>power_menu</item>
+		<item>app_menu</item>
+		<item>split_screen</item>
+		<item>lock_screen</item>
+	</string-array>
+
+</resources>

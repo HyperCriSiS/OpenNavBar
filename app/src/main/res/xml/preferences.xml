@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto">
+
+	<!-- ========================= -->
+	<!-- Appearance -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="Appearance">
+
+		<ListPreference
+			app:key="theme_mode"
+			app:title="Theme"
+			app:entries="@array/theme_entries"
+			app:entryValues="@array/theme_values"
+			app:defaultValue="system"
+			app:useSimpleSummaryProvider="true" />
+
+		<Preference
+			app:key="background_color"
+			app:title="Background Color"
+			app:summary="#CC000000" />
+
+		<Preference
+			app:key="button_color"
+			app:title="Button Color"
+			app:summary="#FFFFFFFF" />
+
+	</PreferenceCategory>
+
+	<!-- ========================= -->
+	<!-- Size and Position -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="Size &amp; Position">
+
+		<SeekBarPreference
+			app:key="nav_width"
+			app:title="Navigation Bar Width"
+			app:min="200"
+			android:max="1500"
+			app:defaultValue="500"
+			app:showSeekBarValue="true" />
+
+		<SeekBarPreference
+			app:key="nav_height"
+			app:title="Navigation Bar Height"
+			app:min="20"
+			android:max="300"
+			app:defaultValue="120"
+			app:showSeekBarValue="true" />
+
+		<SeekBarPreference
+			app:key="button_padding"
+			app:title="Button Padding"
+			app:min="0"
+			android:max="50"
+			app:defaultValue="20"
+			app:showSeekBarValue="true" />
+
+	</PreferenceCategory>
+
+	<!-- ========================= -->
+	<!-- Button Layout -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="Button Layout">
+
+		<SwitchPreferenceCompat
+			app:key="swap_back_recent"
+			app:title="Swap Back and Recent"
+			app:summary="Place Recent button on left and Back on right"
+			app:defaultValue="false" />
+
+		<SwitchPreferenceCompat
+			app:key="swap_landscape"
+			app:title="Swap in Landscape"
+			app:summary="Automatically swap buttons when in landscape mode"
+			app:defaultValue="false" />
+
+	</PreferenceCategory>
+
+	<!-- ========================= -->
+	<!-- Button Images -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="Button Images">
+
+		<SwitchPreferenceCompat
+				app:key="mask_custom_images"
+				app:title="Mask custom images"
+				app:summary="Apply 'Button Color' to imported icons (Monochrome). Turn off to keep original icon colors."
+				app:defaultValue="true" />
+
+		<Preference
+			app:key="pick_back_image"
+			app:title="Back Button Image"
+			app:summary="Using default" />
+
+		<Preference
+			app:key="pick_home_image"
+			app:title="Home Button Image"
+			app:summary="Using default" />
+
+		<Preference
+			app:key="pick_recent_image"
+			app:title="Recent Apps Button Image"
+			app:summary="Using default" />
+
+	</PreferenceCategory>
+
+	<!-- ========================= -->
+	<!-- Long Press Actions -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="Long Press Actions">
+
+		<SwitchPreferenceCompat
+			app:key="enable_long_press"
+			app:title="Enable long press actions"
+			app:summary="Perform special actions when holding buttons"
+			app:defaultValue="true" />
+
+		<ListPreference
+			app:key="long_press_back"
+			app:title="Back button long press"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="notifications"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_long_press" />
+
+		<ListPreference
+			app:key="long_press_home"
+			app:title="Home button long press"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="app_menu"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_long_press" />
+
+		<ListPreference
+			app:key="long_press_recent"
+			app:title="Recent button long press"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="screenshot"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_long_press" />
+
+	</PreferenceCategory>
+
+	<!-- ========================= -->
+	<!-- Auto Hide -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="Auto Hide">
+
+		<SwitchPreferenceCompat
+			app:key="auto_hide_enabled"
+			app:title="Auto hide navigation bar"
+			app:summary="Hide navigation bar when not in use"
+			app:defaultValue="false" />
+
+		<SwitchPreferenceCompat
+			app:key="hide_on_keyboard"
+			app:title="Hide when keyboard appears"
+			app:summary="Automatically hide the bar while typing, even if auto-hide is off"
+			app:defaultValue="true" />
+
+		<SeekBarPreference
+			app:key="auto_hide_delay"
+			app:title="Auto hide delay"
+			app:defaultValue="3000"
+			app:min="1000"
+			android:max="10000"
+			app:showSeekBarValue="true"
+			app:dependency="auto_hide_enabled" />
+
+		<SwitchPreferenceCompat
+			app:key="require_slide_gesture"
+			app:title="Require slide to reveal"
+			app:summary="Drag from edge to show navigation bar (prevents accidental touches)"
+			app:defaultValue="true"
+			app:dependency="auto_hide_enabled" />
+
+		<SeekBarPreference
+			app:key="slide_threshold"
+			app:title="Slide distance required"
+			app:defaultValue="30"
+			app:min="10"
+			android:max="100"
+			app:showSeekBarValue="true"
+			app:dependency="require_slide_gesture" />
+
+	</PreferenceCategory>
+
+</PreferenceScreen>

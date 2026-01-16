@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<style name="Theme.CustomNav" parent="Theme.Material3.DayNight.NoActionBar">
+		<!-- Fallback colors for Android 11 and below -->
+		<item name="android:windowBackground">#EEEEEE</item>
+		<item name="colorPrimary">#212121</item>
+		<item name="colorOnPrimary">#EEEEEE</item>
+		<item name="colorOnSurface">#212121</item>
+		<item name="colorOutline">#757575</item>
+		<item name="colorSecondary">#212121</item>
+		<item name="colorOnSecondary">#EEEEEE</item>
+		<item name="colorTertiary">#757575</item>
+		<item name="colorOnTertiary">#EEEEEE</item>
+	</style>
+</resources>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/navContainer"
+	android:layout_width="wrap_content"
+	android:layout_height="wrap_content"
+	android:background="#CC000000"
+	android:orientation="horizontal">
+
+	<FrameLayout
+		android:id="@+id/backButton"
+		android:layout_width="0dp"
+		android:layout_height="match_parent"
+		android:layout_weight="1"
+		android:background="?android:attr/selectableItemBackgroundBorderless"
+		android:clickable="true"
+		android:focusable="true">
+
+		<ImageView
+			android:id="@+id/backIcon"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_back"
+			android:contentDescription="Back" />
+	</FrameLayout>
+
+	<FrameLayout
+		android:id="@+id/homeButton"
+		android:layout_width="0dp"
+		android:layout_height="match_parent"
+		android:layout_weight="1"
+		android:background="?android:attr/selectableItemBackgroundBorderless"
+		android:clickable="true"
+		android:focusable="true">
+
+		<ImageView
+			android:id="@+id/homeIcon"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_home"
+			android:contentDescription="Home" />
+	</FrameLayout>
+
+	<FrameLayout
+		android:id="@+id/recentButton"
+		android:layout_width="0dp"
+		android:layout_height="match_parent"
+		android:layout_weight="1"
+		android:background="?android:attr/selectableItemBackgroundBorderless"
+		android:clickable="true"
+		android:focusable="true">
+
+		<ImageView
+			android:id="@+id/recentIcon"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_recent"
+			android:contentDescription="Recent Apps" />
+	</FrameLayout>
+
+</LinearLayout>
