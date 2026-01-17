@@ -2,7 +2,8 @@
 <resources>
 	<style name="Theme.CustomNav" parent="Theme.Material3.DayNight.NoActionBar">
 		<!-- Fallback colors for Android 11 and below -->
-		<item name="android:windowBackground">#EEEEEE</item>
+		<item name="android:windowBackground">@color/window_background</item>
+		<item name="android:colorBackground">@color/window_background</item>
 		<item name="colorPrimary">#212121</item>
 		<item name="colorOnPrimary">#EEEEEE</item>
 		<item name="colorOnSurface">#212121</item>
