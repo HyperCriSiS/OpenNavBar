@@ -38,8 +38,64 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 		}
 	}
 
+	private fun getMinApiForAction(action: String): Int {
+		return when (action) {
+			// Android 9+
+			"lock_screen", "screenshot" -> 28 
+			// Android 12+
+			"all_apps" -> 31
+			// Android 15+
+			"media_play_pause", "system_menu" -> 35
+			else -> 1
+		}
+	}
+
+	private fun filterActionsByApiLevel(listPreference: ListPreference, apiLevel: Int) {
+		val entries = resources.getStringArray(R.array.long_press_actions).toMutableList()
+		val values = resources.getStringArray(R.array.long_press_values).toMutableList()
+
+		val itemsToRemove = mutableListOf<Int>()
+
+		values.forEachIndexed { index, value ->
+			val minApiRequired = getMinApiForAction(value)
+			if (apiLevel < minApiRequired) {
+				itemsToRemove.add(index)
+			}
+		}
+
+		itemsToRemove.sortedDescending().forEach { index ->
+			entries.removeAt(index)
+			values.removeAt(index)
+		}
+
+		listPreference.entries = entries.toTypedArray()
+		listPreference.entryValues = values.toTypedArray()
+	}
+
+	private fun removeIncompatiblePreferences() {
+		val currentApiLevel = android.os.Build.VERSION.SDK_INT
+
+		// Get all action preferences that need filtering
+		val actionPreferences = listOf(
+			"long_press_back",
+			"long_press_home",
+			"long_press_recent",
+			"slide_back",
+			"slide_home",
+			"slide_recent"
+		)
+
+		actionPreferences.forEach { prefKey ->
+			findPreference<ListPreference>(prefKey)?.let { listPref ->
+				filterActionsByApiLevel(listPref, currentApiLevel)
+			}
+		}
+	}
+
 	override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
 		setPreferencesFromResource(R.xml.preferences, rootKey)
+
+		removeIncompatiblePreferences()
 
 		findPreference<Preference>("pick_back_image")?.setOnPreferenceClickListener {
 			showImageActionDialog("back")
@@ -240,6 +296,10 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
 	private fun updateSummaries() {
 		val prefs = preferenceManager.sharedPreferences
+
+		// Slide action threshold
+		val slideActionThreshold = prefs?.getInt("slide_action_threshold", 50) ?: 50
+		findPreference<SeekBarPreference>("slide_action_threshold")?.summary = "${slideActionThreshold} dp"
 
 		// Width
 		val width = prefs?.getInt("nav_width", 300) ?: 300

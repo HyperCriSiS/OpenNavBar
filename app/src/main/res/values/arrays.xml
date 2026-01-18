@@ -12,26 +12,38 @@
 		<item>dark</item>
 	</string-array>
 
-		<string-array name="long_press_actions">
+	<string-array name="long_press_actions">
 		<item>None</item>
-		<item>Take Screenshot</item>
-		<item>Open Notifications</item>
+		<item>Back</item>
+		<item>Home</item>
+		<item>Recent Apps</item>
+		<item>Notifications</item>
 		<item>Quick Settings</item>
 		<item>Power Menu</item>
-		<item>App Menu (Android 11+)</item>
-		<item>Split Screen</item>
+		<!--<item>Split Screen</item>-->
+			<!--Android 9+-->
 		<item>Lock Screen</item>
+		<item>Take Screenshot</item>
+			<!--Android 12+-->
+		<item>All Apps Drawer</item>
+			<!--Android 15+-->
+		<item>Media Play/Pause</item>
+		<item>System Menu</item>
 	</string-array>
 
 	<string-array name="long_press_values">
 		<item>none</item>
-		<item>screenshot</item>
+		<item>back</item>
+		<item>home</item>
+		<item>recents</item>
 		<item>notifications</item>
 		<item>quick_settings</item>
 		<item>power_menu</item>
-		<item>app_menu</item>
-		<item>split_screen</item>
+		<!--<item>split_screen</item>-->
 		<item>lock_screen</item>
+		<item>screenshot</item>
+		<item>all_apps</item>
+		<item>media_play_pause</item>
+		<item>system_menu</item>
 	</string-array>
-
 </resources>

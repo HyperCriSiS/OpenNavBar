@@ -217,7 +217,7 @@ class NavigationOverlayService : AccessibilityService(),
 							val deltaX = touchStartX - event.rawX
 							val deltaY = touchStartY - event.rawY
 							val slideDistance = if (isLandscape) deltaX else deltaY
-		
+
 							if (!requireSlide || slideDistance >= slideThreshold) {
 							showOverlayAnimated()
 
@@ -363,31 +363,107 @@ class NavigationOverlayService : AccessibilityService(),
 			container.addView(it)
 		}
 
-		// single press
-		backButton.setOnClickListener { performHapticFeedback(); performGlobalAction(GLOBAL_ACTION_BACK); scheduleAutoHide() }
-		homeButton.setOnClickListener { performHapticFeedback(); performGlobalAction(GLOBAL_ACTION_HOME); scheduleAutoHide() }
-		recentButton.setOnClickListener { performHapticFeedback(); performGlobalAction(GLOBAL_ACTION_RECENTS); scheduleAutoHide() }
+		val buttonMap = mapOf(
+			"back" to backButton,
+			"home" to homeButton,
+			"recent" to recentButton
+		)
 
-		// long press
-		backButton.setOnLongClickListener { handleLongPress("back"); true }
-		homeButton.setOnLongClickListener { handleLongPress("home"); true }
-		recentButton.setOnLongClickListener { handleLongPress("recent"); true }
+		buttonMap.forEach { (type, frame) ->
+			var startX = 0f
+			var startY = 0f
+			var slideTriggered = false
+
+			frame.setOnTouchListener { _, event ->
+				when (event.action) {
+					MotionEvent.ACTION_DOWN -> {
+						startX = event.rawX
+						startY = event.rawY
+						slideTriggered = false
+						false // fixes OnClick/OnLongClick won't trigger
+					}
+					MotionEvent.ACTION_MOVE -> {
+						if (!slideTriggered && prefs.getBoolean("enable_slide_actions", true)) {
+							val deltaX = startX - event.rawX
+							val deltaY = startY - event.rawY
+							val threshold = dpToPx(prefs.getInt("slide_action_threshold", 50)).toFloat()
+
+							// Portrait: Slide Up (positive deltaY) 
+							// Landscape: Slide Left (positive deltaX)
+							val isTriggered = if (isLandscape) deltaX > threshold else deltaY > threshold
+
+							if (isTriggered) {
+								handleSlideAction(type)
+								slideTriggered = true 
+							}
+						}
+						false
+					}
+					else -> false
+				}
+			}
+
+			// Single Press Actions
+			frame.setOnClickListener {
+				performHapticFeedback()
+				val globalAction = when (type) {
+					"back" -> GLOBAL_ACTION_BACK
+					"home" -> GLOBAL_ACTION_HOME
+					else -> GLOBAL_ACTION_RECENTS
+				}
+				performGlobalAction(globalAction)
+				scheduleAutoHide()
+			}
+
+			// Long Press Actions
+			frame.setOnLongClickListener {
+				handleLongPress(type)
+				true
+			}
+		}
 	}
 
-	private fun handleLongPress(buttonType: String) {
-		if (!prefs.getBoolean("enable_long_press", true)) return
-		val action = prefs.getString("long_press_$buttonType", "none")
-		val globalAction = when (action) {
-			"screenshot" -> GLOBAL_ACTION_TAKE_SCREENSHOT
+	private fun getGlobalActionId(action: String?): Int? {
+		return when (action) {
+			"back" -> GLOBAL_ACTION_BACK
+			"home" -> GLOBAL_ACTION_HOME
+			"recents" -> GLOBAL_ACTION_RECENTS
 			"notifications" -> GLOBAL_ACTION_NOTIFICATIONS
 			"quick_settings" -> GLOBAL_ACTION_QUICK_SETTINGS
 			"power_menu" -> GLOBAL_ACTION_POWER_DIALOG
-			"lock_screen" -> GLOBAL_ACTION_LOCK_SCREEN
-			else -> return
+			"split_screen" -> GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN
+			// Android 9+
+			"lock_screen" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) GLOBAL_ACTION_LOCK_SCREEN else null
+			"screenshot" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) GLOBAL_ACTION_TAKE_SCREENSHOT else null
+			// Android 12+
+			"all_apps" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 14 else null
+			// Android 15+
+			"media_play_pause" -> if (Build.VERSION.SDK_INT >= 35) 22 else null
+			"system_menu" -> if (Build.VERSION.SDK_INT >= 35) 21 else null
+			else -> null
 		}
-		performHapticFeedback(70)
-		performGlobalAction(globalAction)
-		scheduleAutoHide()
+	}
+
+	private fun executeAction(prefKey: String, hapticDuration: Long) {
+		val actionString = prefs.getString(prefKey, "none")
+		val actionId = getGlobalActionId(actionString)
+
+		if (actionId != null) {
+			performHapticFeedback(hapticDuration)
+			performGlobalAction(actionId)
+			scheduleAutoHide()
+		}
+	}
+
+
+	private fun handleLongPress(buttonType: String) {
+		if (!prefs.getBoolean("enable_long_press", true)) return
+		executeAction("long_press_$buttonType", 70)
+	}
+
+	private fun handleSlideAction(buttonType: String) {
+		if (!prefs.getBoolean("enable_slide_actions", true)) return
+		executeAction("slide_$buttonType", 60)
 	}
 
 	private fun loadCustomImages(back: ImageView, home: ImageView, recent: ImageView) {

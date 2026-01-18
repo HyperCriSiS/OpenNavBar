@@ -106,46 +106,6 @@
 	</PreferenceCategory>
 
 	<!-- ========================= -->
-	<!-- Long Press Actions -->
-	<!-- ========================= -->
-	<PreferenceCategory app:title="Long Press Actions">
-
-		<SwitchPreferenceCompat
-			app:key="enable_long_press"
-			app:title="Enable long press actions"
-			app:summary="Perform special actions when holding buttons"
-			app:defaultValue="true" />
-
-		<ListPreference
-			app:key="long_press_back"
-			app:title="Back button long press"
-			app:entries="@array/long_press_actions"
-			app:entryValues="@array/long_press_values"
-			app:defaultValue="notifications"
-			app:useSimpleSummaryProvider="true"
-			app:dependency="enable_long_press" />
-
-		<ListPreference
-			app:key="long_press_home"
-			app:title="Home button long press"
-			app:entries="@array/long_press_actions"
-			app:entryValues="@array/long_press_values"
-			app:defaultValue="app_menu"
-			app:useSimpleSummaryProvider="true"
-			app:dependency="enable_long_press" />
-
-		<ListPreference
-			app:key="long_press_recent"
-			app:title="Recent button long press"
-			app:entries="@array/long_press_actions"
-			app:entryValues="@array/long_press_values"
-			app:defaultValue="screenshot"
-			app:useSimpleSummaryProvider="true"
-			app:dependency="enable_long_press" />
-
-	</PreferenceCategory>
-
-	<!-- ========================= -->
 	<!-- Auto Hide -->
 	<!-- ========================= -->
 	<PreferenceCategory app:title="Auto Hide">
@@ -196,6 +156,96 @@
 			app:title="Enable haptic feedback"
 			app:summary="Vibrate when pressing navigation buttons"
 			app:defaultValue="false" />
+	</PreferenceCategory>
+
+	<!-- ========================= -->
+	<!-- Long Press Actions -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="Long Press Actions">
+
+		<SwitchPreferenceCompat
+			app:key="enable_long_press"
+			app:title="Enable long press actions"
+			app:summary="Perform special actions when holding buttons"
+			app:defaultValue="true" />
+
+		<ListPreference
+			app:key="long_press_back"
+			app:title="Back button long press"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="notifications"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_long_press" />
+
+		<ListPreference
+			app:key="long_press_home"
+			app:title="Home button long press"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="app_menu"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_long_press" />
+
+		<ListPreference
+			app:key="long_press_recent"
+			app:title="Recent button long press"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="screenshot"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_long_press" />
+
+	</PreferenceCategory>
+
+	<!-- ========================= -->
+	<!-- Slide Actions -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="Slide Actions">
+
+		<SwitchPreferenceCompat
+			app:key="enable_slide_actions"
+			app:title="Enable slide actions"
+			app:summary="Perform special actions when sliding buttons"
+			app:defaultValue="true" />
+
+		<ListPreference
+			app:key="slide_back"
+			app:title="Back button slide"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="none"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_slide_actions" />
+
+		<ListPreference
+			app:key="slide_home"
+			app:title="Home button slide"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="none"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_slide_actions" />
+
+		<ListPreference
+			app:key="slide_recent"
+			app:title="Recent button slide"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="none"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_slide_actions" />
+
+		<SeekBarPreference
+			app:key="slide_action_threshold"
+			app:title="Slide distance required"
+			app:summary="Minimum distance to trigger slide action"
+			app:defaultValue="50"
+			app:min="20"
+			android:max="150"
+			app:showSeekBarValue="true"
+			app:dependency="enable_slide_actions" />
+
 	</PreferenceCategory>
 
 </PreferenceScreen>
