@@ -69,7 +69,6 @@ class MainActivity : AppCompatActivity() {
 			requestNotificationPermission()
 		}
 
-		// Add this new button
 		binding.appInfoButton.setOnClickListener {
 			openAppInfo()
 		}
@@ -82,21 +81,11 @@ class MainActivity : AppCompatActivity() {
 				flags = Intent.FLAG_ACTIVITY_NEW_TASK
 			}
 			startActivity(intent)
-			Toast.makeText(
-				this,
-				"You can force stop the app here if needed",
-				Toast.LENGTH_LONG
-			).show()
 		} catch (e: Exception) {
 			// Fallback for devices where the above doesn't work
 			try {
 				val intent = Intent(Settings.ACTION_SETTINGS)
 				startActivity(intent)
-				Toast.makeText(
-					this,
-					"Navigate to Apps to force stop",
-					Toast.LENGTH_LONG
-				).show()
 			} catch (e2: Exception) {
 				Toast.makeText(
 					this,

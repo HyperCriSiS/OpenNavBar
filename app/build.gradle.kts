@@ -21,7 +21,7 @@ android {
 		minSdk = 24
 		targetSdk = 35
 		versionCode = 1
-		versionName = "0.0.2-5"
+		versionName = "0.0.2-6"
 	}
 
 	signingConfigs {
@@ -39,6 +39,7 @@ android {
 			isShrinkResources = true
 
 			signingConfig = signingConfigs.getByName("release")
+			manifestPlaceholders["appLabel"] = "@string/app_name"
 
 			proguardFiles(
 				getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -50,6 +51,7 @@ android {
 
 		getByName("debug") {
 			applicationIdSuffix = ".debug"
+			manifestPlaceholders["appLabel"] = "ONB Staging"
 		}
 	}
 

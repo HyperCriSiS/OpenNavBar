@@ -281,11 +281,14 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
 		AlertDialog.Builder(requireContext())
 			.setTitle("About OpenNavBar")
-			.setIcon(R.mipmap.ic_launcher) // Shows your app icon
+			.setIcon(R.mipmap.ic_launcher)
 			.setMessage("Version: $version\n\n" +
-					"A customizable navigation bar for Android\n\n" +
-					"Developed by Zariep\n" +
-					"© 2026 All rights reserved")
+				"A customizable navigation bar for Android\n\n" +
+				"Copyright © 2026 Zariep\n\n" +
+				"This program is free software: you can redistribute it and/or modify " +
+				"it under the terms of the GNU General Public License as published by " +
+				"the Free Software Foundation, either version 3 of the License, or " +
+				"(at your option) any later version.")
 			.setPositiveButton("OK", null)
 			.setNeutralButton("Source Code") { _, _ ->
 				val intent = Intent(Intent.ACTION_VIEW, Uri.parse(sourceUrl))
