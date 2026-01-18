@@ -148,9 +148,17 @@ class NavigationOverlayService : AccessibilityService(),
 		val params = WindowManager.LayoutParams(
 			0, 0,
 			WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-			WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+			WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or 
+			WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+			WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or 
+			WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
 			PixelFormat.TRANSLUCENT
 		)
+
+		// try to make app drawable over system navbar
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+			params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+		}
 
 		windowManager.addView(overlayView, params)
 		updateOverlayLive()
@@ -165,7 +173,7 @@ class NavigationOverlayService : AccessibilityService(),
 		val params = view.layoutParams as WindowManager.LayoutParams
 		val screenWidth = resources.displayMetrics.widthPixels
 		val prefWidth = prefs.getInt("nav_width", screenWidth)
-		val prefHeight = dpToPx(prefs.getInt("nav_height", 100))
+		val prefHeight = dpToPx(prefs.getInt("nav_height", 60))
 
 		if (isLandscape) {
 			params.width = prefHeight
@@ -446,10 +454,20 @@ class NavigationOverlayService : AccessibilityService(),
 
 	private fun executeAction(prefKey: String, hapticDuration: Long) {
 		val actionString = prefs.getString(prefKey, "none")
+		if (actionString == "hide_navbar") {
+			if (prefs.getBoolean("enable_haptic", true)) {
+				performHapticFeedback(hapticDuration)
+			}
+			hideOverlay()
+			return
+		}
+
 		val actionId = getGlobalActionId(actionString)
 
 		if (actionId != null) {
-			performHapticFeedback(hapticDuration)
+			if (prefs.getBoolean("enable_haptic", true)) {
+				performHapticFeedback(hapticDuration)
+			}
 			performGlobalAction(actionId)
 			scheduleAutoHide()
 		}

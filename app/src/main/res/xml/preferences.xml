@@ -45,7 +45,7 @@
 			app:title="Navigation Bar Height"
 			app:min="20"
 			android:max="300"
-			app:defaultValue="120"
+			app:defaultValue="60"
 			app:showSeekBarValue="true" />
 
 		<SeekBarPreference

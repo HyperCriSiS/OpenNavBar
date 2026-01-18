@@ -29,6 +29,7 @@
 			<!--Android 15+-->
 		<item>Media Play/Pause</item>
 		<item>System Menu</item>
+		<item>Hide Navbar</item>
 	</string-array>
 
 	<string-array name="long_press_values">
@@ -45,5 +46,6 @@
 		<item>all_apps</item>
 		<item>media_play_pause</item>
 		<item>system_menu</item>
+		<item>hide_navbar</item>
 	</string-array>
 </resources>

@@ -1,0 +1,2 @@
+- Find a way to draw over the system navbar in older android
+- Find a reliable and standard way to autohide the navbar when immersive mode is active
