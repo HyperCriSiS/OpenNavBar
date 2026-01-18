@@ -41,7 +41,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 	private fun getMinApiForAction(action: String): Int {
 		return when (action) {
 			// Android 9+
-			"lock_screen", "screenshot" -> 28 
+			"lock_screen", "screenshot" -> 28
 			// Android 12+
 			"all_apps" -> 31
 			// Android 15+

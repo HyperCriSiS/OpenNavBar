@@ -148,9 +148,9 @@ class NavigationOverlayService : AccessibilityService(),
 		val params = WindowManager.LayoutParams(
 			0, 0,
 			WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-			WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or 
+			WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
 			WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-			WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or 
+			WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
 			WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
 			PixelFormat.TRANSLUCENT
 		)
@@ -172,13 +172,18 @@ class NavigationOverlayService : AccessibilityService(),
 
 		val params = view.layoutParams as WindowManager.LayoutParams
 		val screenWidth = resources.displayMetrics.widthPixels
+		val screenHeight = resources.displayMetrics.heightPixels
 		val prefWidth = prefs.getInt("nav_width", screenWidth)
 		val prefHeight = dpToPx(prefs.getInt("nav_height", 60))
 
 		if (isLandscape) {
 			params.width = prefHeight
-			params.height = WindowManager.LayoutParams.MATCH_PARENT
-			params.gravity = Gravity.END
+			params.height = if (prefWidth >= screenWidth) {
+				WindowManager.LayoutParams.MATCH_PARENT
+			} else {
+				prefWidth
+			}
+			params.gravity = Gravity.END or Gravity.CENTER_VERTICAL
 		} else {
 			params.width = prefWidth
 			params.height = prefHeight
@@ -212,7 +217,7 @@ class NavigationOverlayService : AccessibilityService(),
 		val zoneThickness = dpToPx(24)
 
 		val zone = FrameLayout(this).apply {
-			setBackgroundColor(Color.TRANSPARENT) // TODO: DISABLETHIS Change to Color.parseColor("#33FF0000") for debugging
+			setBackgroundColor(Color.TRANSPARENT)
 			setOnTouchListener { _, event ->
 				val requireSlide = prefs.getBoolean("require_slide_gesture", true)
 				when (event.action) {
@@ -349,9 +354,12 @@ class NavigationOverlayService : AccessibilityService(),
 		val buttonColor = prefs.getInt("button_color", Color.WHITE)
 		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
 		val shouldSwap = prefs.getBoolean("swap_back_recent", false) xor (prefs.getBoolean("swap_landscape", false) && isLandscape)
+		val separation = dpToPx(prefs.getInt("icon_separation", 10))
+		val hitboxSize = dpToPx(prefs.getInt("button_hitbox_size", 100))
 
 		container.setBackgroundColor(bgColor)
 		container.orientation = if (isLandscape) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+		container.gravity = Gravity.CENTER
 
 		val iconPadding = dpToPx(prefs.getInt("button_padding", 10))
 		listOf(backIcon, homeIcon, recentIcon).forEach {
@@ -363,19 +371,23 @@ class NavigationOverlayService : AccessibilityService(),
 
 		container.removeAllViews()
 		val order = if (shouldSwap) listOf(recentButton, homeButton, backButton) else listOf(backButton, homeButton, recentButton)
-		order.forEach {
-			val lp = it.layoutParams as LinearLayout.LayoutParams
-			lp.width = if (isLandscape) LinearLayout.LayoutParams.MATCH_PARENT else 0
-			lp.height = if (isLandscape) 0 else LinearLayout.LayoutParams.MATCH_PARENT
-			lp.weight = 1f
-			container.addView(it)
+
+		order.forEachIndexed { index, frame ->
+			val lp = LinearLayout.LayoutParams(
+				if (isLandscape) LinearLayout.LayoutParams.MATCH_PARENT else hitboxSize,
+				if (isLandscape) hitboxSize else LinearLayout.LayoutParams.MATCH_PARENT,
+				0f // Weight set to 0 to prevent stretching to full width
+			)
+
+			if (index < order.size - 1) {
+				if (isLandscape) lp.bottomMargin = separation else lp.marginEnd = separation
+			}
+
+			frame.layoutParams = lp
+			container.addView(frame)
 		}
 
-		val buttonMap = mapOf(
-			"back" to backButton,
-			"home" to homeButton,
-			"recent" to recentButton
-		)
+		val buttonMap = mapOf("back" to backButton, "home" to homeButton, "recent" to recentButton)
 
 		buttonMap.forEach { (type, frame) ->
 			var startX = 0f
@@ -390,19 +402,17 @@ class NavigationOverlayService : AccessibilityService(),
 						slideTriggered = false
 						false // fixes OnClick/OnLongClick won't trigger
 					}
+
 					MotionEvent.ACTION_MOVE -> {
 						if (!slideTriggered && prefs.getBoolean("enable_slide_actions", true)) {
 							val deltaX = startX - event.rawX
 							val deltaY = startY - event.rawY
 							val threshold = dpToPx(prefs.getInt("slide_action_threshold", 50)).toFloat()
 
-							// Portrait: Slide Up (positive deltaY) 
-							// Landscape: Slide Left (positive deltaX)
 							val isTriggered = if (isLandscape) deltaX > threshold else deltaY > threshold
-
 							if (isTriggered) {
 								handleSlideAction(type)
-								slideTriggered = true 
+								slideTriggered = true
 							}
 						}
 						false

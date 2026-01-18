@@ -49,6 +49,22 @@
 			app:showSeekBarValue="true" />
 
 		<SeekBarPreference
+			app:key="icon_separation"
+			app:title="Icon Separation"
+			app:min="0"
+			android:max="100"
+			app:defaultValue="10"
+			app:showSeekBarValue="true" />
+
+		<SeekBarPreference
+			app:key="button_hitbox_size"
+			app:title="Button Width"
+			app:min="40"
+			android:max="300"
+			app:defaultValue="100"
+			app:showSeekBarValue="true" />
+
+		<SeekBarPreference
 			app:key="button_padding"
 			app:title="Button Padding"
 			app:min="0"
