@@ -153,12 +153,31 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	private fun isAccessibilityServiceEnabled(): Boolean {
-		val service = "${packageName}/.NavigationOverlayService"
-		val enabledServices = Settings.Secure.getString(
-			contentResolver,
-			Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+		val accessibilityManager =
+			getSystemService(ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
+
+		val enabledServices =
+			accessibilityManager.getEnabledAccessibilityServiceList(
+				android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK
+			)
+
+		val expectedComponentName = android.content.ComponentName(
+			this,
+			NavigationOverlayService::class.java
 		)
-		return enabledServices?.contains(service) == true
+
+		for (service in enabledServices) {
+			val enabledComponentName = android.content.ComponentName(
+				service.resolveInfo.serviceInfo.packageName,
+				service.resolveInfo.serviceInfo.name
+			)
+
+			if (enabledComponentName == expectedComponentName) {
+				return true
+			}
+		}
+
+		return false
 	}
 
 	override fun onResume() {
