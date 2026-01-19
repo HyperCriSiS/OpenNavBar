@@ -24,7 +24,6 @@ class SettingsActivity : AppCompatActivity() {
 
 		supportActionBar?.setDisplayHomeAsUpEnabled(true)
 		toolbar.navigationIcon?.setTint(onPrimaryColor)
-		toolbar.overflowIcon?.setTint(onPrimaryColor)
 		toolbar.setNavigationOnClickListener { finish() }
 
 		if (savedInstanceState == null) {

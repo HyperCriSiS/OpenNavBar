@@ -145,17 +145,24 @@ class NavigationOverlayService : AccessibilityService(),
 		if (overlayView != null) return
 		overlayView = LayoutInflater.from(this).inflate(R.layout.navigation_overlay, null, false)
 
+		var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+					WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+					WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+					WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+
+		// Attempt to fix Android12- not overlaying system navbar
 		val params = WindowManager.LayoutParams(
 			0, 0,
 			WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-			WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-			WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-			WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-			WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+			flags,
 			PixelFormat.TRANSLUCENT
 		)
 
-		// try to make app drawable over system navbar
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+			params.fitInsetsTypes = 0
+			params.fitInsetsSides = 0
+		}
+
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
 			params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
 		}

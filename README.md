@@ -33,11 +33,8 @@ Open source alternative navigation bar for Android.
 
 ## Requirements
 
-- **Android 8.0**
+- **Android 7.0** or above
 - **4 MB storage**
-
-> Is it possible to install this app on `Android 7.0`.
-> But app icon will not be visible and it can be buggy, despite that, the core functionality works properly but Android 7 is not a priority
 
 > Monet theming is supported on Android 12 and above.
 
