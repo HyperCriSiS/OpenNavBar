@@ -1,0 +1,17 @@
+- Partially rewrite Overlay
+  - partially rewrite Overlay to use MotionEvent and prevent crashes/wrong
+  behavior
+  - Fix hiding navbar on keyboard behavior
+- Fix buggy settings UI background in Android 7
+- Implement Slide actions, add more actions
+  - Implement Slide actions as complement for long press actions
+  - Add more actions to the actions list for both long press and slide
+  - Hide actions that are not available in specific android versions
+- misc behavior/default settings adjustments
+- Implement configurable button separation
+  - Add an option to configure icon separation
+  - Add an option to configure button width (hitbox)
+- 	Fix accessiblity permissions check
+- project reconfiguration
+  - show different launcher title in debug builds
+
