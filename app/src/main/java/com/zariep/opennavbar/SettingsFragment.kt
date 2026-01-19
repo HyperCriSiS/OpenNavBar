@@ -278,10 +278,8 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 	private fun showAbout() {
 		val sourceUrl = "https://codeberg.org/itszariep/OpenNavBar"
 		val version = getAppVersion()
-
-		AlertDialog.Builder(requireContext())
+		val builder = AlertDialog.Builder(requireContext())
 			.setTitle("About OpenNavBar")
-			.setIcon(R.mipmap.ic_launcher)
 			.setMessage("Version: $version\n\n" +
 				"A customizable navigation bar for Android\n\n" +
 				"Copyright © 2026 Zariep\n\n" +
@@ -294,7 +292,13 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 				val intent = Intent(Intent.ACTION_VIEW, Uri.parse(sourceUrl))
 				startActivity(intent)
 			}
-			.show()
+
+		// prevents crashing android 7 in about screen
+		if (android.os.Build.VERSION.SDK_INT > 25) {
+			builder.setIcon(R.mipmap.ic_launcher)
+		}
+
+		builder.show()
 	}
 
 	private fun updateSummaries() {

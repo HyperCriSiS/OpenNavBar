@@ -10,7 +10,7 @@ Open source alternative navigation bar for Android.
   </tr>
   <tr align="center">
     <td>Android 7</td>
-    <td>Android 12</td>
+    <td>Android 13</td>
     <td>Android 16</td>
   </tr>
 </table>
@@ -19,7 +19,7 @@ Open source alternative navigation bar for Android.
 
 [![Get It on Codeberg](https://codeberg.org/Codeberg/GetItOnCodeberg/media/branch/main/get-it-on-white-on-black.png)](https://codeberg.org/ItsZariep/OpenNavBar/releases/latest)
 
-[![Get it on Obtainium](https://github.com/ImranR98/Obtainium/raw/main/assets/graphics/badge_obtainium.png)](https://intradeus.github.io/http-protocol-redirector?r=obtainium://add/https://codeberg.org/ItsZariep/OpenNavBar)
+[![Get it on Obtainium](https://github.com/ImranR98/Obtainium/raw/main/assets/graphics/badge_obtainium.png)](http://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://codeberg.org/itszariep/opennavbar)
 
 ## Features
 
@@ -37,28 +37,27 @@ Open source alternative navigation bar for Android.
 - **4 MB storage**
 
 > Is it possible to install this app on `Android 7.0`.
-> But app icon will not be visible and it can be buggy, despite that, the overlay works properly but Android 7 is not a priority
+> But app icon will not be visible and it can be buggy, despite that, the core functionality works properly but Android 7 is not a priority
 
 > Monet theming is supported on Android 12 and above.
 
-> The `Open Apps Menu` action requires Android 11 or higher.
+> Some actions may require highest android versions (unsupported actions are hidden) (See [Android version differences](https://codeberg.org/ItsZariep/OpenNavBar/wiki/Android-version-differences)).
 
 
 ## Recommended Installation Steps
 
 If your device does not have a fully functional navigation bar, follow these steps to set up the app:
 
-1. **Download the APK:** Download the latest version using an [Option](#Download) listed above.
+1. **Download the APK:** Download the latest version using an [Option](#download) listed above.
 2. **Install the App:** Open the downloaded file and follow the installation prompts.
 3. **Request Permissions:** Open the app and attempt to grant the required permissions. If you are on **Android 13 or higher**, you may find certain toggle switches "greyed out" (Restricted Settings).
 4. **Enable Restricted Settings:**
-* Return to the app and tap the **"Go to App Info"** button.
-* Tap the **three-dot menu** (top-right corner) and select **"Allow restricted settings."**
-* Use the back button to return to the app.
-
-
+    - Return to the app and tap the **"Go to App Info"** button.
+    - Tap the **three-dot menu** (top-right corner) and select **"Allow restricted settings."**
+    - Use the back button to return to the app.
 5. **Activate Services:** Grant the **Notification** and **Accessibility** permissions as prompted.
 6. **Enable the Bar:** Toggle the main switch to activate the navigation service.
+
 
 # Build
 
@@ -68,8 +67,7 @@ If your device does not have a fully functional navigation bar, follow these ste
 
 - **Java Development Kit (JDK):** Version 17
 - **Android SDK:** API Level 35
-- **Gradle:** (Included via `./gradlew` wrapper)
-
+- **Gradle** 
 
 ## 1. Generate a Signing Key
 
