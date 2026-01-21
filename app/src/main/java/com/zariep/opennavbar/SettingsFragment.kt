@@ -24,6 +24,17 @@ import androidx.preference.SeekBarPreference
 import java.io.File
 import java.io.FileOutputStream
 
+// Settings I/O
+import android.widget.Toast
+import org.json.JSONObject
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+import android.graphics.Bitmap
+import android.graphics.Canvas
+
 class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedPreferenceChangeListener {
 
 	private var currentImageButton: String? = null
@@ -138,6 +149,14 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
 			override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
 				return when (menuItem.itemId) {
+					R.id.action_export -> {
+						exportLauncher.launch("opennavbar_settings_${System.currentTimeMillis()}.zip")
+						true
+					}
+					R.id.action_import -> {
+						importLauncher.launch(arrayOf("application/zip"))
+						true
+					}
 					R.id.action_full_restart -> {
 						performFullRestart()
 						true
@@ -156,8 +175,81 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 		}, viewLifecycleOwner, Lifecycle.State.RESUMED)
 	}
 
+	private val resaveLauncher = registerForActivityResult(
+		ActivityResultContracts.CreateDocument("image/png")
+	) { uri ->
+		uri?.let {
+			try {
+				currentResaveData?.let { data ->
+					val outputStream = requireContext().contentResolver.openOutputStream(uri)
+					outputStream?.write(data)
+					outputStream?.close()
+					Toast.makeText(requireContext(), "Image saved successfully", Toast.LENGTH_SHORT).show()
+				}
+			} catch (e: Exception) {
+				e.printStackTrace()
+				Toast.makeText(requireContext(), "Failed to save image: ${e.message}", Toast.LENGTH_LONG).show()
+			}
+		}
+	}
+
+	private var currentResaveData: ByteArray? = null
+
+	private fun resaveImage(buttonType: String) {
+		try {
+			val prefs = preferenceManager.sharedPreferences
+			val customImagePath = prefs?.getString("${buttonType}_image_path", null)
+
+			val imageData = if (customImagePath != null) {
+				val file = File(customImagePath)
+				if (file.exists()) {
+					file.readBytes()
+				} else {
+					Toast.makeText(requireContext(), "Custom image file not found", Toast.LENGTH_SHORT).show()
+					return
+				}
+			} else {
+				val drawableId = when (buttonType) {
+					"back" -> R.drawable.ic_back
+					"home" -> R.drawable.ic_home
+					"recent" -> R.drawable.ic_recent
+					else -> return
+				}
+
+				// Convert drawable to bitmap and then to PNG bytes
+				val drawable = requireContext().getDrawable(drawableId)
+				val bitmap = android.graphics.Bitmap.createBitmap(
+					drawable?.intrinsicWidth ?: 100,
+					drawable?.intrinsicHeight ?: 100,
+					android.graphics.Bitmap.Config.ARGB_8888
+				)
+				val canvas = android.graphics.Canvas(bitmap)
+				drawable?.setBounds(0, 0, canvas.width, canvas.height)
+				drawable?.draw(canvas)
+
+				val stream = java.io.ByteArrayOutputStream()
+				bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
+				stream.toByteArray()
+			}
+
+			currentResaveData = imageData
+			resaveLauncher.launch("${buttonType}_button_${System.currentTimeMillis()}.png")
+
+		} catch (e: Exception) {
+			e.printStackTrace()
+			Toast.makeText(requireContext(), "Failed to prepare image: ${e.message}", Toast.LENGTH_LONG).show()
+		}
+	}
+
 	private fun showImageActionDialog(buttonType: String) {
-		val options = arrayOf("Choose new image", "Restore default")
+		val prefs = preferenceManager.sharedPreferences
+		val hasCustomImage = prefs?.getString("${buttonType}_image_path", null) != null
+
+		val options = if (hasCustomImage) {
+			arrayOf("Choose new image", "Save current image", "Restore default")
+		} else {
+			arrayOf("Choose new image", "Save default image")
+		}
 
 		AlertDialog.Builder(requireContext())
 			.setTitle(
@@ -167,12 +259,23 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 			)
 
 			.setItems(options) { _, which ->
-				when (which) {
-					0 -> {
-						currentImageButton = buttonType
-						pickImage()
+				if (hasCustomImage) {
+					when (which) {
+						0 -> {
+							currentImageButton = buttonType
+							pickImage()
+						}
+						1 -> resaveImage(buttonType)
+						2 -> resetImage(buttonType)
 					}
-					1 -> resetImage(buttonType)
+				} else {
+					when (which) {
+						0 -> {
+							currentImageButton = buttonType
+							pickImage()
+						}
+						1 -> resaveImage(buttonType)
+					}
 				}
 			}
 			.show()
@@ -368,4 +471,125 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 		super.onPause()
 		preferenceManager.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
 	}
+
+	private val exportLauncher = registerForActivityResult(
+		ActivityResultContracts.CreateDocument("application/zip")
+	) { uri ->
+		uri?.let { exportSettings(it) }
+	}
+
+	private val importLauncher = registerForActivityResult(
+		ActivityResultContracts.OpenDocument()
+	) { uri ->
+		uri?.let { importSettings(it) }
+	}
+
+	private fun exportSettings(uri: Uri) {
+		try {
+			val outputStream = requireContext().contentResolver.openOutputStream(uri)
+			val zipOutputStream = ZipOutputStream(BufferedOutputStream(outputStream))
+
+			val prefs = preferenceManager.sharedPreferences
+			val allPrefs = prefs?.all ?: emptyMap()
+
+			val jsonObject = JSONObject()
+			allPrefs.forEach { (key, value) ->
+				when (value) {
+					is String -> jsonObject.put(key, value)
+					is Int -> jsonObject.put(key, value)
+					is Boolean -> jsonObject.put(key, value)
+					is Float -> jsonObject.put(key, value)
+					is Long -> jsonObject.put(key, value)
+				}
+			}
+
+			// Add preferences JSON to zip
+			val prefsEntry = ZipEntry("preferences.json")
+			zipOutputStream.putNextEntry(prefsEntry)
+			zipOutputStream.write(jsonObject.toString().toByteArray())
+			zipOutputStream.closeEntry()
+
+			// Add image files to zip
+			val imageButtons = listOf("back", "home", "recent")
+			imageButtons.forEach { buttonType ->
+				val file = File(requireContext().filesDir, "${buttonType}_button.png")
+				if (file.exists()) {
+					val entry = ZipEntry("${buttonType}_button.png")
+					zipOutputStream.putNextEntry(entry)
+					file.inputStream().use { input ->
+						input.copyTo(zipOutputStream)
+					}
+					zipOutputStream.closeEntry()
+				}
+			}
+
+			zipOutputStream.close()
+
+			Toast.makeText(requireContext(), "Settings exported successfully", Toast.LENGTH_SHORT).show()
+		} catch (e: Exception) {
+			e.printStackTrace()
+			Toast.makeText(requireContext(), "Export failed: ${e.message}", Toast.LENGTH_LONG).show()
+		}
+	}
+
+	private fun importSettings(uri: Uri) {
+		AlertDialog.Builder(requireContext())
+			.setTitle("Import Settings")
+			.setMessage("This will replace all current settings and images. Continue?")
+			.setPositiveButton("Import") { _, _ ->
+				performImport(uri)
+			}
+			.setNegativeButton("Cancel", null)
+			.show()
+	}
+
+	private fun performImport(uri: Uri) {
+		try {
+			val inputStream = requireContext().contentResolver.openInputStream(uri)
+			val zipInputStream = ZipInputStream(BufferedInputStream(inputStream))
+
+			var entry: ZipEntry?
+			val editor = preferenceManager.sharedPreferences?.edit()
+
+			while (zipInputStream.nextEntry.also { entry = it } != null) {
+				entry?.let { zipEntry ->
+					when {
+						zipEntry.name == "preferences.json" -> {
+							val jsonString = zipInputStream.readBytes().toString(Charsets.UTF_8)
+							val jsonObject = JSONObject(jsonString)
+
+							jsonObject.keys().forEach { key ->
+								when (val value = jsonObject.get(key)) {
+									is String -> editor?.putString(key, value)
+									is Int -> editor?.putInt(key, value)
+									is Boolean -> editor?.putBoolean(key, value)
+									is Double -> editor?.putFloat(key, value.toFloat())
+									is Long -> editor?.putLong(key, value)
+								}
+							}
+						}
+						zipEntry.name.endsWith("_button.png") -> {
+							// Save image file
+							val file = File(requireContext().filesDir, zipEntry.name)
+							val outputStream = FileOutputStream(file)
+							zipInputStream.copyTo(outputStream)
+							outputStream.close()
+						}
+					}
+				}
+				zipInputStream.closeEntry()
+			}
+
+			editor?.apply()
+			zipInputStream.close()
+
+			updateSummaries()
+
+			Toast.makeText(requireContext(), "Settings imported successfully. Restart recommended.", Toast.LENGTH_LONG).show()
+		} catch (e: Exception) {
+			e.printStackTrace()
+			Toast.makeText(requireContext(), "Import failed: ${e.message}", Toast.LENGTH_LONG).show()
+		}
+	}
+
 }

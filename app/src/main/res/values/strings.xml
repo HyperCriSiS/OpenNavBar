@@ -2,4 +2,6 @@
 <resources>
 	<string name="app_name">OpenNavBar</string>
 	<string name="accessibility_service_description">Allows custom navigation buttons to be displayed on screen and perform navigation actions.</string>
+	<string name="restart_short">Restart</string>
+	<string name="restart_long">Restart OpenNavBar</string>
 </resources>

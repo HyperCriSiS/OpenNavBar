@@ -1,2 +1,3 @@
 - Find a way to draw over the system navbar in older android
 - Find a reliable and standard way to autohide the navbar when immersive mode is active
+- Find a proper way to display launcher actions in both staging and release versions

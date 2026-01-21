@@ -3,9 +3,17 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto">
 
 	<item
-		android:id="@+id/action_full_restart"
-		android:title="Full Restart"
+		android:id="@+id/action_export"
+		android:title="Export Settings"
 		app:showAsAction="never" />
+	<item
+		android:id="@+id/action_import"
+		android:title="Import Settings"
+		app:showAsAction="never" />
+
+	<item
+		android:id="@+id/action_full_restart"
+		android:title="Full Restart" />
 
 	<item
 		android:id="@+id/action_help"

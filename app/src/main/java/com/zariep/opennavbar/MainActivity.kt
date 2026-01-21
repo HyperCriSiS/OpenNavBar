@@ -36,6 +36,12 @@ class MainActivity : AppCompatActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 
+		if (intent?.action == Intent.ACTION_APPLICATION_PREFERENCES) {
+			startActivity(Intent(this, SettingsActivity::class.java))
+			finish()
+			return
+		}
+
 		// Apply theme based on preferences
 		val prefs = PreferenceManager.getDefaultSharedPreferences(this)
 		val themeMode = prefs.getString("theme_mode", "system")

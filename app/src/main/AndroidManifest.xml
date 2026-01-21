@@ -7,12 +7,17 @@
 	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 	<uses-permission android:name="android.permission.VIBRATE" />
+	<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+		android:maxSdkVersion="32" />
+	<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+		android:maxSdkVersion="32" />
 
 	<application
 		android:name=".OpenNavBarApp"
 		android:allowBackup="true"
 		android:icon="@mipmap/ic_launcher"
-		android:label="${appLabel}"  android:supportsRtl="true"
+		android:label="${appLabel}"
+		android:supportsRtl="true"
 		android:theme="@style/Theme.CustomNav"
 		tools:targetApi="31">
 
@@ -24,10 +29,31 @@
 				<action android:name="android.intent.action.MAIN" />
 				<category android:name="android.intent.category.LAUNCHER" />
 			</intent-filter>
+
+			<intent-filter>
+				<action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+				<category android:name="android.intent.category.DEFAULT" />
+			</intent-filter>
 		</activity>
+
 		<activity
-	android:name=".SettingsActivity"
-	android:exported="false" />
+			android:name=".SettingsActivity"
+			android:exported="false" />
+
+		<activity
+			android:name=".RestartActivity"
+			android:label="Restart OpenNavBar"
+			android:theme="@android:style/Theme.Translucent.NoTitleBar"
+			android:excludeFromRecents="true"
+			android:exported="true">
+			<intent-filter>
+				<action android:name="${applicationId}.RESTART" />
+				<category android:name="android.category.DEFAULT" />
+			</intent-filter>
+		</activity>
+		<meta-data
+			android:name="android.app.shortcuts"
+			android:resource="@xml/shortcuts" />
 
 		<service
 			android:name=".NavigationOverlayService"
