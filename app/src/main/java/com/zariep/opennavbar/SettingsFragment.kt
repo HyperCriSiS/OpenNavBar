@@ -40,12 +40,10 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 	private var currentImageButton: String? = null
 
 	private val imagePickerLauncher = registerForActivityResult(
-		ActivityResultContracts.StartActivityForResult()
-	) { result ->
-		if (result.resultCode == Activity.RESULT_OK) {
-			result.data?.data?.let { uri ->
-				saveImageToInternalStorage(uri, currentImageButton)
-			}
+		ActivityResultContracts.GetContent()
+	) { uri ->
+		uri?.let {
+			saveImageToInternalStorage(it, currentImageButton)
 		}
 	}
 
@@ -282,27 +280,44 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 	}
 
 	private fun pickImage() {
-		val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
-		imagePickerLauncher.launch(intent)
+		imagePickerLauncher.launch("image/*")
 	}
 
 	private fun saveImageToInternalStorage(uri: Uri, buttonType: String?) {
-		try {
-			val inputStream = requireContext().contentResolver.openInputStream(uri)
-			val file = File(requireContext().filesDir, "${buttonType}_button.png")
-			val outputStream = FileOutputStream(file)
+		if (buttonType == null) return
 
-			inputStream?.copyTo(outputStream)
-			inputStream?.close()
-			outputStream.close()
+		try {
+			val context = requireContext()
+			val contentResolver = context.contentResolver
+
+			val parcelFileDescriptor = contentResolver.openFileDescriptor(uri, "r")
+			val fileSize = parcelFileDescriptor?.statSize ?: 0
+			parcelFileDescriptor?.close()
+
+			val maxSizeBytes = 5 * 1024 * 1024 // 5MB limit
+			if (fileSize > maxSizeBytes) {
+				Toast.makeText(context, "Image is too large (Max 5MB)", Toast.LENGTH_SHORT).show()
+				return
+			}
+
+			val file = File(context.filesDir, "${buttonType}_button.png")
+
+			contentResolver.openInputStream(uri)?.use { inputStream ->
+				FileOutputStream(file).use { outputStream ->
+					inputStream.copyTo(outputStream)
+				}
+			}
 
 			preferenceManager.sharedPreferences?.edit()
 				?.putString("${buttonType}_image_path", file.absolutePath)
 				?.apply()
 
 			updateSummaries()
+			Toast.makeText(context, "Image saved successfully", Toast.LENGTH_SHORT).show()
+
 		} catch (e: Exception) {
 			e.printStackTrace()
+			Toast.makeText(requireContext(), "Failed to save image: ${e.message}", Toast.LENGTH_LONG).show()
 		}
 	}
 
