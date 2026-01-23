@@ -171,6 +171,25 @@ class NavigationOverlayService : AccessibilityService(),
 		updateOverlayLive()
 	}
 
+	private fun getScreenRotation(): Int {
+		return try {
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+				overlayView?.display?.rotation
+					?: windowManager.defaultDisplay?.rotation
+					?: android.view.Surface.ROTATION_0
+			} else {
+				@Suppress("DEPRECATION")
+				windowManager.defaultDisplay.rotation
+			}
+		} catch (e: Exception) {
+			android.view.Surface.ROTATION_0
+		}
+	}
+
+	private fun isLandscapeInverted(): Boolean {
+		return getScreenRotation() == android.view.Surface.ROTATION_270
+	}
+
 	private fun updateOverlayLive() {
 		val view = overlayView ?: return
 		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
@@ -190,7 +209,18 @@ class NavigationOverlayService : AccessibilityService(),
 			} else {
 				prefWidth
 			}
-			params.gravity = Gravity.END or Gravity.CENTER_VERTICAL
+
+			// Check rotation after view is attached
+			val rotation = try {
+				view.display?.rotation ?: android.view.Surface.ROTATION_0
+			} catch (e: Exception) {
+				android.view.Surface.ROTATION_0
+			}
+			params.gravity = if (rotation == android.view.Surface.ROTATION_270) {
+				Gravity.START or Gravity.CENTER_VERTICAL
+			} else {
+				Gravity.END or Gravity.CENTER_VERTICAL
+			}
 		} else {
 			params.width = prefWidth
 			params.height = prefHeight
@@ -208,7 +238,6 @@ class NavigationOverlayService : AccessibilityService(),
 			scheduleAutoHide()
 		}
 	}
-
 	private fun removeOverlay() {
 		autoHideRunnable?.let { handler.removeCallbacks(it) }
 		overlayView?.let {
@@ -223,6 +252,13 @@ class NavigationOverlayService : AccessibilityService(),
 		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
 		val zoneThickness = dpToPx(24)
 
+		val rotation = try {
+			overlayView?.display?.rotation ?: android.view.Surface.ROTATION_0
+		} catch (e: Exception) {
+			android.view.Surface.ROTATION_0
+		}
+		val isInverted = rotation == android.view.Surface.ROTATION_270
+
 		val zone = FrameLayout(this).apply {
 			setBackgroundColor(Color.TRANSPARENT)
 			setOnTouchListener { _, event ->
@@ -233,12 +269,24 @@ class NavigationOverlayService : AccessibilityService(),
 						touchStartY = event.rawY
 						true
 					}
-						MotionEvent.ACTION_UP -> {
-							val deltaX = touchStartX - event.rawX
-							val deltaY = touchStartY - event.rawY
-							val slideDistance = if (isLandscape) deltaX else deltaY
+					MotionEvent.ACTION_UP -> {
+						// Check rotation at touch time
+						val currentRotation = try {
+							overlayView?.display?.rotation ?: android.view.Surface.ROTATION_0
+						} catch (e: Exception) {
+							android.view.Surface.ROTATION_0
+						}
+						val currentInverted = currentRotation == android.view.Surface.ROTATION_270
 
-							if (!requireSlide || slideDistance >= slideThreshold) {
+						val deltaX = if (currentInverted) {
+							event.rawX - touchStartX // Swipe right for inverted
+						} else {
+							touchStartX - event.rawX // Swipe left for normal
+						}
+						val deltaY = touchStartY - event.rawY
+						val slideDistance = if (isLandscape) deltaX else deltaY
+
+						if (!requireSlide || slideDistance >= slideThreshold) {
 							showOverlayAnimated()
 
 							if (checkIsKeyboardVisible()) {
@@ -264,7 +312,11 @@ class NavigationOverlayService : AccessibilityService(),
 			PixelFormat.TRANSLUCENT
 		)
 
-		params.gravity = if (isLandscape) Gravity.END else Gravity.BOTTOM
+		params.gravity = if (isLandscape) {
+			if (isInverted) Gravity.START else Gravity.END
+		} else {
+			Gravity.BOTTOM
+		}
 
 		if (!isHidden) {
 			params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
@@ -296,9 +348,18 @@ class NavigationOverlayService : AccessibilityService(),
 		if (overlayView == null || isHidden) return
 		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
 
+		val rotation = try {
+			overlayView?.display?.rotation ?: android.view.Surface.ROTATION_0
+		} catch (e: Exception) {
+			android.view.Surface.ROTATION_0
+		}
+		val isInverted = rotation == android.view.Surface.ROTATION_270
+
 		overlayView?.animate()
 			?.translationY(if (isLandscape) 0f else overlayView!!.height.toFloat())
-			?.translationX(if (isLandscape) overlayView!!.width.toFloat() else 0f)
+			?.translationX(if (isLandscape) {
+				if (isInverted) -overlayView!!.width.toFloat() else overlayView!!.width.toFloat()
+			} else 0f)
 			?.alpha(0f)
 			?.setDuration(250)
 			?.withEndAction {
