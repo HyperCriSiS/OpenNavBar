@@ -150,7 +150,7 @@ class MainActivity : AppCompatActivity() {
 			startActivity(intent)
 			Toast.makeText(
 				this,
-				"Please enable 'Custom Navigation Service'",
+				"Please enable OpenNavBar accessibility service",
 				Toast.LENGTH_LONG
 			).show()
 		} catch (e: Exception) {

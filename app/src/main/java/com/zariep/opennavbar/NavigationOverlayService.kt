@@ -174,6 +174,7 @@ class NavigationOverlayService : AccessibilityService(),
 	private fun getScreenRotation(): Int {
 		return try {
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+				@Suppress("DEPRECATION")
 				overlayView?.display?.rotation
 					?: windowManager.defaultDisplay?.rotation
 					?: android.view.Surface.ROTATION_0
@@ -491,12 +492,12 @@ class NavigationOverlayService : AccessibilityService(),
 
 			// Single Press Actions
 			frame.setOnClickListener {
-				performHapticFeedback()
 				val globalAction = when (type) {
 					"back" -> GLOBAL_ACTION_BACK
 					"home" -> GLOBAL_ACTION_HOME
 					else -> GLOBAL_ACTION_RECENTS
 				}
+				performHapticFeedback()
 				performGlobalAction(globalAction)
 				scheduleAutoHide()
 			}
@@ -510,6 +511,8 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun getGlobalActionId(action: String?): Int? {
+		if (action == null || action == "none") return null
+
 		return when (action) {
 			"back" -> GLOBAL_ACTION_BACK
 			"home" -> GLOBAL_ACTION_HOME
@@ -531,21 +534,21 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun executeAction(prefKey: String, hapticDuration: Long) {
-		val actionString = prefs.getString(prefKey, "none")
+		val actionString = prefs.getString(prefKey, "none") ?: "none"
+
+		if (actionString == "none") return
+
+		if (prefs.getBoolean("enable_haptic", true)) {
+			performHapticFeedback(hapticDuration)
+		}
+
 		if (actionString == "hide_navbar") {
-			if (prefs.getBoolean("enable_haptic", true)) {
-				performHapticFeedback(hapticDuration)
-			}
 			hideOverlay()
 			return
 		}
 
 		val actionId = getGlobalActionId(actionString)
-
 		if (actionId != null) {
-			if (prefs.getBoolean("enable_haptic", true)) {
-				performHapticFeedback(hapticDuration)
-			}
 			performGlobalAction(actionId)
 			scheduleAutoHide()
 		}
