@@ -4,9 +4,9 @@ Open source alternative navigation bar for Android.
 
 <table>
   <tr>
-    <td><img src="https://codeberg.org/ItsZariep/pages-jekyll/raw/branch/jekyll/assets/projects/opennavbar/img/1.webp" width="200"></td>
-    <td><img src="https://codeberg.org/ItsZariep/pages-jekyll/raw/branch/jekyll/assets/projects/opennavbar/img/2.webp" width="200"></td>
-    <td><img src="https://codeberg.org/ItsZariep/pages-jekyll/raw/branch/jekyll/assets/projects/opennavbar/img/3.webp" width="200"></td>
+    <td><img src="https://codeberg.org/ItsZariep/OpenNavBar/raw/branch/main/fastlane/metadata/android/en-US/images/phoneScreenshots/1.webp" width="200"></td>
+    <td><img src="https://codeberg.org/ItsZariep/OpenNavBar/raw/branch/main/fastlane/metadata/android/en-US/images/phoneScreenshots/2.webp" width="200"></td>
+    <td><img src="https://codeberg.org/ItsZariep/OpenNavBar/raw/branch/main/fastlane/metadata/android/en-US/images/phoneScreenshots/3.webp" width="200"></td>
   </tr>
   <tr align="center">
     <td>Android 7</td>
@@ -24,7 +24,7 @@ Open source alternative navigation bar for Android.
 ## Features
 
 - Auto-hide
-- Custom images
+- Custom images (you can download some from [ONB Wiki)](https://codeberg.org/ItsZariep/OpenNavBar/wiki/Button-themes-%2F-Images))
 - Custom long-press actions
 - Custom width, height and colors
 - Low resource and storage usage

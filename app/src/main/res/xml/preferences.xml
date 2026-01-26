@@ -154,6 +154,16 @@
 			app:defaultValue="true"
 			app:dependency="auto_hide_enabled" />
 
+			<SeekBarPreference
+				app:key="reveal_zone_thickness"
+				app:title="Reveal zone size"
+				app:summary="The touchable area at the edge of the screen to bring back the bar"
+				app:defaultValue="5"
+				app:min="2"
+				android:max="50"
+				app:showSeekBarValue="true"
+				app:dependency="auto_hide_enabled" />
+
 		<SeekBarPreference
 			app:key="slide_threshold"
 			app:title="Slide distance required"

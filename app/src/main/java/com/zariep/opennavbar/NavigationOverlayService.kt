@@ -251,7 +251,8 @@ class NavigationOverlayService : AccessibilityService(),
 		removeRevealZone()
 
 		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
-		val zoneThickness = dpToPx(24)
+		val thicknessPref = prefs.getInt("reveal_zone_thickness", 5)
+		val zoneThickness = dpToPx(thicknessPref)
 
 		val rotation = try {
 			overlayView?.display?.rotation ?: android.view.Surface.ROTATION_0
@@ -579,7 +580,7 @@ class NavigationOverlayService : AccessibilityService(),
 	override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
 		handler.post {
 			when (key) {
-				"auto_hide_enabled", "require_slide_gesture", "hide_on_keyboard" -> {
+				"auto_hide_enabled", "require_slide_gesture", "hide_on_keyboard", "reveal_zone_thickness" -> {
 					showRevealZone()
 					updateOverlayLive()
 				}

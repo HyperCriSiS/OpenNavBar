@@ -367,13 +367,11 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 		AlertDialog.Builder(requireContext())
 			.setTitle("Help")
 			.setMessage(
-				"OpenNavBar\n\n" +
-				"• Customize the appearance and behavior of your navigation bar\n" +
-				"• Set custom images for each button\n" +
-				"• Configure long press actions\n" +
-				"• Enable auto-hide features\n\n" +
-				"If buttons stop working after an update, please go to app info, " +
-				"force stop and re-activate the accessibility service."
+				"• OpenNavBar (ONB) is a custom system navigation bar replacement.\n" +
+				"• It supports advanced features such as custom icons and actions.\n\n" +
+				"If buttons stop working after an update, please go to App Info, " +
+				"force stop the app, and re-activate the accessibility service.\n\n" +
+				"You can find custom images, troubleshooting and other miscellaneous help in the ONB Wiki."
 			)
 
 			.setPositiveButton("OK", null)
