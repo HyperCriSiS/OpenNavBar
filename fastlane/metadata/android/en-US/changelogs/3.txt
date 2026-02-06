@@ -1,0 +1,4 @@
+- Rewrote overlay using MotionEvent to improve stability and fix crashes.
+- Added slide actions with expanded action list.
+- Fixed Android 7 settings UI and accessibility checks.
+- Added configurable button spacing/width and general behavior tweaks.

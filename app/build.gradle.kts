@@ -8,9 +8,18 @@ plugins {
 
 val keystorePropertiesFile = rootProject.file("local.properties")
 val keystoreProperties = Properties()
+
 if (keystorePropertiesFile.exists()) {
 	keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
+
+val keystoreFile = rootProject.file("my-release-key.jks")
+
+val hasSigning =
+	keystoreFile.exists() &&
+	keystoreProperties.containsKey("RELEASE_STORE_PASSWORD") &&
+	keystoreProperties.containsKey("RELEASE_KEY_ALIAS") &&
+	keystoreProperties.containsKey("RELEASE_KEY_PASSWORD")
 
 android {
 	namespace = "com.zariep.opennavbar"
@@ -20,39 +29,50 @@ android {
 		applicationId = "com.zariep.opennavbar"
 		minSdk = 24
 		targetSdk = 35
-		versionCode = 1
+		versionCode = 4
 		versionName = "0.0.4"
 	}
-		dependenciesInfo {
-			// Disables dependency metadata when building APKs
-			includeInApk = false
-			// Disables dependency metadata when building Android App Bundles
-			includeInBundle = false
-		}
+
+	dependenciesInfo {
+		includeInApk = false
+		includeInBundle = false
+	}
 
 	signingConfigs {
-		create("release") {
-			storeFile = file("my-release-key.jks")
-			storePassword = keystoreProperties.getProperty("RELEASE_STORE_PASSWORD")
-			keyAlias = keystoreProperties.getProperty("RELEASE_KEY_ALIAS")
-			keyPassword = keystoreProperties.getProperty("RELEASE_KEY_PASSWORD")
+		if (hasSigning) {
+			create("release") {
+				storeFile = keystoreFile
+				storePassword =
+					keystoreProperties["RELEASE_STORE_PASSWORD"] as String
+				keyAlias =
+					keystoreProperties["RELEASE_KEY_ALIAS"] as String
+				keyPassword =
+					keystoreProperties["RELEASE_KEY_PASSWORD"] as String
+			}
 		}
 	}
 
 	buildTypes {
+
 		getByName("release") {
 			isMinifyEnabled = true
 			isShrinkResources = true
+			isDebuggable = false
 
-			signingConfig = signingConfigs.getByName("release")
+			if (hasSigning) {
+				signingConfig = signingConfigs.getByName("release")
+			} else {
+				logger.lifecycle(
+					"Release signing skipped — no keystore credentials found"
+				)
+			}
+
 			manifestPlaceholders["appLabel"] = "@string/app_name"
 
 			proguardFiles(
 				getDefaultProguardFile("proguard-android-optimize.txt"),
 				"proguard-rules.pro"
 			)
-
-			isDebuggable = false
 		}
 
 		getByName("debug") {

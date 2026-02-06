@@ -4,9 +4,9 @@ Open source alternative navigation bar for Android.
 
 <table>
   <tr>
-    <td><img src="https://codeberg.org/ItsZariep/OpenNavBar/raw/branch/main/fastlane/metadata/android/en-US/images/phoneScreenshots/1.webp" width="200"></td>
-    <td><img src="https://codeberg.org/ItsZariep/OpenNavBar/raw/branch/main/fastlane/metadata/android/en-US/images/phoneScreenshots/2.webp" width="200"></td>
-    <td><img src="https://codeberg.org/ItsZariep/OpenNavBar/raw/branch/main/fastlane/metadata/android/en-US/images/phoneScreenshots/3.webp" width="200"></td>
+    <td><img src="https://codeberg.org/ItsZariep/OpenNavBar/raw/branch/main/fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="200"></td>
+    <td><img src="https://codeberg.org/ItsZariep/OpenNavBar/raw/branch/main/fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="200"></td>
+    <td><img src="https://codeberg.org/ItsZariep/OpenNavBar/raw/branch/main/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="200"></td>
   </tr>
   <tr align="center">
     <td>Android 7</td>
@@ -17,9 +17,25 @@ Open source alternative navigation bar for Android.
 
 ## Download
 
-[![Get It on Codeberg](https://codeberg.org/Codeberg/GetItOnCodeberg/media/branch/main/get-it-on-white-on-black.png)](https://codeberg.org/ItsZariep/OpenNavBar/releases/latest)
+<a href="https://codeberg.org/ItsZariep/OpenNavBar/releases/latest">
+  <img src="https://codeberg.org/Codeberg/GetItOnCodeberg/media/branch/main/get-it-on-white-on-black.png"
+       alt="Get It on Codeberg"
+       height="60">
+</a>
 
-[![Get it on Obtainium](https://github.com/ImranR98/Obtainium/raw/main/assets/graphics/badge_obtainium.png)](http://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://codeberg.org/itszariep/opennavbar)
+<a href="http://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://codeberg.org/itszariep/opennavbar">
+  <img src="https://github.com/ImranR98/Obtainium/raw/main/assets/graphics/badge_obtainium.png"
+       alt="Get it on Obtainium"
+       height="60">
+</a>
+
+<a href="https://apt.izzysoft.de/packages/com.zariep.opennavbar">
+  <img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroidButtonGreyBorder_nofont.png"
+       alt="Get it at IzzyOnDroid"
+       height="60">
+</a>
+
+
 
 ## Features
 

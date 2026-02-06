@@ -1,6 +1,7 @@
 OpenNavBar is an open-source and customizable navigation bar for Android.
 
 Features:
+
 - Background and button custom colors
 - Button padding and size
 - Swap back and recents buttons
@@ -15,5 +16,6 @@ Features:
     - Android 15+: Media Play/Pause, System Menu
 
 Technical advantages:
+
 - Low size (approx. 4MB), minimal dependencies
 - No data collection

@@ -1,0 +1,5 @@
+- Lower requirements to android 7.
+- Added Import and Export settings.
+- Added configurable reveal zone.
+- Fix navbar position in landscape.
+- Fix vibration conditions.
