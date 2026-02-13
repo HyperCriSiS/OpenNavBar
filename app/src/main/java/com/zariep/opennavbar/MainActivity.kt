@@ -95,7 +95,7 @@ class MainActivity : AppCompatActivity() {
 			} catch (e2: Exception) {
 				Toast.makeText(
 					this,
-					"Could not open app settings",
+					getString(R.string.error_open_settings),
 					Toast.LENGTH_SHORT
 				).show()
 			}
@@ -109,7 +109,11 @@ class MainActivity : AppCompatActivity() {
 		} else true
 		val hasAccessibility = isAccessibilityServiceEnabled()
 
-		fun formatStatus(granted: Boolean) = if (granted) "Active" else "Required"
+		fun formatStatus(granted: Boolean) = if (granted) {
+			getString(R.string.status_active)
+		} else {
+			getString(R.string.status_required)
+		}
 
 		binding.overlayStatus.text = formatStatus(hasOverlay)
 		binding.notificationStatus.text = formatStatus(hasNotification)
@@ -120,10 +124,10 @@ class MainActivity : AppCompatActivity() {
 		binding.enableServiceButton.isEnabled = !hasAccessibility
 
 		if (hasOverlay && hasNotification && hasAccessibility) {
-			binding.statusText.text = "System fully operational"
+			binding.statusText.text = getString(R.string.status_operational)
 			binding.statusText.alpha = 1.0f
 		} else {
-			binding.statusText.text = "Configuration required"
+			binding.statusText.text = getString(R.string.status_config_required)
 			binding.statusText.alpha = 0.6f
 		}
 	}
@@ -150,11 +154,11 @@ class MainActivity : AppCompatActivity() {
 			startActivity(intent)
 			Toast.makeText(
 				this,
-				"Please enable OpenNavBar accessibility service",
+				getString(R.string.msg_accessibility_hint),
 				Toast.LENGTH_LONG
 			).show()
 		} catch (e: Exception) {
-			Toast.makeText(this, "Could not open accessibility settings", Toast.LENGTH_SHORT).show()
+			Toast.makeText(this, getString(R.string.error_open_settings), Toast.LENGTH_SHORT).show()
 		}
 	}
 

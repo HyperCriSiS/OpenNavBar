@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="app_name">OpenNavBar</string>
+	<string name="accessibility_service_description">Permite mostrar botones de navegación personalizados en pantalla y realizar acciones de navegación.</string>
+	<string name="restart_short">Reiniciar</string>
+	<string name="restart_long">Reiniciar OpenNavBar</string>
+
+	<string name="title_sys_config">Configuración del Sistema</string>
+	<string name="label_overlay">Superposición de pantalla</string>
+	<string name="label_notifications">Notificaciones</string>
+	<string name="label_accessibility">Accesibilidad</string>
+	<string name="status_inactive">Inactivo</string>
+	<string name="status_off">Desactivado</string>
+	<string name="btn_setup">Configurar</string>
+	<string name="btn_enable">Activar</string>
+	<string name="btn_customization">Ajustes de Personalización</string>
+	<string name="btn_go_to_info">Ir a Información de la App</string>
+
+	<string name="status_active">Activo</string>
+	<string name="status_required">Requerido</string>
+	<string name="status_operational">Sistema totalmente operativo</string>
+	<string name="status_config_required">Configuración requerida</string>
+	<string name="msg_accessibility_hint">Por favor, active el servicio de accesibilidad OpenNavBar</string>
+	<string name="error_open_settings">No se pudo abrir la configuración de la aplicación</string>
+
+	<string name="btn_enable_service">Activar Servicio</string>
+	<string name="btn_grant_overlay">Permiso de Superposición</string>
+	<string name="btn_grant_notification">Permiso de Notificación</string>
+	<string name="btn_app_info">Información de la App</string>
+	<string name="btn_settings">Ajustes</string>
+
+	<string name="menu_export">Exportar configuración</string>
+	<string name="menu_import">Importar configuración</string>
+	<string name="menu_full_restart">Reinicio completo</string>
+	<string name="menu_help">Ayuda</string>
+	<string name="menu_about">Acerca de</string>
+
+	<string name="cat_appearance">Apariencia</string>
+	<string name="cat_size_position">Tamaño y Posición</string>
+	<string name="cat_button_layout">Diseño de Botones</string>
+	<string name="cat_button_images">Imágenes de Botones</string>
+	<string name="cat_auto_hide">Ocultar Automáticamente</string>
+	<string name="cat_haptic">Respuesta Háptica</string>
+	<string name="cat_long_press">Acciones de Pulsación Larga</string>
+	<string name="cat_slide_actions">Acciones de Deslizamiento</string>
+
+	<string name="pref_theme">Tema</string>
+	<string name="pref_bg_color">Color de Fondo</string>
+	<string name="pref_button_color">Color de Botones</string>
+
+	<string name="pref_nav_width">Ancho de la Barra</string>
+	<string name="pref_nav_height">Alto de la Barra</string>
+	<string name="pref_icon_sep">Separación de Iconos</string>
+	<string name="pref_hitbox_size">Ancho de Botón</string>
+	<string name="pref_padding">Relleno (Padding) de Botón</string>
+
+	<string name="pref_swap_back_recent">Intercambiar Atrás y Recientes</string>
+	<string name="pref_swap_back_recent_sum">Botón Recientes a la izquierda y Atrás a la derecha</string>
+	<string name="pref_swap_landscape">Intercambiar en Horizontal</string>
+	<string name="pref_swap_landscape_sum">Intercambiar botones automáticamente en modo apaisado</string>
+
+	<string name="pref_mask_images">Colorear imágenes personalizadas</string>
+	<string name="pref_mask_images_sum">Aplicar \'Color de Botones\' a iconos importados. Desactivar para mantener colores originales.</string>
+	<string name="pref_back_image">Imagen Botón Atrás</string>
+	<string name="pref_home_image">Imagen Botón Inicio</string>
+	<string name="pref_recent_image">Imagen Botón Recientes</string>
+	<string name="using_default">Usando predeterminado</string>
+
+	<string name="pref_auto_hide_enabled">Ocultar barra automáticamente</string>
+	<string name="pref_auto_hide_summary">Ocultar la barra cuando no esté en uso</string>
+	<string name="pref_hide_keyboard">Ocultar al usar el teclado</string>
+	<string name="pref_hide_keyboard_sum">Ocultar mientras se escribe, aunque el auto-ocultado esté desactivado</string>
+	<string name="pref_auto_hide_delay">Retraso para ocultar</string>
+	<string name="pref_require_slide">Deslizar para mostrar</string>
+	<string name="pref_require_slide_sum">Deslizar desde el borde para mostrar la barra (evita toques accidentales)</string>
+	<string name="pref_reveal_zone">Tamaño de zona de activación</string>
+	<string name="pref_reveal_zone_sum">Área táctil en el borde para recuperar la barra</string>
+	<string name="pref_slide_threshold">Distancia de deslizamiento</string>
+
+	<string name="pref_haptic_enable">Activar vibración</string>
+	<string name="pref_haptic_summary">Vibrar al presionar los botones de navegación</string>
+
+	<string name="pref_enable_long_press">Activar acciones de pulsación larga</string>
+	<string name="pref_enable_long_press_sum">Acciones especiales al mantener presionados los botones</string>
+	<string name="pref_long_back">Pulsación larga: Atrás</string>
+	<string name="pref_long_home">Pulsación larga: Inicio</string>
+	<string name="pref_long_recent">Pulsación larga: Recientes</string>
+
+	<string name="pref_enable_slide">Activar acciones de deslizamiento</string>
+	<string name="pref_enable_slide_sum">Acciones especiales al deslizar los botones</string>
+	<string name="pref_slide_back">Deslizar: Atrás</string>
+	<string name="pref_slide_home">Deslizar: Inicio</string>
+	<string name="pref_slide_recent">Deslizar: Recientes</string>
+	<string name="pref_slide_action_threshold">Distancia de deslizamiento requerida</string>
+	<string name="pref_slide_action_threshold_sum">Distancia mínima para activar la acción</string>
+
+	<string name="dialog_choose_new_image">Elegir nueva imagen</string>
+	<string name="dialog_save_current_image">Guardar imagen actual</string>
+	<string name="dialog_save_default_image">Guardar imagen predeterminada</string>
+	<string name="dialog_restore_default">Restaurar predeterminada</string>
+	<string name="dialog_button_image_title">Imagen de Botón %s</string>
+
+	<string name="toast_image_saved">Imagen guardada exitosamente</string>
+	<string name="toast_image_save_failed">Error al guardar imagen: %s</string>
+	<string name="toast_image_too_large">La imagen es demasiado grande (Máx 5MB)</string>
+	<string name="toast_custom_image_not_found">Archivo de imagen personalizada no encontrado</string>
+	<string name="toast_prepare_image_failed">Error al preparar imagen: %s</string>
+	<string name="toast_export_success">Configuración exportada exitosamente</string>
+	<string name="toast_export_failed">Error al exportar: %s</string>
+	<string name="toast_import_success">Configuración importada exitosamente. Se recomienda reiniciar.</string>
+	<string name="toast_import_failed">Error al importar: %s</string>
+
+	<string name="color_picker_title_background">Color de Fondo</string>
+	<string name="color_picker_title_button">Color de Botones</string>
+
+	<string name="dialog_full_restart_title">Reinicio Completo</string>
+	<string name="dialog_full_restart_message">Esto reiniciará el estado del servicio. ¿Continuar?</string>
+	<string name="dialog_restart">Reiniciar</string>
+	<string name="dialog_cancel">Cancelar</string>
+
+
+	<string name="dialog_help_title">Ayuda</string>
+	<string name="dialog_help_message">• OpenNavBar (ONB) es un reemplazo personalizado de la barra de navegación del sistema.\n• Admite funciones avanzadas como iconos y acciones personalizadas.\n\nSi los botones dejan de funcionar después de una actualización, vaya a Información de la App, detenga forzosamente la app y reactive el servicio de accesibilidad.\n\nPuede encontrar imágenes personalizadas, solución de problemas y otra ayuda en la Wiki de ONB.</string>
+	<string name="dialog_ok">OK</string>
+	<string name="dialog_open_wiki">Abrir Wiki</string>
+
+	<string name="dialog_about_title">Acerca de OpenNavBar</string>
+	<string name="dialog_about_message">Versión: %s\n\nUna barra de navegación personalizable para Android\n\nCopyright © 2026 Zariep\n\nEste programa es software libre: puede redistribuirlo y/o modificarlo bajo los términos de la Licencia Pública General de GNU publicada por la Free Software Foundation, ya sea la versión 3 de la Licencia, o (a su elección) cualquier versión posterior.</string>
+	<string name="dialog_source_code">Código Fuente</string>
+
+	<string name="dialog_import_title">Importar Configuración</string>
+	<string name="dialog_import_message">Esto reemplazará toda la configuración e imágenes actuales. ¿Continuar?</string>
+	<string name="dialog_import">Importar</string>
+
+	<string name="summary_dp">%d dp</string>
+	<string name="summary_ms">%d ms</string>
+	<string name="summary_custom_image_set">Imagen personalizada establecida</string>
+
+	<string name="version_unknown">Desconocida</string>
+	<string name="version_staging">En Desarrollo</string>
+</resources>

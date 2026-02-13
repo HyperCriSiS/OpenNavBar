@@ -4,4 +4,138 @@
 	<string name="accessibility_service_description">Allows custom navigation buttons to be displayed on screen and perform navigation actions.</string>
 	<string name="restart_short">Restart</string>
 	<string name="restart_long">Restart OpenNavBar</string>
+
+	<string name="title_sys_config">System Configuration</string>
+	<string name="label_overlay">Screen Overlay</string>
+	<string name="label_notifications">Notifications</string>
+	<string name="label_accessibility">Accessibility</string>
+	<string name="status_inactive">Inactive</string>
+	<string name="status_off">Off</string>
+	<string name="btn_setup">Setup</string>
+	<string name="btn_enable">Enable</string>
+	<string name="btn_customization">Customization Settings</string>
+	<string name="btn_go_to_info">Go to App Info</string>
+
+	<string name="status_active">Active</string>
+	<string name="status_required">Required</string>
+	<string name="status_operational">System fully operational</string>
+	<string name="status_config_required">Configuration required</string>
+	<string name="msg_accessibility_hint">Please enable OpenNavBar accessibility service</string>
+	<string name="error_open_settings">Could not open app settings</string>
+
+	<string name="btn_enable_service">Enable Service</string>
+	<string name="btn_grant_overlay">Grant Overlay</string>
+	<string name="btn_grant_notification">Grant Notification</string>
+	<string name="btn_app_info">App Info</string>
+	<string name="btn_settings">Settings</string>
+
+	<string name="menu_export">Export Settings</string>
+	<string name="menu_import">Import Settings</string>
+	<string name="menu_full_restart">Full Restart</string>
+	<string name="menu_help">Help</string>
+	<string name="menu_about">About</string>
+
+	<string name="cat_appearance">Appearance</string>
+	<string name="cat_size_position">Size &amp; Position</string>
+	<string name="cat_button_layout">Button Layout</string>
+	<string name="cat_button_images">Button Images</string>
+	<string name="cat_auto_hide">Auto Hide</string>
+	<string name="cat_haptic">Haptic Feedback</string>
+	<string name="cat_long_press">Long Press Actions</string>
+	<string name="cat_slide_actions">Slide Actions</string>
+
+	<string name="pref_theme">Theme</string>
+	<string name="pref_bg_color">Background Color</string>
+	<string name="pref_button_color">Button Color</string>
+
+	<string name="pref_nav_width">Navigation Bar Width</string>
+	<string name="pref_nav_height">Navigation Bar Height</string>
+	<string name="pref_icon_sep">Icon Separation</string>
+	<string name="pref_hitbox_size">Button Width</string>
+	<string name="pref_padding">Button Padding</string>
+
+	<string name="pref_swap_back_recent">Swap Back and Recent</string>
+	<string name="pref_swap_back_recent_sum">Place Recent button on left and Back on right</string>
+	<string name="pref_swap_landscape">Swap in Landscape</string>
+	<string name="pref_swap_landscape_sum">Automatically swap buttons when in landscape mode</string>
+
+	<string name="pref_mask_images">Mask custom images</string>
+	<string name="pref_mask_images_sum">Apply \'Button Color\' to imported icons (Monochrome). Turn off to keep original icon colors.</string>
+	<string name="pref_back_image">Back Button Image</string>
+	<string name="pref_home_image">Home Button Image</string>
+	<string name="pref_recent_image">Recent Apps Button Image</string>
+	<string name="using_default">Using default</string>
+
+	<string name="pref_auto_hide_enabled">Auto hide navigation bar</string>
+	<string name="pref_auto_hide_summary">Hide navigation bar when not in use</string>
+	<string name="pref_hide_keyboard">Hide when keyboard appears</string>
+	<string name="pref_hide_keyboard_sum">Automatically hide the bar while typing, even if auto-hide is off</string>
+	<string name="pref_auto_hide_delay">Auto hide delay</string>
+	<string name="pref_require_slide">Require slide to reveal</string>
+	<string name="pref_require_slide_sum">Drag from edge to show navigation bar (prevents accidental touches)</string>
+	<string name="pref_reveal_zone">Reveal zone size</string>
+	<string name="pref_reveal_zone_sum">The touchable area at the edge of the screen to bring back the bar</string>
+	<string name="pref_slide_threshold">Slide distance required</string>
+
+	<string name="pref_haptic_enable">Enable haptic feedback</string>
+	<string name="pref_haptic_summary">Vibrate when pressing navigation buttons</string>
+
+	<string name="pref_enable_long_press">Enable long press actions</string>
+	<string name="pref_enable_long_press_sum">Perform special actions when holding buttons</string>
+	<string name="pref_long_back">Back button long press</string>
+	<string name="pref_long_home">Home button long press</string>
+	<string name="pref_long_recent">Recent button long press</string>
+
+	<string name="pref_enable_slide">Enable slide actions</string>
+	<string name="pref_enable_slide_sum">Perform special actions when sliding buttons</string>
+	<string name="pref_slide_back">Back button slide</string>
+	<string name="pref_slide_home">Home button slide</string>
+	<string name="pref_slide_recent">Recent button slide</string>
+	<string name="pref_slide_action_threshold">Slide distance required</string>
+	<string name="pref_slide_action_threshold_sum">Minimum distance to trigger slide action</string>
+
+	<string name="dialog_choose_new_image">Choose new image</string>
+	<string name="dialog_save_current_image">Save current image</string>
+	<string name="dialog_save_default_image">Save default image</string>
+	<string name="dialog_restore_default">Restore default</string>
+	<string name="dialog_button_image_title">%s Button Image</string>
+
+	<string name="toast_image_saved">Image saved successfully</string>
+	<string name="toast_image_save_failed">Failed to save image: %s</string>
+	<string name="toast_image_too_large">Image is too large (Max 5MB)</string>
+	<string name="toast_custom_image_not_found">Custom image file not found</string>
+	<string name="toast_prepare_image_failed">Failed to prepare image: %s</string>
+	<string name="toast_export_success">Settings exported successfully</string>
+	<string name="toast_export_failed">Export failed: %s</string>
+	<string name="toast_import_success">Settings imported successfully. Restart recommended.</string>
+	<string name="toast_import_failed">Import failed: %s</string>
+
+	<string name="color_picker_title_background">Background Color</string>
+	<string name="color_picker_title_button">Button Color</string>
+
+	<string name="dialog_full_restart_title">Full Restart</string>
+	<string name="dialog_full_restart_message">This will reset the service state. Continue?</string>
+	<string name="dialog_restart">Restart</string>
+	<string name="dialog_cancel">Cancel</string>
+
+	<string name="dialog_help_title">Help</string>
+	<string name="dialog_help_message">• OpenNavBar (ONB) is a custom system navigation bar replacement.\n• It supports advanced features such as custom icons and actions.\n\nIf buttons stop working after an update, please go to App Info, force stop the app, and re-activate the accessibility service.\n\nYou can find custom images, troubleshooting and other miscellaneous help in the ONB Wiki.</string>
+	<string name="dialog_ok">OK</string>
+	<string name="dialog_open_wiki">Open Wiki</string>
+
+	<string name="dialog_about_title">About OpenNavBar</string>
+	<string name="dialog_about_message">Version: %s\n\nA customizable navigation bar for Android\n\nCopyright © 2026 Zariep\n\nThis program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</string>
+	<string name="dialog_source_code">Source Code</string>
+
+	<string name="dialog_import_title">Import Settings</string>
+	<string name="dialog_import_message">This will replace all current settings and images. Continue?</string>
+	<string name="dialog_import">Import</string>
+
+	<string name="summary_dp">%d dp</string>
+	<string name="summary_ms">%d ms</string>
+	<string name="summary_custom_image_set">Custom image set</string>
+
+	<!-- Version fallback -->
+	<string name="version_unknown">Unknown</string>
+	<string name="version_staging">Staging</string>
 </resources>

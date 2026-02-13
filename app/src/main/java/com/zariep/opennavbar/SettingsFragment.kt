@@ -122,12 +122,12 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 		}
 
 		findPreference<Preference>("background_color")?.setOnPreferenceClickListener {
-			showColorPicker("background_color", "Background Color")
+			showColorPicker("background_color", getString(R.string.color_picker_title_background))
 			true
 		}
 
 		findPreference<Preference>("button_color")?.setOnPreferenceClickListener {
-			showColorPicker("button_color", "Button Color")
+			showColorPicker("button_color", getString(R.string.color_picker_title_button))
 			true
 		}
 
@@ -182,11 +182,11 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 					val outputStream = requireContext().contentResolver.openOutputStream(uri)
 					outputStream?.write(data)
 					outputStream?.close()
-					Toast.makeText(requireContext(), "Image saved successfully", Toast.LENGTH_SHORT).show()
+					Toast.makeText(requireContext(), getString(R.string.toast_image_saved), Toast.LENGTH_SHORT).show()
 				}
 			} catch (e: Exception) {
 				e.printStackTrace()
-				Toast.makeText(requireContext(), "Failed to save image: ${e.message}", Toast.LENGTH_LONG).show()
+				Toast.makeText(requireContext(), getString(R.string.toast_image_save_failed, e.message), Toast.LENGTH_LONG).show()
 			}
 		}
 	}
@@ -203,7 +203,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 				if (file.exists()) {
 					file.readBytes()
 				} else {
-					Toast.makeText(requireContext(), "Custom image file not found", Toast.LENGTH_SHORT).show()
+					Toast.makeText(requireContext(), getString(R.string.toast_custom_image_not_found), Toast.LENGTH_SHORT).show()
 					return
 				}
 			} else {
@@ -235,7 +235,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
 		} catch (e: Exception) {
 			e.printStackTrace()
-			Toast.makeText(requireContext(), "Failed to prepare image: ${e.message}", Toast.LENGTH_LONG).show()
+			Toast.makeText(requireContext(), getString(R.string.toast_prepare_image_failed, e.message), Toast.LENGTH_LONG).show()
 		}
 	}
 
@@ -244,16 +244,26 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 		val hasCustomImage = prefs?.getString("${buttonType}_image_path", null) != null
 
 		val options = if (hasCustomImage) {
-			arrayOf("Choose new image", "Save current image", "Restore default")
+			arrayOf(
+				getString(R.string.dialog_choose_new_image),
+				getString(R.string.dialog_save_current_image),
+				getString(R.string.dialog_restore_default)
+			)
 		} else {
-			arrayOf("Choose new image", "Save default image")
+			arrayOf(
+				getString(R.string.dialog_choose_new_image),
+				getString(R.string.dialog_save_default_image)
+			)
 		}
 
 		AlertDialog.Builder(requireContext())
 			.setTitle(
-				"${buttonType.replaceFirstChar {
-					if (it.isLowerCase()) it.titlecase() else it.toString()
-				}} Button Image"
+				getString(
+					R.string.dialog_button_image_title,
+					buttonType.replaceFirstChar {
+						if (it.isLowerCase()) it.titlecase() else it.toString()
+					}
+				)
 			)
 
 			.setItems(options) { _, which ->
@@ -296,7 +306,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
 			val maxSizeBytes = 5 * 1024 * 1024 // 5MB limit
 			if (fileSize > maxSizeBytes) {
-				Toast.makeText(context, "Image is too large (Max 5MB)", Toast.LENGTH_SHORT).show()
+				Toast.makeText(context, getString(R.string.toast_image_too_large), Toast.LENGTH_SHORT).show()
 				return
 			}
 
@@ -313,11 +323,11 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 				?.apply()
 
 			updateSummaries()
-			Toast.makeText(context, "Image saved successfully", Toast.LENGTH_SHORT).show()
+			Toast.makeText(context, getString(R.string.toast_image_saved), Toast.LENGTH_SHORT).show()
 
 		} catch (e: Exception) {
 			e.printStackTrace()
-			Toast.makeText(requireContext(), "Failed to save image: ${e.message}", Toast.LENGTH_LONG).show()
+			Toast.makeText(requireContext(), getString(R.string.toast_image_save_failed, e.message), Toast.LENGTH_LONG).show()
 		}
 	}
 
@@ -352,12 +362,12 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
 	private fun performFullRestart() {
 		AlertDialog.Builder(requireContext())
-			.setTitle("Full Restart")
-			.setMessage("This will reset the service state. Continue?")
-			.setPositiveButton("Restart") { _, _ ->
+			.setTitle(getString(R.string.dialog_full_restart_title))
+			.setMessage(getString(R.string.dialog_full_restart_message))
+			.setPositiveButton(getString(R.string.dialog_restart)) { _, _ ->
 				System.exit(0)
 			}
-			.setNegativeButton("Cancel", null)
+			.setNegativeButton(getString(R.string.dialog_cancel), null)
 			.show()
 	}
 
@@ -365,17 +375,10 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 		val wikiUrl = "https://codeberg.org/itszariep/OpenNavBar/wiki/?action=_pages"
 
 		AlertDialog.Builder(requireContext())
-			.setTitle("Help")
-			.setMessage(
-				"• OpenNavBar (ONB) is a custom system navigation bar replacement.\n" +
-				"• It supports advanced features such as custom icons and actions.\n\n" +
-				"If buttons stop working after an update, please go to App Info, " +
-				"force stop the app, and re-activate the accessibility service.\n\n" +
-				"You can find custom images, troubleshooting and other miscellaneous help in the ONB Wiki."
-			)
-
-			.setPositiveButton("OK", null)
-			.setNeutralButton("Open Wiki") { _, _ ->
+			.setTitle(getString(R.string.dialog_help_title))
+			.setMessage(getString(R.string.dialog_help_message))
+			.setPositiveButton(getString(R.string.dialog_ok), null)
+			.setNeutralButton(getString(R.string.dialog_open_wiki)) { _, _ ->
 				val intent = Intent(Intent.ACTION_VIEW, Uri.parse(wikiUrl))
 				startActivity(intent)
 			}
@@ -385,9 +388,9 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 	private fun getAppVersion(): String {
 		return try {
 			val packageInfo = requireContext().packageManager.getPackageInfo(requireContext().packageName, 0)
-			packageInfo.versionName ?: "Unknown"
+			packageInfo.versionName ?: getString(R.string.version_unknown)
 		} catch (e: Exception) {
-			"Staging"
+			getString(R.string.version_staging)
 		}
 	}
 
@@ -395,16 +398,10 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 		val sourceUrl = "https://codeberg.org/itszariep/OpenNavBar"
 		val version = getAppVersion()
 		val builder = AlertDialog.Builder(requireContext())
-			.setTitle("About OpenNavBar")
-			.setMessage("Version: $version\n\n" +
-				"A customizable navigation bar for Android\n\n" +
-				"Copyright © 2026 Zariep\n\n" +
-				"This program is free software: you can redistribute it and/or modify " +
-				"it under the terms of the GNU General Public License as published by " +
-				"the Free Software Foundation, either version 3 of the License, or " +
-				"(at your option) any later version.")
-			.setPositiveButton("OK", null)
-			.setNeutralButton("Source Code") { _, _ ->
+			.setTitle(getString(R.string.dialog_about_title))
+			.setMessage(getString(R.string.dialog_about_message, version))
+			.setPositiveButton(getString(R.string.dialog_ok), null)
+			.setNeutralButton(getString(R.string.dialog_source_code)) { _, _ ->
 				val intent = Intent(Intent.ACTION_VIEW, Uri.parse(sourceUrl))
 				startActivity(intent)
 			}
@@ -422,27 +419,27 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
 		// Slide action threshold
 		val slideActionThreshold = prefs?.getInt("slide_action_threshold", 50) ?: 50
-		findPreference<SeekBarPreference>("slide_action_threshold")?.summary = "${slideActionThreshold} dp"
+		findPreference<SeekBarPreference>("slide_action_threshold")?.summary = getString(R.string.summary_dp, slideActionThreshold)
 
 		// Width
 		val width = prefs?.getInt("nav_width", 300) ?: 300
-		findPreference<SeekBarPreference>("nav_width")?.summary = "${width}dp"
+		findPreference<SeekBarPreference>("nav_width")?.summary = getString(R.string.summary_dp, width)
 
 		// Height
 		val height = prefs?.getInt("nav_height", 120) ?: 120
-		findPreference<SeekBarPreference>("nav_height")?.summary = "${height}dp"
+		findPreference<SeekBarPreference>("nav_height")?.summary = getString(R.string.summary_dp, height)
 
 		// Button padding
 		val padding = prefs?.getInt("button_padding", 20) ?: 20
-		findPreference<SeekBarPreference>("button_padding")?.summary = "${padding}dp"
+		findPreference<SeekBarPreference>("button_padding")?.summary = getString(R.string.summary_dp, padding)
 
 		// Auto hide delay
 		val delay = prefs?.getInt("auto_hide_delay", 3000) ?: 3000
-		findPreference<SeekBarPreference>("auto_hide_delay")?.summary = "${delay} ms"
+		findPreference<SeekBarPreference>("auto_hide_delay")?.summary = getString(R.string.summary_ms, delay)
 
 		// Slide threshold
 		val threshold = prefs?.getInt("slide_threshold", 30) ?: 30
-		findPreference<SeekBarPreference>("slide_threshold")?.summary = "${threshold} dp"
+		findPreference<SeekBarPreference>("slide_threshold")?.summary = getString(R.string.summary_dp, threshold)
 
 		// Background color
 		val bgColor = prefs?.getInt("background_color", Color.parseColor("#CC000000")) ?: Color.parseColor("#CC000000")
@@ -454,13 +451,13 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
 		// Image statuses
 		findPreference<Preference>("pick_back_image")?.summary =
-			if (prefs?.getString("back_image_path", null) != null) "Custom image set" else "Using default"
+			if (prefs?.getString("back_image_path", null) != null) getString(R.string.summary_custom_image_set) else getString(R.string.using_default)
 
 		findPreference<Preference>("pick_home_image")?.summary =
-			if (prefs?.getString("home_image_path", null) != null) "Custom image set" else "Using default"
+			if (prefs?.getString("home_image_path", null) != null) getString(R.string.summary_custom_image_set) else getString(R.string.using_default)
 
 		findPreference<Preference>("pick_recent_image")?.summary =
-			if (prefs?.getString("recent_image_path", null) != null) "Custom image set" else "Using default"
+			if (prefs?.getString("recent_image_path", null) != null) getString(R.string.summary_custom_image_set) else getString(R.string.using_default)
 	}
 
 	override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
@@ -538,21 +535,21 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
 			zipOutputStream.close()
 
-			Toast.makeText(requireContext(), "Settings exported successfully", Toast.LENGTH_SHORT).show()
+			Toast.makeText(requireContext(), getString(R.string.toast_export_success), Toast.LENGTH_SHORT).show()
 		} catch (e: Exception) {
 			e.printStackTrace()
-			Toast.makeText(requireContext(), "Export failed: ${e.message}", Toast.LENGTH_LONG).show()
+			Toast.makeText(requireContext(), getString(R.string.toast_export_failed, e.message), Toast.LENGTH_LONG).show()
 		}
 	}
 
 	private fun importSettings(uri: Uri) {
 		AlertDialog.Builder(requireContext())
-			.setTitle("Import Settings")
-			.setMessage("This will replace all current settings and images. Continue?")
-			.setPositiveButton("Import") { _, _ ->
+			.setTitle(getString(R.string.dialog_import_title))
+			.setMessage(getString(R.string.dialog_import_message))
+			.setPositiveButton(getString(R.string.dialog_import)) { _, _ ->
 				performImport(uri)
 			}
-			.setNegativeButton("Cancel", null)
+			.setNegativeButton(getString(R.string.dialog_cancel), null)
 			.show()
 	}
 
@@ -598,10 +595,10 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
 			updateSummaries()
 
-			Toast.makeText(requireContext(), "Settings imported successfully. Restart recommended.", Toast.LENGTH_LONG).show()
+			Toast.makeText(requireContext(), getString(R.string.toast_import_success), Toast.LENGTH_LONG).show()
 		} catch (e: Exception) {
 			e.printStackTrace()
-			Toast.makeText(requireContext(), "Import failed: ${e.message}", Toast.LENGTH_LONG).show()
+			Toast.makeText(requireContext(), getString(R.string.toast_import_failed, e.message), Toast.LENGTH_LONG).show()
 		}
 	}
 

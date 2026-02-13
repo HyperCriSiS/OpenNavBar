@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string-array name="theme_entries">
+		<item>Seguir sistema</item>
+		<item>Claro</item>
+		<item>Oscuro</item>
+	</string-array>
+
+	<string-array name="long_press_actions">
+		<item>Ninguna</item>
+		<item>Atrás</item>
+		<item>Inicio</item>
+		<item>Apps recientes</item>
+		<item>Notificaciones</item>
+		<item>Ajustes rápidos</item>
+		<item>Menú de encendido</item>
+		<item>Bloquear pantalla</item>
+		<item>Captura de pantalla</item>
+		<item>Cajón de aplicaciones</item>
+		<item>Reproducir/Pausar multimedia</item>
+		<item>Menú del sistema</item>
+		<item>Ocultar barra</item>
+	</string-array>
+</resources>

@@ -5,11 +5,10 @@
 	<!-- ========================= -->
 	<!-- Appearance -->
 	<!-- ========================= -->
-	<PreferenceCategory app:title="Appearance">
-
+	<PreferenceCategory app:title="@string/cat_appearance">
 		<ListPreference
 			app:key="theme_mode"
-			app:title="Theme"
+			app:title="@string/pref_theme"
 			app:entries="@array/theme_entries"
 			app:entryValues="@array/theme_values"
 			app:defaultValue="system"
@@ -17,24 +16,22 @@
 
 		<Preference
 			app:key="background_color"
-			app:title="Background Color"
+			app:title="@string/pref_bg_color"
 			app:summary="#CC000000" />
 
 		<Preference
 			app:key="button_color"
-			app:title="Button Color"
+			app:title="@string/pref_button_color"
 			app:summary="#FFFFFFFF" />
-
 	</PreferenceCategory>
 
 	<!-- ========================= -->
 	<!-- Size and Position -->
 	<!-- ========================= -->
-	<PreferenceCategory app:title="Size &amp; Position">
-
+	<PreferenceCategory app:title="@string/cat_size_position">
 		<SeekBarPreference
 			app:key="nav_width"
-			app:title="Navigation Bar Width"
+			app:title="@string/pref_nav_width"
 			app:min="200"
 			android:max="1500"
 			app:defaultValue="500"
@@ -42,7 +39,7 @@
 
 		<SeekBarPreference
 			app:key="nav_height"
-			app:title="Navigation Bar Height"
+			app:title="@string/pref_nav_height"
 			app:min="20"
 			android:max="300"
 			app:defaultValue="60"
@@ -50,7 +47,7 @@
 
 		<SeekBarPreference
 			app:key="icon_separation"
-			app:title="Icon Separation"
+			app:title="@string/pref_icon_sep"
 			app:min="0"
 			android:max="100"
 			app:defaultValue="10"
@@ -58,7 +55,7 @@
 
 		<SeekBarPreference
 			app:key="button_hitbox_size"
-			app:title="Button Width"
+			app:title="@string/pref_hitbox_size"
 			app:min="40"
 			android:max="300"
 			app:defaultValue="100"
@@ -66,81 +63,75 @@
 
 		<SeekBarPreference
 			app:key="button_padding"
-			app:title="Button Padding"
+			app:title="@string/pref_padding"
 			app:min="0"
 			android:max="50"
 			app:defaultValue="10"
 			app:showSeekBarValue="true" />
-
 	</PreferenceCategory>
 
 	<!-- ========================= -->
 	<!-- Button Layout -->
 	<!-- ========================= -->
-	<PreferenceCategory app:title="Button Layout">
-
+	<PreferenceCategory app:title="@string/cat_button_layout">
 		<SwitchPreferenceCompat
 			app:key="swap_back_recent"
-			app:title="Swap Back and Recent"
-			app:summary="Place Recent button on left and Back on right"
+			app:title="@string/pref_swap_back_recent"
+			app:summary="@string/pref_swap_back_recent_sum"
 			app:defaultValue="false" />
 
 		<SwitchPreferenceCompat
 			app:key="swap_landscape"
-			app:title="Swap in Landscape"
-			app:summary="Automatically swap buttons when in landscape mode"
+			app:title="@string/pref_swap_landscape"
+			app:summary="@string/pref_swap_landscape_sum"
 			app:defaultValue="false" />
-
 	</PreferenceCategory>
 
 	<!-- ========================= -->
 	<!-- Button Images -->
 	<!-- ========================= -->
-	<PreferenceCategory app:title="Button Images">
-
+	<PreferenceCategory app:title="@string/cat_button_images">
 		<SwitchPreferenceCompat
 				app:key="mask_custom_images"
-				app:title="Mask custom images"
-				app:summary="Apply 'Button Color' to imported icons (Monochrome). Turn off to keep original icon colors."
+				app:title="@string/pref_mask_images"
+				app:summary="@string/pref_mask_images_sum"
 				app:defaultValue="true" />
 
 		<Preference
 			app:key="pick_back_image"
-			app:title="Back Button Image"
-			app:summary="Using default" />
+			app:title="@string/pref_back_image"
+			app:summary="@string/using_default" />
 
 		<Preference
 			app:key="pick_home_image"
-			app:title="Home Button Image"
-			app:summary="Using default" />
+			app:title="@string/pref_home_image"
+			app:summary="@string/using_default" />
 
 		<Preference
 			app:key="pick_recent_image"
-			app:title="Recent Apps Button Image"
-			app:summary="Using default" />
-
+			app:title="@string/pref_recent_image"
+			app:summary="@string/using_default" />
 	</PreferenceCategory>
 
 	<!-- ========================= -->
 	<!-- Auto Hide -->
 	<!-- ========================= -->
-	<PreferenceCategory app:title="Auto Hide">
-
+	<PreferenceCategory app:title="@string/cat_auto_hide">
 		<SwitchPreferenceCompat
 			app:key="auto_hide_enabled"
-			app:title="Auto hide navigation bar"
-			app:summary="Hide navigation bar when not in use"
+			app:title="@string/pref_auto_hide_enabled"
+			app:summary="@string/pref_auto_hide_summary"
 			app:defaultValue="false" />
 
 		<SwitchPreferenceCompat
 			app:key="hide_on_keyboard"
-			app:title="Hide when keyboard appears"
-			app:summary="Automatically hide the bar while typing, even if auto-hide is off"
+			app:title="@string/pref_hide_keyboard"
+			app:summary="@string/pref_hide_keyboard_sum"
 			app:defaultValue="true" />
 
 		<SeekBarPreference
 			app:key="auto_hide_delay"
-			app:title="Auto hide delay"
+			app:title="@string/pref_auto_hide_delay"
 			app:defaultValue="3000"
 			app:min="1000"
 			android:max="10000"
@@ -149,15 +140,15 @@
 
 		<SwitchPreferenceCompat
 			app:key="require_slide_gesture"
-			app:title="Require slide to reveal"
-			app:summary="Drag from edge to show navigation bar (prevents accidental touches)"
+			app:title="@string/pref_require_slide"
+			app:summary="@string/pref_require_slide_sum"
 			app:defaultValue="true"
 			app:dependency="auto_hide_enabled" />
 
 			<SeekBarPreference
 				app:key="reveal_zone_thickness"
-				app:title="Reveal zone size"
-				app:summary="The touchable area at the edge of the screen to bring back the bar"
+				app:title="@string/pref_reveal_zone"
+				app:summary="@string/pref_reveal_zone_sum"
 				app:defaultValue="5"
 				app:min="2"
 				android:max="50"
@@ -166,38 +157,35 @@
 
 		<SeekBarPreference
 			app:key="slide_threshold"
-			app:title="Slide distance required"
+			app:title="@string/pref_slide_threshold"
 			app:defaultValue="30"
 			app:min="10"
 			android:max="100"
 			app:showSeekBarValue="true"
 			app:dependency="require_slide_gesture" />
-
 	</PreferenceCategory>
 
-	<PreferenceCategory app:title="Haptic Feedback">
-
+	<PreferenceCategory app:title="@string/cat_haptic">
 		<SwitchPreferenceCompat
 			app:key="enable_haptic"
-			app:title="Enable haptic feedback"
-			app:summary="Vibrate when pressing navigation buttons"
+			app:title="@string/pref_haptic_enable"
+			app:summary="@string/pref_haptic_summary"
 			app:defaultValue="false" />
 	</PreferenceCategory>
 
 	<!-- ========================= -->
 	<!-- Long Press Actions -->
 	<!-- ========================= -->
-	<PreferenceCategory app:title="Long Press Actions">
-
+	<PreferenceCategory app:title="@string/cat_long_press">
 		<SwitchPreferenceCompat
 			app:key="enable_long_press"
-			app:title="Enable long press actions"
-			app:summary="Perform special actions when holding buttons"
+			app:title="@string/pref_enable_long_press"
+			app:summary="@string/pref_enable_long_press_sum"
 			app:defaultValue="true" />
 
 		<ListPreference
 			app:key="long_press_back"
-			app:title="Back button long press"
+			app:title="@string/pref_long_back"
 			app:entries="@array/long_press_actions"
 			app:entryValues="@array/long_press_values"
 			app:defaultValue="notifications"
@@ -206,7 +194,7 @@
 
 		<ListPreference
 			app:key="long_press_home"
-			app:title="Home button long press"
+			app:title="@string/pref_long_home"
 			app:entries="@array/long_press_actions"
 			app:entryValues="@array/long_press_values"
 			app:defaultValue="app_menu"
@@ -215,29 +203,27 @@
 
 		<ListPreference
 			app:key="long_press_recent"
-			app:title="Recent button long press"
+			app:title="@string/pref_long_recent"
 			app:entries="@array/long_press_actions"
 			app:entryValues="@array/long_press_values"
 			app:defaultValue="screenshot"
 			app:useSimpleSummaryProvider="true"
 			app:dependency="enable_long_press" />
-
 	</PreferenceCategory>
 
 	<!-- ========================= -->
 	<!-- Slide Actions -->
 	<!-- ========================= -->
-	<PreferenceCategory app:title="Slide Actions">
-
+	<PreferenceCategory app:title="@string/cat_slide_actions">
 		<SwitchPreferenceCompat
 			app:key="enable_slide_actions"
-			app:title="Enable slide actions"
-			app:summary="Perform special actions when sliding buttons"
+			app:title="@string/pref_enable_slide"
+			app:summary="@string/pref_enable_slide_sum"
 			app:defaultValue="true" />
 
 		<ListPreference
 			app:key="slide_back"
-			app:title="Back button slide"
+			app:title="@string/pref_slide_back"
 			app:entries="@array/long_press_actions"
 			app:entryValues="@array/long_press_values"
 			app:defaultValue="none"
@@ -246,7 +232,7 @@
 
 		<ListPreference
 			app:key="slide_home"
-			app:title="Home button slide"
+			app:title="@string/pref_slide_home"
 			app:entries="@array/long_press_actions"
 			app:entryValues="@array/long_press_values"
 			app:defaultValue="none"
@@ -255,7 +241,7 @@
 
 		<ListPreference
 			app:key="slide_recent"
-			app:title="Recent button slide"
+			app:title="@string/pref_slide_recent"
 			app:entries="@array/long_press_actions"
 			app:entryValues="@array/long_press_values"
 			app:defaultValue="none"
@@ -264,14 +250,13 @@
 
 		<SeekBarPreference
 			app:key="slide_action_threshold"
-			app:title="Slide distance required"
-			app:summary="Minimum distance to trigger slide action"
+			app:title="@string/pref_slide_action_threshold"
+			app:summary="@string/pref_slide_action_threshold_sum"
 			app:defaultValue="50"
 			app:min="20"
 			android:max="150"
 			app:showSeekBarValue="true"
 			app:dependency="enable_slide_actions" />
-
 	</PreferenceCategory>
 
 </PreferenceScreen>
