@@ -126,8 +126,18 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 			true
 		}
 
+		findPreference<Preference>("background_color_powersave")?.setOnPreferenceClickListener {
+			showColorPicker("background_color_powersave", "Power Save Background Color")
+			true
+		}
+
 		findPreference<Preference>("button_color")?.setOnPreferenceClickListener {
 			showColorPicker("button_color", getString(R.string.color_picker_title_button))
+			true
+		}
+
+		findPreference<Preference>("button_color_powersave")?.setOnPreferenceClickListener {
+			showColorPicker("button_color_powersave", "Power Save button Color")
 			true
 		}
 
@@ -345,19 +355,72 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 	}
 
 	private fun showColorPicker(key: String, title: String) {
-		val currentColor = preferenceManager.sharedPreferences?.getInt(
-			key,
-			if (key == "background_color") Color.parseColor("#CC000000") else Color.WHITE
-		) ?: Color.WHITE
+		val isMonetAvailable = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
 
-		val dialog = ColorPickerDialog(requireContext(), currentColor) { color ->
+		if (!isMonetAvailable) {
+			showManualColorPickerDialog(key, title)
+			return
+		}
+
+		val prefs = preferenceManager.sharedPreferences
+		val useMonetKey = "use_monet_$key"
+
+		// Updated to use resources
+		val options = arrayOf(
+			getString(R.string.color_option_custom), 
+			getString(R.string.color_option_monet)
+		)
+
+		AlertDialog.Builder(requireContext())
+			.setTitle(title)
+			.setItems(options) { _, which ->
+				if (which == 0) {
+					prefs?.edit()?.putBoolean(useMonetKey, false)?.apply()
+					showManualColorPickerDialog(key, title)
+				} else {
+					showMonetSelectionDialog(key, title)
+				}
+			}
+			.show()
+	}
+
+	private fun showManualColorPickerDialog(key: String, title: String) {
+		val defaultColor = when (key) {
+			"background_color" -> Color.parseColor("#CC000000")
+			"background_color_powersave" -> Color.parseColor("#FFFF0100")
+			else -> Color.WHITE
+		}
+		val currentColor = preferenceManager.sharedPreferences?.getInt(key, defaultColor) ?: defaultColor
+
+		ColorPickerDialog(requireContext(), currentColor) { color ->
 			preferenceManager.sharedPreferences?.edit()
 				?.putInt(key, color)
 				?.apply()
 			updateSummaries()
+		}.apply {
+			setTitle(title)
+			show()
 		}
-		dialog.setTitle(title)
-		dialog.show()
+	}
+
+	private fun showMonetSelectionDialog(key: String, title: String) {
+		val context = requireContext()
+		val namingMap = MonetColors.getNamingMap(context)
+		val displayNames = namingMap.keys.toTypedArray()
+
+		AlertDialog.Builder(context)
+			.setTitle(getString(R.string.dialog_pick_monet_title))
+			.setItems(displayNames) { _, which ->
+				val selectedDisplayName = displayNames[which]
+				val internalTag = namingMap[selectedDisplayName]
+
+				preferenceManager.sharedPreferences?.edit()
+					?.putBoolean("use_monet_$key", true)
+					?.putString("${key}_monet_tag", internalTag)
+					?.apply()
+				updateSummaries()
+			}
+			.show()
 	}
 
 	private fun performFullRestart() {
@@ -441,13 +504,30 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 		val threshold = prefs?.getInt("slide_threshold", 30) ?: 30
 		findPreference<SeekBarPreference>("slide_threshold")?.summary = getString(R.string.summary_dp, threshold)
 
-		// Background color
-		val bgColor = prefs?.getInt("background_color", Color.parseColor("#CC000000")) ?: Color.parseColor("#CC000000")
-		findPreference<Preference>("background_color")?.summary = String.format("#%08X", bgColor)
+		fun updateColorSummary(prefKey: String) {
+			val pref = findPreference<Preference>(prefKey) ?: return
+			val useMonet = prefs?.getBoolean("use_monet_$prefKey", false) ?: false
 
-		// Button color
-		val btnColor = prefs?.getInt("button_color", Color.WHITE) ?: Color.WHITE
-		findPreference<Preference>("button_color")?.summary = String.format("#%08X", btnColor)
+			if (useMonet && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+				val tag = prefs?.getString("${prefKey}_monet_tag", MonetColors.MONET_PRIMARY)
+				val resId = MonetColors.getTranslationResId(tag)
+
+				pref.summary = "${getString(R.string.color_option_monet)}: ${getString(resId)}"
+			} else {
+				val defaultColor = when (prefKey) {
+					"background_color" -> Color.parseColor("#CC000000")
+					"background_color_powersave" -> Color.parseColor("#FFFF0100")
+					else -> Color.WHITE
+				}
+				val color = prefs?.getInt(prefKey, defaultColor) ?: defaultColor
+				pref.summary = String.format("#%08X", color)
+			}
+		}
+
+			updateColorSummary("background_color")
+			updateColorSummary("background_color_powersave")
+			updateColorSummary("button_color")
+			updateColorSummary("button_color_powersave")
 
 		// Image statuses
 		findPreference<Preference>("pick_back_image")?.summary =

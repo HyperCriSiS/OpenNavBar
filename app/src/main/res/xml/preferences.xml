@@ -20,8 +20,18 @@
 			app:summary="#CC000000" />
 
 		<Preference
+			app:key="background_color_powersave"
+			app:title="@string/pref_bg_color_powersave"
+			app:summary="#FFFF0100" />
+
+		<Preference
 			app:key="button_color"
 			app:title="@string/pref_button_color"
+			app:summary="#FFFFFFFF" />
+
+		<Preference
+			app:key="button_color_powersave"
+			app:title="@string/pref_button_color_powersave"
 			app:summary="#FFFFFFFF" />
 	</PreferenceCategory>
 

@@ -46,7 +46,17 @@
 
 	<string name="pref_theme">Tema</string>
 	<string name="pref_bg_color">Color de Fondo</string>
+	<string name="pref_bg_color_powersave">Color de Fondo (Ahorro de bateria)</string>
 	<string name="pref_button_color">Color de Botones</string>
+	<string name="pref_button_color_powersave">Color de Botones (Ahorro de bateria)</string>
+
+	<string name="color_option_custom">Color Hex personalizado</string>
+	<string name="color_option_monet">Material You (Monet)</string>
+	<string name="dialog_pick_monet_title">Escoger color Monet</string>
+	<string name="monet_name_primary">Acento primario</string>
+	<string name="monet_name_secondary">Acento secundario</string>
+	<string name="monet_name_surface">Superficie</string>
+	<string name="monet_name_background">Fondo</string>
 
 	<string name="pref_nav_width">Ancho de la Barra</string>
 	<string name="pref_nav_height">Alto de la Barra</string>

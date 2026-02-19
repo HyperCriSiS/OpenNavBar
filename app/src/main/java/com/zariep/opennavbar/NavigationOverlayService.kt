@@ -26,11 +26,15 @@ import androidx.preference.PreferenceManager
 import android.view.accessibility.AccessibilityWindowInfo
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.os.PowerManager
 import android.view.MotionEvent
+import android.view.ContextThemeWrapper
+import com.google.android.material.color.DynamicColors
 
 class NavigationOverlayService : AccessibilityService(),
 	SharedPreferences.OnSharedPreferenceChangeListener {
 
+	private lateinit var powerManager: PowerManager
 	private lateinit var windowManager: WindowManager
 	private lateinit var prefs: SharedPreferences
 	private lateinit var vibrator: Vibrator
@@ -59,6 +63,7 @@ class NavigationOverlayService : AccessibilityService(),
 		windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
 		prefs = PreferenceManager.getDefaultSharedPreferences(this)
 		vibrator = getSystemService(Vibrator::class.java)
+		powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
 
 		if (!prefs.contains("nav_width")) {
 			val displayMetrics = resources.displayMetrics
@@ -77,8 +82,10 @@ class NavigationOverlayService : AccessibilityService(),
 
 	private fun performHapticFeedback(duration: Long = 50) {
 		if (!prefs.getBoolean("enable_haptic", true)) return
+
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-			vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
+			val effect = VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE)
+			vibrator.vibrate(effect)
 		} else {
 			@Suppress("DEPRECATION")
 			vibrator.vibrate(duration)
@@ -86,10 +93,14 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	override fun onDestroy() {
-		super.onDestroy()
-		prefs.unregisterOnSharedPreferenceChangeListener(this)
+		try {
+			prefs.unregisterOnSharedPreferenceChangeListener(this)
+		} catch (_: Exception) {}
+
+		handler.removeCallbacksAndMessages(null)
 		removeOverlay()
 		removeRevealZone()
+		super.onDestroy()
 	}
 
 	override fun onInterrupt() {}
@@ -129,7 +140,11 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun checkIsKeyboardVisible(): Boolean {
-		return windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+		return try {
+			windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+		} catch (e: Exception) {
+			false
+		}
 	}
 
 	override fun onConfigurationChanged(newConfig: Configuration) {
@@ -143,6 +158,11 @@ class NavigationOverlayService : AccessibilityService(),
 
 	private fun showOverlay() {
 		if (overlayView != null) return
+
+		val themedContext = ContextThemeWrapper(this, R.style.Theme_CustomNav).let {
+			DynamicColors.wrapContextIfAvailable(it)
+		}
+
 		overlayView = LayoutInflater.from(this).inflate(R.layout.navigation_overlay, null, false)
 
 		var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -189,6 +209,37 @@ class NavigationOverlayService : AccessibilityService(),
 
 	private fun isLandscapeInverted(): Boolean {
 		return getScreenRotation() == android.view.Surface.ROTATION_270
+	}
+
+	private fun getColorPreference(colorKey: String, useMonetKey: String, defaultStatic: String): Int {
+		val useMonet = prefs.getBoolean(useMonetKey, false)
+
+		if (useMonet && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+			val monetTag = prefs.getString("${colorKey}_monet_tag", MonetColors.MONET_SURFACE)
+			val monetColor = MonetColors.getColorFromTag(this, monetTag)
+			if (monetColor != null) return monetColor
+		}
+
+		return prefs.getInt(colorKey, Color.parseColor(defaultStatic))
+	}
+
+	private fun getCurrentBackgroundColor(): Int {
+		val isPowerSave = powerManager.isPowerSaveMode
+		return if (isPowerSave) {
+			getColorPreference("background_color_powersave", "use_monet_background_color_powersave", "#FFFF0100")
+		} else {
+			getColorPreference("background_color", "use_monet_background_color", "#CC000000")
+		}
+	}
+
+	private fun getCurrentButtonColor(): Int {
+		val isPowerSave = powerManager.isPowerSaveMode
+
+		return if (isPowerSave) {
+			getColorPreference("button_color_powersave", "use_monet_button_color_powersave", "#FFFFFFFF")
+		} else {
+			getColorPreference("button_color","use_monet_button_color","#FFFFFF")
+		}
 	}
 
 	private fun updateOverlayLive() {
@@ -410,6 +461,30 @@ class NavigationOverlayService : AccessibilityService(),
 		}
 	}
 
+	private fun updateOverlayBackground() {
+		val view = overlayView ?: return
+		val container = view.findViewById<LinearLayout>(R.id.navContainer)
+		container.setBackgroundColor(getCurrentBackgroundColor())
+	}
+
+	private fun updateOverlayButtonColor() {
+	val view = overlayView ?: return
+
+	val backIcon = view.findViewById<ImageView>(R.id.backIcon)
+	val homeIcon = view.findViewById<ImageView>(R.id.homeIcon)
+	val recentIcon = view.findViewById<ImageView>(R.id.recentIcon)
+
+	val buttonColor = getCurrentButtonColor()
+
+		listOf(backIcon, homeIcon, recentIcon).forEach {
+			if (prefs.getBoolean("mask_custom_images", true)) {
+				it.setColorFilter(buttonColor)
+			} else {
+				it.clearColorFilter()
+			}
+		}
+	}
+
 	private fun configureOverlayView(view: View) {
 		val container = view.findViewById<LinearLayout>(R.id.navContainer)
 		val backButton = view.findViewById<FrameLayout>(R.id.backButton)
@@ -420,8 +495,8 @@ class NavigationOverlayService : AccessibilityService(),
 		val homeIcon = view.findViewById<ImageView>(R.id.homeIcon)
 		val recentIcon = view.findViewById<ImageView>(R.id.recentIcon)
 
-		val bgColor = prefs.getInt("background_color", Color.parseColor("#CC000000"))
-		val buttonColor = prefs.getInt("button_color", Color.WHITE)
+		val bgColor = getCurrentBackgroundColor()
+		val buttonColor = getCurrentButtonColor()
 		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
 		val shouldSwap = prefs.getBoolean("swap_back_recent", false) xor (prefs.getBoolean("swap_landscape", false) && isLandscape)
 		val separation = dpToPx(prefs.getInt("icon_separation", 10))
@@ -493,6 +568,11 @@ class NavigationOverlayService : AccessibilityService(),
 
 			// Single Press Actions
 			frame.setOnClickListener {
+
+				// Updating bg/fg here instead of polling should be more efficient
+				updateOverlayBackground()
+				updateOverlayButtonColor()
+
 				val globalAction = when (type) {
 					"back" -> GLOBAL_ACTION_BACK
 					"home" -> GLOBAL_ACTION_HOME
