@@ -41,6 +41,7 @@
 	<string name="cat_button_images">Button Images</string>
 	<string name="cat_auto_hide">Auto Hide</string>
 	<string name="cat_haptic">Haptic Feedback</string>
+	<string name="cat_override">Button Override</string>
 	<string name="cat_long_press">Long Press Actions</string>
 	<string name="cat_slide_actions">Slide Actions</string>
 
@@ -89,6 +90,10 @@
 
 	<string name="pref_haptic_enable">Enable haptic feedback</string>
 	<string name="pref_haptic_summary">Vibrate when pressing navigation buttons</string>
+
+	<string name="pref_override_back">Back button override</string>
+	<string name="pref_override_home">Home button override</string>
+	<string name="pref_override_recent">Recent button override</string>
 
 	<string name="pref_enable_long_press">Enable long press actions</string>
 	<string name="pref_enable_long_press_sum">Perform special actions when holding buttons</string>

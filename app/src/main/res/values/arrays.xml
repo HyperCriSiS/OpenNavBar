@@ -48,4 +48,47 @@
 		<item>system_menu</item>
 		<item>hide_navbar</item>
 	</string-array>
+
+	<string-array name="override_actions">
+		<item>Default</item>
+		<item>None</item>
+		<item>None and disable</item>
+		<item>None and hide</item>
+		<item>Back</item>
+		<item>Home</item>
+		<item>Recent Apps</item>
+		<item>Notifications</item>
+		<item>Quick Settings</item>
+		<item>Power Menu</item>
+		<!--<item>Split Screen</item>-->
+			<!--Android 9+-->
+		<item>Lock Screen</item>
+		<item>Take Screenshot</item>
+			<!--Android 12+-->
+		<item>All Apps Drawer</item>
+			<!--Android 15+-->
+		<item>Media Play/Pause</item>
+		<item>System Menu</item>
+		<item>Hide Navbar</item>
+	</string-array>
+
+	<string-array name="override_values">
+		<item>default</item>
+		<item>none</item>
+		<item>none_and_disable</item>
+		<item>none_and_hide</item>
+		<item>back</item>
+		<item>home</item>
+		<item>recents</item>
+		<item>notifications</item>
+		<item>quick_settings</item>
+		<item>power_menu</item>
+		<!--<item>split_screen</item>-->
+		<item>lock_screen</item>
+		<item>screenshot</item>
+		<item>all_apps</item>
+		<item>media_play_pause</item>
+		<item>system_menu</item>
+		<item>hide_navbar</item>
+	</string-array>
 </resources>

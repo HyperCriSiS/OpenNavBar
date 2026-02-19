@@ -21,4 +21,23 @@
 		<item>Menú del sistema</item>
 		<item>Ocultar barra</item>
 	</string-array>
+
+	<string-array name="override_actions">
+		<item>Por defecto</item>
+		<item>Ninguna</item>
+		<item>Ninguna y desactivar</item>
+		<item>Ninguna y esconder</item>
+		<item>Atrás</item>
+		<item>Inicio</item>
+		<item>Apps recientes</item>
+		<item>Notificaciones</item>
+		<item>Ajustes rápidos</item>
+		<item>Menú de encendido</item>
+		<item>Bloquear pantalla</item>
+		<item>Captura de pantalla</item>
+		<item>Cajón de aplicaciones</item>
+		<item>Reproducir/Pausar multimedia</item>
+		<item>Menú del sistema</item>
+		<item>Ocultar barra</item>
+	</string-array>
 </resources>

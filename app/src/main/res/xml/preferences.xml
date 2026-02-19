@@ -184,6 +184,35 @@
 	</PreferenceCategory>
 
 	<!-- ========================= -->
+	<!-- Override Actions -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_override">
+		<ListPreference
+			app:key="override_back"
+			app:title="@string/pref_override_back"
+			app:entries="@array/override_actions"
+			app:entryValues="@array/override_values"
+			app:defaultValue="back"
+			app:useSimpleSummaryProvider="true" />
+
+		<ListPreference
+			app:key="override_home"
+			app:title="@string/pref_override_home"
+			app:entries="@array/override_actions"
+			app:entryValues="@array/override_values"
+			app:defaultValue="home"
+			app:useSimpleSummaryProvider="true" />
+
+		<ListPreference
+			app:key="override_recent"
+			app:title="@string/pref_override_recent"
+			app:entries="@array/override_actions"
+			app:entryValues="@array/override_values"
+			app:defaultValue="recents"
+			app:useSimpleSummaryProvider="true" />
+	</PreferenceCategory>
+
+	<!-- ========================= -->
 	<!-- Long Press Actions -->
 	<!-- ========================= -->
 	<PreferenceCategory app:title="@string/cat_long_press">

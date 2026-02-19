@@ -485,6 +485,50 @@ class NavigationOverlayService : AccessibilityService(),
 		}
 	}
 
+	private fun getOverrideAction(buttonType: String): String {
+		return prefs.getString("override_$buttonType", "default") ?: "default"
+	}
+
+	private fun isButtonDisabled(buttonType: String): Boolean {
+		return getOverrideAction(buttonType) == "none_and_disable"
+	}
+
+	private fun isButtonHidden(buttonType: String): Boolean {
+		return getOverrideAction(buttonType) == "none_and_hide"
+	}
+
+	private fun resolveSinglePressAction(buttonType: String): String? {
+
+		val override = getOverrideAction(buttonType)
+
+		return when (override) {
+			"default" -> buttonType
+			"none" -> null
+			"none_and_disable" -> null
+			else -> override
+		}
+	}
+
+	private fun executeActionDirect(actionString: String, hapticDuration: Long) {
+
+		if (actionString == "none") return
+
+		if (prefs.getBoolean("enable_haptic", true)) {
+			performHapticFeedback(hapticDuration)
+		}
+
+		if (actionString == "hide_navbar") {
+			hideOverlay()
+			return
+		}
+
+		val actionId = getGlobalActionId(actionString)
+		if (actionId != null) {
+			performGlobalAction(actionId)
+			scheduleAutoHide()
+		}
+	}
+
 	private fun configureOverlayView(view: View) {
 		val container = view.findViewById<LinearLayout>(R.id.navContainer)
 		val backButton = view.findViewById<FrameLayout>(R.id.backButton)
@@ -535,52 +579,106 @@ class NavigationOverlayService : AccessibilityService(),
 		val buttonMap = mapOf("back" to backButton, "home" to homeButton, "recent" to recentButton)
 
 		buttonMap.forEach { (type, frame) ->
-			var startX = 0f
-			var startY = 0f
-			var slideTriggered = false
 
-			frame.setOnTouchListener { _, event ->
-				when (event.action) {
-					MotionEvent.ACTION_DOWN -> {
-						startX = event.rawX
-						startY = event.rawY
-						slideTriggered = false
-						false // fixes OnClick/OnLongClick won't trigger
-					}
+		val override = getOverrideAction(type)
+		val icon = when(type) {
+			"back" -> backIcon
+			"home" -> homeIcon
+			else -> recentIcon
+		}
 
-					MotionEvent.ACTION_MOVE -> {
-						if (!slideTriggered && prefs.getBoolean("enable_slide_actions", true)) {
-							val deltaX = startX - event.rawX
-							val deltaY = startY - event.rawY
-							val threshold = dpToPx(prefs.getInt("slide_action_threshold", 50)).toFloat()
+		when (override) {
+			"none_and_hide" -> {
+				frame.visibility = View.GONE
+				frame.isClickable = false
+				frame.isLongClickable = false
+				frame.setOnTouchListener(null)
 
-							val isTriggered = if (isLandscape) deltaX > threshold else deltaY > threshold
-							if (isTriggered) {
-								handleSlideAction(type)
-								slideTriggered = true
-							}
-						}
-						false
-					}
-					else -> false
-				}
+				return@forEach
 			}
+
+			"none_and_disable" -> {
+				frame.visibility = View.VISIBLE
+				frame.isClickable = false
+				frame.isLongClickable = false
+				frame.setOnTouchListener(null)
+
+				icon.visibility = View.INVISIBLE
+				frame.alpha = 0f
+
+				return@forEach
+			}
+
+			else -> {
+
+				frame.visibility = View.VISIBLE
+
+				frame.isClickable = true
+				frame.isLongClickable = true
+
+				icon.visibility = View.VISIBLE
+				frame.alpha = 1f
+			}
+		}
+
+		var startX = 0f
+		var startY = 0f
+		var slideTriggered = false
+
+		frame.setOnTouchListener { _, event ->
+
+			if (isButtonDisabled(type) || isButtonHidden(type))
+				return@setOnTouchListener true
+
+			when (event.action) {
+
+				MotionEvent.ACTION_DOWN -> {
+					startX = event.rawX
+					startY = event.rawY
+					slideTriggered = false
+					false // fixes OnClick/OnLongClick won't trigger 
+				}
+
+				MotionEvent.ACTION_MOVE -> {
+
+					if (!slideTriggered &&
+						prefs.getBoolean("enable_slide_actions", true)) {
+
+						val deltaX = startX - event.rawX
+						val deltaY = startY - event.rawY
+
+						val threshold = dpToPx(
+							prefs.getInt("slide_action_threshold", 50)
+						)
+
+						val isTriggered =
+							if (isLandscape) deltaX > threshold
+							else deltaY > threshold
+
+						if (isTriggered) {
+
+							handleSlideAction(type)
+							slideTriggered = true
+						}
+					}
+					false
+				}
+
+				else -> false
+			}
+		}
 
 			// Single Press Actions
 			frame.setOnClickListener {
+
+				if (isButtonDisabled(type)) return@setOnClickListener
 
 				// Updating bg/fg here instead of polling should be more efficient
 				updateOverlayBackground()
 				updateOverlayButtonColor()
 
-				val globalAction = when (type) {
-					"back" -> GLOBAL_ACTION_BACK
-					"home" -> GLOBAL_ACTION_HOME
-					else -> GLOBAL_ACTION_RECENTS
-				}
-				performHapticFeedback()
-				performGlobalAction(globalAction)
-				scheduleAutoHide()
+				val action = resolveSinglePressAction(type) ?: return@setOnClickListener
+				executeActionDirect(action, 50)
 			}
 
 			// Long Press Actions
@@ -598,6 +696,7 @@ class NavigationOverlayService : AccessibilityService(),
 			"back" -> GLOBAL_ACTION_BACK
 			"home" -> GLOBAL_ACTION_HOME
 			"recents" -> GLOBAL_ACTION_RECENTS
+			"recent" -> GLOBAL_ACTION_RECENTS 
 			"notifications" -> GLOBAL_ACTION_NOTIFICATIONS
 			"quick_settings" -> GLOBAL_ACTION_QUICK_SETTINGS
 			"power_menu" -> GLOBAL_ACTION_POWER_DIALOG
@@ -635,8 +734,9 @@ class NavigationOverlayService : AccessibilityService(),
 		}
 	}
 
-
 	private fun handleLongPress(buttonType: String) {
+		if (isButtonDisabled(buttonType)) return
+		if (isButtonHidden(buttonType)) return
 		if (!prefs.getBoolean("enable_long_press", true)) return
 		executeAction("long_press_$buttonType", 70)
 	}

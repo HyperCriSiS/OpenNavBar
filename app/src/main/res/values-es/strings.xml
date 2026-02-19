@@ -41,6 +41,7 @@
 	<string name="cat_button_images">Imágenes de Botones</string>
 	<string name="cat_auto_hide">Ocultar Automáticamente</string>
 	<string name="cat_haptic">Respuesta Háptica</string>
+	<string name="cat_override">Redefinir botones</string>
 	<string name="cat_long_press">Acciones de Pulsación Larga</string>
 	<string name="cat_slide_actions">Acciones de Deslizamiento</string>
 
@@ -89,6 +90,10 @@
 
 	<string name="pref_haptic_enable">Activar vibración</string>
 	<string name="pref_haptic_summary">Vibrar al presionar los botones de navegación</string>
+
+	<string name="pref_override_back">Redefinir botón: Atrás</string>
+	<string name="pref_override_home">Redefinir botón: Inicio</string>
+	<string name="pref_override_recent">Redefinir boton: Recientes</string>
 
 	<string name="pref_enable_long_press">Activar acciones de pulsación larga</string>
 	<string name="pref_enable_long_press_sum">Acciones especiales al mantener presionados los botones</string>

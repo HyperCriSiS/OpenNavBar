@@ -40,7 +40,7 @@ Open source alternative navigation bar for Android.
 ## Features
 
 - Auto-hide
-- Custom images (you can download some from [ONB Wiki)](https://codeberg.org/ItsZariep/OpenNavBar/wiki/Button-themes-%2F-Images))
+- Custom images (you can download some from [ONB Wiki](https://codeberg.org/ItsZariep/OpenNavBar/wiki/Button-themes-%2F-Images))
 - Custom long-press actions
 - Custom width, height and colors
 - Low resource and storage usage
