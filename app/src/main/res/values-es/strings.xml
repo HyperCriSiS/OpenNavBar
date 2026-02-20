@@ -35,6 +35,10 @@
 	<string name="menu_help">Ayuda</string>
 	<string name="menu_about">Acerca de</string>
 
+	<string name="tab_appearance">Apariencia</string>
+	<string name="tab_dimensions">Diseño</string>
+	<string name="tab_actions">Acciones</string>
+
 	<string name="cat_appearance">Apariencia</string>
 	<string name="cat_size_position">Tamaño y Posición</string>
 	<string name="cat_button_layout">Diseño de Botones</string>
@@ -140,7 +144,7 @@
 	<string name="dialog_open_wiki">Abrir Wiki</string>
 
 	<string name="dialog_about_title">Acerca de OpenNavBar</string>
-	<string name="dialog_about_message">Versión: %s\n\nUna barra de navegación personalizable para Android\n\nCopyright © 2026 Zariep\n\nEste programa es software libre: puede redistribuirlo y/o modificarlo bajo los términos de la Licencia Pública General de GNU publicada por la Free Software Foundation, ya sea la versión 3 de la Licencia, o (a su elección) cualquier versión posterior.</string>
+	<string name="dialog_about_message">Versión: %s\n\nUna barra de navegación personalizable para Android\n\nCopyright © 2026 Zariep\n\nEste programa es software libre: puede redistribuirlo y/o modificarlo bajo los términos de la Licencia Pública General de GNU publicada por la Free Software Foundation, exclusivamente en la versión 3 de la Licencia</string>
 	<string name="dialog_source_code">Código Fuente</string>
 
 	<string name="dialog_import_title">Importar Configuración</string>

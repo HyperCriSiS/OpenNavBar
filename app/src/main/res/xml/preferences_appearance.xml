@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto">
+
+	<!-- ========================= -->
+	<!-- Appearance -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_appearance">
+
+		<ListPreference
+			app:key="theme_mode"
+			app:title="@string/pref_theme"
+			app:entries="@array/theme_entries"
+			app:entryValues="@array/theme_values"
+			app:defaultValue="system"
+			app:useSimpleSummaryProvider="true" />
+
+		<Preference
+			app:key="background_color"
+			app:title="@string/pref_bg_color"
+			app:summary="#CC000000" />
+
+		<Preference
+			app:key="background_color_powersave"
+			app:title="@string/pref_bg_color_powersave"
+			app:summary="#FFFF0100" />
+
+		<Preference
+			app:key="button_color"
+			app:title="@string/pref_button_color"
+			app:summary="#FFFFFFFF" />
+
+		<Preference
+			app:key="button_color_powersave"
+			app:title="@string/pref_button_color_powersave"
+			app:summary="#FFFFFFFF" />
+
+	</PreferenceCategory>
+
+
+	<!-- ========================= -->
+	<!-- Button Images -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_button_images">
+
+		<SwitchPreferenceCompat
+			app:key="mask_custom_images"
+			app:title="@string/pref_mask_images"
+			app:summary="@string/pref_mask_images_sum"
+			app:defaultValue="true" />
+
+		<Preference
+			app:key="pick_back_image"
+			app:title="@string/pref_back_image"
+			app:summary="@string/using_default" />
+
+		<Preference
+			app:key="pick_home_image"
+			app:title="@string/pref_home_image"
+			app:summary="@string/using_default" />
+
+		<Preference
+			app:key="pick_recent_image"
+			app:title="@string/pref_recent_image"
+			app:summary="@string/using_default" />
+
+	</PreferenceCategory>
+
+</PreferenceScreen>

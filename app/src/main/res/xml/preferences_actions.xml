@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto">
+
+	<!-- ========================= -->
+	<!-- Button Layout -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_button_layout">
+
+		<SwitchPreferenceCompat
+			app:key="swap_back_recent"
+			app:title="@string/pref_swap_back_recent"
+			app:summary="@string/pref_swap_back_recent_sum"
+			app:defaultValue="false" />
+
+		<SwitchPreferenceCompat
+			app:key="swap_landscape"
+			app:title="@string/pref_swap_landscape"
+			app:summary="@string/pref_swap_landscape_sum"
+			app:defaultValue="false" />
+
+	</PreferenceCategory>
+
+
+	<!-- ========================= -->
+	<!-- Override Actions -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_override">
+
+		<ListPreference
+			app:key="override_back"
+			app:title="@string/pref_override_back"
+			app:entries="@array/override_actions"
+			app:entryValues="@array/override_values"
+			app:defaultValue="back"
+			app:useSimpleSummaryProvider="true" />
+
+		<ListPreference
+			app:key="override_home"
+			app:title="@string/pref_override_home"
+			app:entries="@array/override_actions"
+			app:entryValues="@array/override_values"
+			app:defaultValue="home"
+			app:useSimpleSummaryProvider="true" />
+
+		<ListPreference
+			app:key="override_recent"
+			app:title="@string/pref_override_recent"
+			app:entries="@array/override_actions"
+			app:entryValues="@array/override_values"
+			app:defaultValue="recents"
+			app:useSimpleSummaryProvider="true" />
+
+	</PreferenceCategory>
+
+
+	<!-- ========================= -->
+	<!-- Long Press Actions -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_long_press">
+
+		<SwitchPreferenceCompat
+			app:key="enable_long_press"
+			app:title="@string/pref_enable_long_press"
+			app:summary="@string/pref_enable_long_press_sum"
+			app:defaultValue="true" />
+
+		<ListPreference
+			app:key="long_press_back"
+			app:title="@string/pref_long_back"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="notifications"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_long_press" />
+
+		<ListPreference
+			app:key="long_press_home"
+			app:title="@string/pref_long_home"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="app_menu"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_long_press" />
+
+		<ListPreference
+			app:key="long_press_recent"
+			app:title="@string/pref_long_recent"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="screenshot"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_long_press" />
+
+	</PreferenceCategory>
+
+
+	<!-- ========================= -->
+	<!-- Slide Actions -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_slide_actions">
+
+		<SwitchPreferenceCompat
+			app:key="enable_slide_actions"
+			app:title="@string/pref_enable_slide"
+			app:summary="@string/pref_enable_slide_sum"
+			app:defaultValue="true" />
+
+		<ListPreference
+			app:key="slide_back"
+			app:title="@string/pref_slide_back"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="none"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_slide_actions" />
+
+		<ListPreference
+			app:key="slide_home"
+			app:title="@string/pref_slide_home"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="none"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_slide_actions" />
+
+		<ListPreference
+			app:key="slide_recent"
+			app:title="@string/pref_slide_recent"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="none"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_slide_actions" />
+
+		<SeekBarPreference
+			app:key="slide_action_threshold"
+			app:title="@string/pref_slide_action_threshold"
+			app:summary="@string/pref_slide_action_threshold_sum"
+			app:defaultValue="50"
+			app:min="20"
+			android:max="150"
+			app:showSeekBarValue="true"
+			app:dependency="enable_slide_actions" />
+
+	</PreferenceCategory>
+
+	<!-- ========================= -->
+	<!-- Haptic -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_haptic">
+
+		<SwitchPreferenceCompat
+			app:key="enable_haptic"
+			app:title="@string/pref_haptic_enable"
+			app:summary="@string/pref_haptic_summary"
+			app:defaultValue="false" />
+
+	</PreferenceCategory>
+
+</PreferenceScreen>

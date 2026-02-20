@@ -35,6 +35,10 @@
 	<string name="menu_help">Help</string>
 	<string name="menu_about">About</string>
 
+	<string name="tab_appearance">Appearance</string>
+	<string name="tab_dimensions">Layout</string>
+	<string name="tab_actions">Actions</string>
+
 	<string name="cat_appearance">Appearance</string>
 	<string name="cat_size_position">Size &amp; Position</string>
 	<string name="cat_button_layout">Button Layout</string>
@@ -139,7 +143,7 @@
 	<string name="dialog_open_wiki">Open Wiki</string>
 
 	<string name="dialog_about_title">About OpenNavBar</string>
-	<string name="dialog_about_message">Version: %s\n\nA customizable navigation bar for Android\n\nCopyright © 2026 Zariep\n\nThis program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</string>
+	<string name="dialog_about_message">Version: %s\n\nA customizable navigation bar for Android\n\nCopyright © 2026 Zariep\n\nThis program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, exclusively under version 3 of the License.</string>
 	<string name="dialog_source_code">Source Code</string>
 
 	<string name="dialog_import_title">Import Settings</string>

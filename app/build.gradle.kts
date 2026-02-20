@@ -30,7 +30,7 @@ android {
 		minSdk = 24
 		targetSdk = 35
 		versionCode = 5
-		versionName = "0.0.4-3"
+		versionName = "0.0.4-4"
 	}
 
 	dependenciesInfo {

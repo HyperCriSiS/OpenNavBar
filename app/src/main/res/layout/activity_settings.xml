@@ -12,12 +12,21 @@
 		android:layout_height="?attr/actionBarSize"
 		android:background="?attr/colorPrimary"
 		android:theme="@style/ToolbarTheme"
-		app:titleTextColor="?attr/colorOnPrimary"
-		app:popupTheme="@style/ThemeOverlay.AppCompat.DayNight" />
+		app:titleTextColor="?attr/colorOnPrimary" />
 
-	<FrameLayout
-		android:id="@+id/settings_container"
+	<com.google.android.material.tabs.TabLayout
+		android:id="@+id/settings_tabs"
 		android:layout_width="match_parent"
-		android:layout_height="match_parent"
-		android:background="?android:attr/colorBackground" />
+		android:layout_height="wrap_content"
+		android:background="?attr/colorPrimary"
+		app:tabTextColor="?attr/colorOnPrimary"
+		app:tabSelectedTextColor="?attr/colorOnPrimary"
+		app:tabIndicatorColor="?attr/colorOnPrimary"
+		app:tabMode="fixed" />
+
+	<androidx.viewpager2.widget.ViewPager2
+		android:id="@+id/settings_viewpager"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1" />
 </LinearLayout>

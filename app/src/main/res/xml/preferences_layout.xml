@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto">
+
+	<!-- ========================= -->
+	<!-- Size and Position -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_size_position">
+
+		<SeekBarPreference
+			app:key="nav_width"
+			app:title="@string/pref_nav_width"
+			app:min="200"
+			android:max="1500"
+			app:defaultValue="500"
+			app:showSeekBarValue="true" />
+
+		<SeekBarPreference
+			app:key="nav_height"
+			app:title="@string/pref_nav_height"
+			app:min="20"
+			android:max="300"
+			app:defaultValue="60"
+			app:showSeekBarValue="true" />
+
+		<SeekBarPreference
+			app:key="icon_separation"
+			app:title="@string/pref_icon_sep"
+			app:min="0"
+			android:max="100"
+			app:defaultValue="10"
+			app:showSeekBarValue="true" />
+
+		<SeekBarPreference
+			app:key="button_hitbox_size"
+			app:title="@string/pref_hitbox_size"
+			app:min="40"
+			android:max="300"
+			app:defaultValue="100"
+			app:showSeekBarValue="true" />
+
+		<SeekBarPreference
+			app:key="button_padding"
+			app:title="@string/pref_padding"
+			app:min="0"
+			android:max="50"
+			app:defaultValue="10"
+			app:showSeekBarValue="true" />
+
+	</PreferenceCategory>
+
+
+	<!-- ========================= -->
+	<!-- Auto Hide -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_auto_hide">
+
+		<SwitchPreferenceCompat
+			app:key="auto_hide_enabled"
+			app:title="@string/pref_auto_hide_enabled"
+			app:summary="@string/pref_auto_hide_summary"
+			app:defaultValue="false" />
+
+		<SwitchPreferenceCompat
+			app:key="hide_on_keyboard"
+			app:title="@string/pref_hide_keyboard"
+			app:summary="@string/pref_hide_keyboard_sum"
+			app:defaultValue="true" />
+
+		<SeekBarPreference
+			app:key="auto_hide_delay"
+			app:title="@string/pref_auto_hide_delay"
+			app:defaultValue="3000"
+			app:min="1000"
+			android:max="10000"
+			app:showSeekBarValue="true"
+			app:dependency="auto_hide_enabled" />
+
+		<SwitchPreferenceCompat
+			app:key="require_slide_gesture"
+			app:title="@string/pref_require_slide"
+			app:summary="@string/pref_require_slide_sum"
+			app:defaultValue="true"
+			app:dependency="auto_hide_enabled" />
+
+		<SeekBarPreference
+			app:key="reveal_zone_thickness"
+			app:title="@string/pref_reveal_zone"
+			app:summary="@string/pref_reveal_zone_sum"
+			app:defaultValue="5"
+			app:min="2"
+			android:max="50"
+			app:showSeekBarValue="true"
+			app:dependency="auto_hide_enabled" />
+
+		<SeekBarPreference
+			app:key="slide_threshold"
+			app:title="@string/pref_slide_threshold"
+			app:defaultValue="30"
+			app:min="10"
+			android:max="100"
+			app:showSeekBarValue="true"
+			app:dependency="require_slide_gesture" />
+
+	</PreferenceCategory>
+
+</PreferenceScreen>
