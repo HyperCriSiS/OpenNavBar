@@ -28,7 +28,12 @@ open class SettingsFragment :
 
 	private val imagePickerLauncher =
 		registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-			uri?.let { saveImageToInternalStorage(it, currentImageButton) }
+			uri?.let {
+				currentImageButton?.let { button ->
+					resetImage(button)
+					saveImageToInternalStorage(it, button)
+				}
+			}
 		}
 
 	private val resaveLauncher =
@@ -88,8 +93,22 @@ open class SettingsFragment :
 
 		actionPreferences.forEach { prefKey ->
 			findPreference<ListPreference>(prefKey)?.let { listPref ->
-				val entries = resources.getStringArray(R.array.long_press_actions).toMutableList()
-				val values = resources.getStringArray(R.array.long_press_values).toMutableList()
+
+				val isOverride = prefKey.startsWith("override_")
+
+				val entries = resources.getStringArray(
+					if (isOverride)
+						R.array.override_actions
+					else
+						R.array.long_press_actions
+				).toMutableList()
+
+				val values = resources.getStringArray(
+					if (isOverride)
+						R.array.override_values
+					else
+						R.array.long_press_values
+				).toMutableList()
 
 				val itemsToRemove = mutableListOf<Int>()
 				values.forEachIndexed { index, value ->
@@ -115,9 +134,14 @@ open class SettingsFragment :
 
 		val file = File(requireContext().filesDir, "${buttonType}_button.png")
 
+		if (file.exists()) {
+			file.delete()
+		}
+
 		requireContext().contentResolver.openInputStream(uri)?.use { input ->
-			FileOutputStream(file).use { output ->
+			FileOutputStream(file, false).use { output ->
 				input.copyTo(output)
+				output.flush()
 			}
 		}
 
@@ -221,22 +245,38 @@ open class SettingsFragment :
 					getString(R.string.dialog_save_default_image)
 				)
 
+		val titleRes = when (buttonType) {
+			"back" -> R.string.button_back
+			"home" -> R.string.button_home
+			"recent" -> R.string.button_recent
+			else -> R.string.app_name
+		}
+
 		AlertDialog.Builder(requireContext())
-			.setTitle(buttonType.replaceFirstChar { it.uppercase() })
+			.setTitle(getString(titleRes))
+
+			// Main list
 			.setItems(options) { _, which ->
-
 				when {
-
 					which == 0 -> {
 						currentImageButton = buttonType
 						imagePickerLauncher.launch("image/*")
 					}
-
 					which == 1 -> resaveImage(buttonType)
-
 					which == 2 -> resetImage(buttonType)
 				}
 			}
+
+			.setNeutralButton(getString(R.string.dialog_download_images) + " 🌐") { _, _ ->
+				val url = "https://codeberg.org/ItsZariep/OpenNavBar/wiki/Button-themes-%2F-Images"
+				val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+				startActivity(intent)
+			}
+
+			.setNegativeButton(android.R.string.cancel) { dialog, _ ->
+				dialog.dismiss()
+			}
+
 			.show()
 	}
 
@@ -371,7 +411,7 @@ open class SettingsFragment :
 			?.setOnPreferenceClickListener {
 				showColorPicker(
 					"background_color_powersave",
-					"Power Save Background Color"
+					getString(R.string.color_picker_title_background_powersave)
 				)
 				true
 			}
@@ -389,7 +429,7 @@ open class SettingsFragment :
 			?.setOnPreferenceClickListener {
 				showColorPicker(
 					"button_color_powersave",
-					"Power Save Button Color"
+					getString(R.string.color_picker_title_button_powersave)
 				)
 				true
 			}
@@ -399,26 +439,42 @@ open class SettingsFragment :
 
 	private fun exportSettings(uri: Uri) {
 
-		val output =
-			ZipOutputStream(
-				BufferedOutputStream(
-					requireContext().contentResolver.openOutputStream(uri)
-				)
+		val resolver = requireContext().contentResolver
+
+		ZipOutputStream(
+			BufferedOutputStream(
+				resolver.openOutputStream(uri)
 			)
+		).use { output ->
 
-		val json = JSONObject()
+			// Export preferences
+			val json = JSONObject()
+			preferenceManager.sharedPreferences?.all?.forEach {
+				json.put(it.key, it.value)
+			}
 
-		preferenceManager.sharedPreferences?.all?.forEach {
-			json.put(it.key, it.value)
+			output.putNextEntry(ZipEntry("preferences.json"))
+			output.write(json.toString().toByteArray())
+			output.closeEntry()
+
+			val buttons = listOf("back", "home", "recent")
+
+			buttons.forEach { btn ->
+
+				val file = File(requireContext().filesDir, "${btn}_button.png")
+
+				if (file.exists()) {
+
+					output.putNextEntry(ZipEntry("${btn}_button.png"))
+
+					FileInputStream(file).use {
+						it.copyTo(output)
+					}
+
+					output.closeEntry()
+				}
+			}
 		}
-
-		output.putNextEntry(ZipEntry("preferences.json"))
-
-		output.write(json.toString().toByteArray())
-
-		output.closeEntry()
-
-		output.close()
 
 		Toast.makeText(
 			requireContext(),
@@ -429,44 +485,66 @@ open class SettingsFragment :
 
 	private fun performImport(uri: Uri) {
 
-		val input =
-			ZipInputStream(
-				BufferedInputStream(
-					requireContext().contentResolver.openInputStream(uri)
-				)
+		val resolver = requireContext().contentResolver
+
+		val editor = preferenceManager.sharedPreferences?.edit()
+
+		ZipInputStream(
+			BufferedInputStream(
+				resolver.openInputStream(uri)
 			)
+		).use { input ->
 
-		var entry: ZipEntry?
+			var entry: ZipEntry?
 
-		val editor =
-			preferenceManager.sharedPreferences?.edit()
+			while (input.nextEntry.also { entry = it } != null) {
 
-		while (input.nextEntry.also { entry = it } != null) {
+				val name = entry!!.name
 
-			if (entry!!.name == "preferences.json") {
+				when {
 
-				val json =
-					JSONObject(input.readBytes().toString(Charsets.UTF_8))
+					name == "preferences.json" -> {
 
-				json.keys().forEach {
+						val json = JSONObject(
+							input.readBytes().toString(Charsets.UTF_8)
+						)
 
-					val value = json.get(it)
+						json.keys().forEach {
 
-					when (value) {
+							val value = json.get(it)
 
-						is String -> editor?.putString(it, value)
+							when (value) {
+								is String -> editor?.putString(it, value)
+								is Int -> editor?.putInt(it, value)
+								is Boolean -> editor?.putBoolean(it, value)
+							}
+						}
+					}
 
-						is Int -> editor?.putInt(it, value)
+					name.endsWith("_button.png") -> {
 
-						is Boolean -> editor?.putBoolean(it, value)
+						val file = File(
+							requireContext().filesDir,
+							name
+						)
+
+						FileOutputStream(file).use {
+							input.copyTo(it)
+						}
 					}
 				}
 			}
 		}
 
 		editor?.apply()
-		input.close()
+
 		updateSummaries()
+
+		Toast.makeText(
+			requireContext(),
+			getString(R.string.toast_import_success),
+			Toast.LENGTH_SHORT
+		).show()
 	}
 
 	private fun importSettings(uri: Uri) {

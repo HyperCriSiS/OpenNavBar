@@ -81,6 +81,11 @@
 	<string name="pref_recent_image">Imagen Botón Recientes</string>
 	<string name="using_default">Usando predeterminado</string>
 
+	<string name="button_back">Atrás</string>
+	<string name="button_home">Inicio</string>
+	<string name="button_recent">Recientes</string>
+	<string name="dialog_download_images">Explorar botones</string>
+
 	<string name="pref_auto_hide_enabled">Ocultar barra automáticamente</string>
 	<string name="pref_auto_hide_summary">Ocultar la barra cuando no esté en uso</string>
 	<string name="pref_hide_keyboard">Ocultar al usar el teclado</string>
@@ -131,6 +136,8 @@
 
 	<string name="color_picker_title_background">Color de Fondo</string>
 	<string name="color_picker_title_button">Color de Botones</string>
+	<string name="color_picker_title_background_powersave">Color de Fondo (Ahorro de bateria)</string>
+	<string name="color_picker_title_button_powersave">Color de Botones (Ahorro de bateria)</string>
 
 	<string name="dialog_full_restart_title">Reinicio Completo</string>
 	<string name="dialog_full_restart_message">Esto reiniciará el estado del servicio. ¿Continuar?</string>

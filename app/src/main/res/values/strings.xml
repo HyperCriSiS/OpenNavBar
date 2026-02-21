@@ -81,6 +81,11 @@
 	<string name="pref_recent_image">Recent Apps Button Image</string>
 	<string name="using_default">Using default</string>
 
+	<string name="button_back">Back</string>
+	<string name="button_home">Home</string>
+	<string name="button_recent">Recent</string>
+	<string name="dialog_download_images">Buttons library</string>
+
 	<string name="pref_auto_hide_enabled">Auto hide navigation bar</string>
 	<string name="pref_auto_hide_summary">Hide navigation bar when not in use</string>
 	<string name="pref_hide_keyboard">Hide when keyboard appears</string>
@@ -131,6 +136,8 @@
 
 	<string name="color_picker_title_background">Background Color</string>
 	<string name="color_picker_title_button">Button Color</string>
+	<string name="color_picker_title_background_powersave">Background Color (Power save)</string>
+	<string name="color_picker_title_button_powersave">Button Color (Power Save)</string>
 
 	<string name="dialog_full_restart_title">Full Restart</string>
 	<string name="dialog_full_restart_message">This will reset the service state. Continue?</string>
