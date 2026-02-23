@@ -2,6 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:tools="http://schemas.android.com/tools">
 
+	<queries>
+		<intent>
+			<action android:name="android.intent.action.MAIN" />
+			<category android:name="android.intent.category.LAUNCHER" />
+		</intent>
+	</queries>
+
 	<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 	<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -47,6 +54,12 @@
 				<category android:name="android.category.DEFAULT" />
 			</intent-filter>
 		</activity>
+
+		<activity
+		android:name=".ActivityPickerActivity"
+		android:label="Choose Activity"
+		android:theme="@style/Theme.Material3.DayNight.NoActionBar" />
+
 		<meta-data
 			android:name="android.app.shortcuts"
 			android:resource="@xml/shortcuts" />

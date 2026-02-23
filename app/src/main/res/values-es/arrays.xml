@@ -20,6 +20,7 @@
 		<item>Reproducir/Pausar multimedia</item>
 		<item>Menú del sistema</item>
 		<item>Ocultar barra</item>
+		<item>Actividad personalizada</item>
 	</string-array>
 
 	<string-array name="override_actions">
@@ -39,5 +40,6 @@
 		<item>Reproducir/Pausar multimedia</item>
 		<item>Menú del sistema</item>
 		<item>Ocultar barra</item>
+		<item>Actividad personalizada</item>
 	</string-array>
 </resources>

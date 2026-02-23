@@ -5,6 +5,9 @@
 	<string name="restart_short">Restart</string>
 	<string name="restart_long">Restart OpenNavBar</string>
 
+	<string name="navigation_active">Navigation Active</string>
+
+
 	<string name="title_sys_config">System Configuration</string>
 	<string name="label_overlay">Screen Overlay</string>
 	<string name="label_notifications">Notifications</string>
@@ -160,6 +163,12 @@
 	<string name="summary_dp">%d dp</string>
 	<string name="summary_ms">%d ms</string>
 	<string name="summary_custom_image_set">Custom image set</string>
+
+	<string name="custom_activity_not_set">Custom activity not set</string>
+	<string name="label_use_manual">Use manual: %s</string>
+	<string name="label_hidden">[hidden]</string>
+	<string name="hint_search">Search apps or enter package…</string>
+	<string name="btn_manual_entry">Use manual entry</string>
 
 	<!-- Version fallback -->
 	<string name="version_unknown">Unknown</string>

@@ -30,6 +30,7 @@
 		<item>Media Play/Pause</item>
 		<item>System Menu</item>
 		<item>Hide Navbar</item>
+		<item>Custom Activity</item>
 	</string-array>
 
 	<string-array name="long_press_values">
@@ -47,6 +48,7 @@
 		<item>media_play_pause</item>
 		<item>system_menu</item>
 		<item>hide_navbar</item>
+		<item>custom_activity</item>
 	</string-array>
 
 	<string-array name="override_actions">
@@ -70,6 +72,7 @@
 		<item>Media Play/Pause</item>
 		<item>System Menu</item>
 		<item>Hide Navbar</item>
+		<item>Custom Activity</item>
 	</string-array>
 
 	<string-array name="override_values">
@@ -90,5 +93,6 @@
 		<item>media_play_pause</item>
 		<item>system_menu</item>
 		<item>hide_navbar</item>
+		<item>custom_activity</item>
 	</string-array>
 </resources>

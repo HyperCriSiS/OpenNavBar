@@ -5,6 +5,8 @@
 	<string name="restart_short">Reiniciar</string>
 	<string name="restart_long">Reiniciar OpenNavBar</string>
 
+	<string name="navigation_active">Navegación activa</string>
+
 	<string name="title_sys_config">Configuración del Sistema</string>
 	<string name="label_overlay">Superposición de pantalla</string>
 	<string name="label_notifications">Notificaciones</string>
@@ -161,6 +163,12 @@
 	<string name="summary_dp">%d dp</string>
 	<string name="summary_ms">%d ms</string>
 	<string name="summary_custom_image_set">Imagen personalizada establecida</string>
+
+	<string name="custom_activity_not_set">Actividad sin definir</string>
+	<string name="label_use_manual">Usar manual: %s</string>
+	<string name="label_hidden">[oculta]</string>
+	<string name="hint_search">Buscar apps o paquetes…</string>
+	<string name="btn_manual_entry">Usar entrada manual</string>
 
 	<string name="version_unknown">Desconocida</string>
 	<string name="version_staging">En Desarrollo</string>

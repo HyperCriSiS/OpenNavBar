@@ -18,10 +18,44 @@ import java.io.*
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+import android.app.Activity
 
 open class SettingsFragment :
 	PreferenceFragmentCompat(),
 	SharedPreferences.OnSharedPreferenceChangeListener {
+
+	private var targetPrefKey: String? = null
+	private val activityPickerLauncher =
+		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+
+			if (result.resultCode == Activity.RESULT_OK) {
+
+				val component = result.data?.getStringExtra("selected_component")
+
+				targetPrefKey?.let { key ->
+					preferenceManager.sharedPreferences?.edit()
+						?.putString("${key}_custom_target", component)
+						?.apply()
+
+					updateSummaries()
+
+					findPreference<ListPreference>(key)?.value = "custom_activity"
+				}
+			}
+		}
+
+	private fun handleCustomActivitySelection(key: String) {
+		targetPrefKey = key
+		val intent = Intent(requireContext(), ActivityPickerActivity::class.java)
+		activityPickerLauncher.launch(intent)
+	}
+
+	private fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
+		if (newValue == "custom_activity") {
+			handleCustomActivitySelection(preference.key)
+		}
+		return true
+	}
 
 	private var currentImageButton: String? = null
 	private var currentResaveData: ByteArray? = null
@@ -376,6 +410,26 @@ open class SettingsFragment :
 		findPreference<SeekBarPreference>("auto_hide_delay")?.let {
 			it.summary = getString(R.string.summary_ms, prefs.getInt("auto_hide_delay", 3000))
 		}
+
+		val actionPrefs = listOf(
+			"long_press_back", "long_press_home", "long_press_recent",
+			"slide_back", "slide_home", "slide_recent",
+			"override_back", "override_home", "override_recent"
+		)
+		actionPrefs.forEach { key ->
+			findPreference<ListPreference>(key)?.let { pref ->
+				if (pref.value == "custom_activity") {
+					val component = prefs.getString("${key}_custom_target", null)
+					if (component != null) {
+						pref.summaryProvider = null
+						pref.summary = component
+					}
+				} else {
+					// restore default summary provider if it was cleared before
+					pref.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+				}
+			}
+		}
 	}
 
 	protected fun setupListeners() {
@@ -433,6 +487,19 @@ open class SettingsFragment :
 				)
 				true
 			}
+
+		val actionPrefs = listOf(
+			"long_press_back", "long_press_home", "long_press_recent",
+			"slide_back", "slide_home", "slide_recent",
+			"override_back", "override_home", "override_recent"
+		)
+
+		actionPrefs.forEach { key ->
+			findPreference<ListPreference>(key)?.onPreferenceChangeListener =
+				Preference.OnPreferenceChangeListener { preference, newValue ->
+					onPreferenceChange(preference, newValue)
+				}
+		}
 
 		updateSummaries()
 	}

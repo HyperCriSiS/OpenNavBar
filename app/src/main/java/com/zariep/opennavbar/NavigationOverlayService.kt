@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Intent
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
@@ -509,8 +510,7 @@ class NavigationOverlayService : AccessibilityService(),
 		}
 	}
 
-	private fun executeActionDirect(actionString: String, hapticDuration: Long) {
-
+	private fun executeActionDirect(actionString: String, hapticDuration: Long, buttonType: String) {
 		if (actionString == "none") return
 
 		if (prefs.getBoolean("enable_haptic", true)) {
@@ -519,6 +519,11 @@ class NavigationOverlayService : AccessibilityService(),
 
 		if (actionString == "hide_navbar") {
 			hideOverlay()
+			return
+		}
+
+		if (actionString == "custom_activity") {
+			executeCustomActivity("override_$buttonType")
 			return
 		}
 
@@ -678,7 +683,7 @@ class NavigationOverlayService : AccessibilityService(),
 				updateOverlayButtonColor()
 
 				val action = resolveSinglePressAction(type) ?: return@setOnClickListener
-				executeActionDirect(action, 50)
+				executeActionDirect(action, 50, type)
 			}
 
 			// Long Press Actions
@@ -713,6 +718,35 @@ class NavigationOverlayService : AccessibilityService(),
 		}
 	}
 
+	private fun executeCustomActivity(prefKey: String) {
+		val componentString = prefs.getString("${prefKey}_custom_target", null) ?: return
+
+		try {
+			val intent = if (componentString.contains("/")) {
+				val parts = componentString.split("/")
+				Intent().setClassName(parts[0], parts[1])
+			} else {
+				// manual string/package name
+				packageManager.getLaunchIntentForPackage(componentString) ?: Intent(componentString)
+			}
+
+			intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+				val options = android.app.ActivityOptions.makeBasic()
+				options.setPendingIntentBackgroundActivityStartMode(
+					android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+				)
+				startActivity(intent, options.toBundle())
+			} else {
+				startActivity(intent)
+			}
+		} catch (e: Exception) {
+//			Toast.makeText(this, "Could not launch: $componentString", Toast.LENGTH_SHORT).show()
+			return;
+		}
+	}
+
 	private fun executeAction(prefKey: String, hapticDuration: Long) {
 		val actionString = prefs.getString(prefKey, "none") ?: "none"
 
@@ -722,9 +756,9 @@ class NavigationOverlayService : AccessibilityService(),
 			performHapticFeedback(hapticDuration)
 		}
 
-		if (actionString == "hide_navbar") {
-			hideOverlay()
-			return
+		when (actionString) {
+			"hide_navbar" -> { hideOverlay(); return }
+			"custom_activity" -> { executeCustomActivity(prefKey); return }
 		}
 
 		val actionId = getGlobalActionId(actionString)
@@ -778,7 +812,9 @@ class NavigationOverlayService : AccessibilityService(),
 
 	private fun createNotification(): Notification {
 		return NotificationCompat.Builder(this, CHANNEL_ID)
-			.setContentTitle("Navigation Active").setSmallIcon(R.drawable.ic_navigation).build()
+			.setContentTitle(getString(R.string.navigation_active))
+			.setSmallIcon(R.drawable.ic_navigation)
+			.build()
 	}
 
 	private fun dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
