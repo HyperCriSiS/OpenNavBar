@@ -551,67 +551,58 @@ open class SettingsFragment :
 	}
 
 	private fun performImport(uri: Uri) {
-
 		val resolver = requireContext().contentResolver
-
 		val editor = preferenceManager.sharedPreferences?.edit()
+
+		// Detect names so settings can be used in both release and debug
+		val releasePkg = "com.zariep.opennavbar"
+		val debugPkg = "com.zariep.opennavbar.debug"
+		val currentPkg = requireContext().packageName
 
 		ZipInputStream(
 			BufferedInputStream(
 				resolver.openInputStream(uri)
 			)
 		).use { input ->
-
 			var entry: ZipEntry?
-
 			while (input.nextEntry.also { entry = it } != null) {
-
 				val name = entry!!.name
-
 				when {
-
 					name == "preferences.json" -> {
+						val json = JSONObject(input.readBytes().toString(Charsets.UTF_8))
 
-						val json = JSONObject(
-							input.readBytes().toString(Charsets.UTF_8)
-						)
+						json.keys().forEach { originalKey ->
+							val key = originalKey.replace(releasePkg, currentPkg)
+								.replace(debugPkg, currentPkg)
 
-						json.keys().forEach {
-
-							val value = json.get(it)
+							val value = json.get(originalKey)
 
 							when (value) {
-								is String -> editor?.putString(it, value)
-								is Int -> editor?.putInt(it, value)
-								is Boolean -> editor?.putBoolean(it, value)
+								is String -> {
+									val sanitizedValue = value.replace(releasePkg, currentPkg)
+										.replace(debugPkg, currentPkg)
+									editor?.putString(key, sanitizedValue)
+								}
+								is Int -> editor?.putInt(key, value)
+								is Boolean -> editor?.putBoolean(key, value)
+								is Long -> editor?.putLong(key, value)
+								is Float -> editor?.putFloat(key, value)
 							}
 						}
 					}
 
 					name.endsWith("_button.png") -> {
-
-						val file = File(
-							requireContext().filesDir,
-							name
-						)
-
-						FileOutputStream(file).use {
-							input.copyTo(it)
-						}
+						val file = File(requireContext().filesDir, name)
+						FileOutputStream(file).use { input.copyTo(it) }
 					}
 				}
 			}
 		}
 
 		editor?.apply()
-
 		updateSummaries()
 
-		Toast.makeText(
-			requireContext(),
-			getString(R.string.toast_import_success),
-			Toast.LENGTH_SHORT
-		).show()
+		Toast.makeText(requireContext(), getString(R.string.toast_import_success), Toast.LENGTH_SHORT).show()
 	}
 
 	private fun importSettings(uri: Uri) {

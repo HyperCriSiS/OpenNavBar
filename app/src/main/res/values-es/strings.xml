@@ -145,7 +145,7 @@
 	<string name="dialog_full_restart_message">Esto reiniciará el estado del servicio. ¿Continuar?</string>
 	<string name="dialog_restart">Reiniciar</string>
 	<string name="dialog_cancel">Cancelar</string>
-
+	<string name="dialog_use">Usar</string>
 
 	<string name="dialog_help_title">Ayuda</string>
 	<string name="dialog_help_message">• OpenNavBar (ONB) es un reemplazo personalizado de la barra de navegación del sistema.\n• Admite funciones avanzadas como iconos y acciones personalizadas.\n\nSi los botones dejan de funcionar después de una actualización, vaya a Información de la App, detenga forzosamente la app y reactive el servicio de accesibilidad.\n\nPuede encontrar imágenes personalizadas, solución de problemas y otra ayuda en la Wiki de ONB.</string>
@@ -169,6 +169,10 @@
 	<string name="label_hidden">[oculta]</string>
 	<string name="hint_search">Buscar apps o paquetes…</string>
 	<string name="btn_manual_entry">Usar entrada manual</string>
+	<plurals name="activities_count">
+		 <item quantity="one">%d Actividad</item>
+		<item quantity="other">%d Actividades</item>
+	</plurals>
 
 	<string name="version_unknown">Desconocida</string>
 	<string name="version_staging">En Desarrollo</string>

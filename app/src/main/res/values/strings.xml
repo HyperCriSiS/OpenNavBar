@@ -146,6 +146,7 @@
 	<string name="dialog_full_restart_message">This will reset the service state. Continue?</string>
 	<string name="dialog_restart">Restart</string>
 	<string name="dialog_cancel">Cancel</string>
+	<string name="dialog_use">Use</string>
 
 	<string name="dialog_help_title">Help</string>
 	<string name="dialog_help_message">• OpenNavBar (ONB) is a custom system navigation bar replacement.\n• It supports advanced features such as custom icons and actions.\n\nIf buttons stop working after an update, please go to App Info, force stop the app, and re-activate the accessibility service.\n\nYou can find custom images, troubleshooting and other miscellaneous help in the ONB Wiki.</string>
@@ -169,6 +170,10 @@
 	<string name="label_hidden">[hidden]</string>
 	<string name="hint_search">Search apps or enter package…</string>
 	<string name="btn_manual_entry">Use manual entry</string>
+	<plurals name="activities_count">
+		 <item quantity="one">%d activity</item>
+		<item quantity="other">%d activities</item>
+	</plurals>
 
 	<!-- Version fallback -->
 	<string name="version_unknown">Unknown</string>

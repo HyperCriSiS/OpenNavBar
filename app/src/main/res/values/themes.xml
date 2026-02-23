@@ -12,6 +12,9 @@
 		<item name="colorOnSecondary">#EEEEEE</item>
 		<item name="colorTertiary">#757575</item>
 		<item name="colorOnTertiary">#EEEEEE</item>
+		<item name="android:windowDrawsSystemBarBackgrounds">true</item>
+		<item name="android:windowTranslucentStatus">false</item>
+		<item name="android:statusBarColor">?attr/colorPrimary</item>
 	</style>
 	<style name="ToolbarTheme" parent="ThemeOverlay.Material3.ActionBar">
 		<item name="colorControlNormal">?attr/colorOnPrimary</item>

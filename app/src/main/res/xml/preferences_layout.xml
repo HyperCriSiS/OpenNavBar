@@ -3,6 +3,25 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto">
 
 	<!-- ========================= -->
+	<!-- Button Layout -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_button_layout">
+
+		<SwitchPreferenceCompat
+			app:key="swap_back_recent"
+			app:title="@string/pref_swap_back_recent"
+			app:summary="@string/pref_swap_back_recent_sum"
+			app:defaultValue="false" />
+
+		<SwitchPreferenceCompat
+			app:key="swap_landscape"
+			app:title="@string/pref_swap_landscape"
+			app:summary="@string/pref_swap_landscape_sum"
+			app:defaultValue="false" />
+
+	</PreferenceCategory>
+
+	<!-- ========================= -->
 	<!-- Size and Position -->
 	<!-- ========================= -->
 	<PreferenceCategory app:title="@string/cat_size_position">
