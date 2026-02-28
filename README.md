@@ -18,24 +18,22 @@ Open source alternative navigation bar for Android.
 ## Download
 
 <a href="https://codeberg.org/ItsZariep/OpenNavBar/releases/latest">
-  <img src="https://codeberg.org/Codeberg/GetItOnCodeberg/media/branch/main/get-it-on-white-on-black.png"
+  <img class=".hidden" src="https://codeberg.org/Codeberg/GetItOnCodeberg/media/branch/main/get-it-on-white-on-black.png"
        alt="Get It on Codeberg"
        height="60">
 </a>
 
-<a href="http://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://codeberg.org/itszariep/opennavbar">
-  <img src="https://github.com/ImranR98/Obtainium/raw/main/assets/graphics/badge_obtainium.png"
-       alt="Get it on Obtainium"
-       height="60">
-</a>
-
 <a href="https://apt.izzysoft.de/packages/com.zariep.opennavbar">
-  <img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroidButtonGreyBorder_nofont.png"
+  <img class=".hidden" src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroidButtonGreyBorder_nofont.png"
        alt="Get it at IzzyOnDroid"
        height="60">
 </a>
 
-
+<a href="http://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://codeberg.org/itszariep/opennavbar">
+  <img class=".hidden" src="https://github.com/ImranR98/Obtainium/raw/main/assets/graphics/badge_obtainium.png"
+       alt="Get it on Obtainium"
+       height="60">
+</a>
 
 ## Features
 
@@ -96,7 +94,7 @@ keytool -genkey -v -keystore app/my-release-key.jks -keyalg RSA -keysize 2048 -v
 > [!IMPORTANT]  
 > This command will prompt you for a password. Set a password and keep note of the **Alias** you choose.  
 
-> The file `my-release-key.jks` will be created inside the `app/` directory.
+> The file `my-release-key.jks` will be created in the **root directory**
 
 ## 2. Configure Secrets (`local.properties`)
 

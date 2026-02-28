@@ -1,0 +1,5 @@
+- Monet colors are now selectable colors.
+- Added override buttons.
+- Settings UI now have tabs.
+- Implement launching custom activities.
+- Fix bugs related to import and export settings.
