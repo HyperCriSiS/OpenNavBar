@@ -29,7 +29,7 @@
 		<SeekBarPreference
 			app:key="nav_width"
 			app:title="@string/pref_nav_width"
-			app:min="200"
+			app:min="100"
 			android:max="1500"
 			app:defaultValue="500"
 			app:showSeekBarValue="true" />
@@ -37,7 +37,7 @@
 		<SeekBarPreference
 			app:key="nav_height"
 			app:title="@string/pref_nav_height"
-			app:min="20"
+			app:min="5"
 			android:max="300"
 			app:defaultValue="60"
 			app:showSeekBarValue="true" />
