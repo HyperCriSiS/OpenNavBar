@@ -542,8 +542,6 @@ class NavigationOverlayService : AccessibilityService(),
 
 	private fun configureOverlayView(view: View) {
 		val container = view.findViewById<SwipeInterceptLayout>(R.id.navContainer)
-			container.isClickable = true
-			container.isFocusable = true
 		val backButton = view.findViewById<FrameLayout>(R.id.backButton)
 		val homeButton = view.findViewById<FrameLayout>(R.id.homeButton)
 		val recentButton = view.findViewById<FrameLayout>(R.id.recentButton)
@@ -559,6 +557,8 @@ class NavigationOverlayService : AccessibilityService(),
 		val separation = dpToPx(prefs.getInt("icon_separation", 10))
 		val hitboxSize = dpToPx(prefs.getInt("button_hitbox_size", 100))
 
+		container.isClickable = true
+		container.isFocusable = true
 		container.setBackgroundColor(bgColor)
 		container.orientation = if (isLandscape) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
 		container.gravity = Gravity.CENTER
@@ -693,6 +693,14 @@ class NavigationOverlayService : AccessibilityService(),
 
 			container.swipeThreshold = dpToPx(prefs.getInt("bar_swipe_threshold", 40)).toFloat()
 
+			container.onSwipeUpCallback = { event ->
+				val requireVisible = prefs.getBoolean("bar_swipe_require_visible", true)
+				if (!requireVisible || !isHidden) {
+					val dx = event.rawX - container.swipeStartX
+					if (dx < 0) handleBarSwipe("left") else handleBarSwipe("right")
+				}
+			}
+
 			container.setOnTouchListener { _, event ->
 				when (event.action) {
 					MotionEvent.ACTION_DOWN -> {
@@ -713,7 +721,6 @@ class NavigationOverlayService : AccessibilityService(),
 					else -> false
 				}
 			}
-
 		} else {
 			container.setOnTouchListener(null)
 			container.swipeThreshold = Float.MAX_VALUE

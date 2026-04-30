@@ -136,12 +136,14 @@
 			app:summary="@string/pref_bar_swipe_enable_sum"
 			app:defaultValue="false" />
 
+<!-- TODO: FIX THIS, dunno how to properly implement slide when navbar is hidden
 		<SwitchPreferenceCompat
 			app:key="bar_swipe_require_visible"
 			app:title="@string/pref_bar_swipe_require_visible"
 			app:summary="@string/pref_bar_swipe_require_visible_sum"
 			app:defaultValue="true"
 			app:dependency="enable_bar_swipe" />
+-->
 
 		<ListPreference
 			app:key="bar_swipe_left"

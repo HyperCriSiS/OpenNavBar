@@ -164,6 +164,7 @@
 	<string name="dialog_about_title">Acerca de OpenNavBar</string>
 	<string name="dialog_about_message">Versión: %s\n\nUna barra de navegación personalizable para Android\n\nCopyright © 2026 Zariep\n\nEste programa es software libre: puede redistribuirlo y/o modificarlo bajo los términos de la Licencia Pública General de GNU publicada por la Free Software Foundation, exclusivamente en la versión 3 de la Licencia</string>
 	<string name="dialog_source_code">Código Fuente</string>
+	<string name="dialog_donate">Donar</string>
 
 	<string name="dialog_import_title">Importar Configuración</string>
 	<string name="dialog_import_message">Esto reemplazará toda la configuración e imágenes actuales. ¿Continuar?</string>

@@ -655,12 +655,20 @@ open class SettingsFragment :
 	private fun showAbout() {
 		val version = getAppVersion()
 		val sourceUrl = "https://codeberg.org/itszariep/OpenNavBar"
+		val donateUrl = "https://liberapay.com/zariep/donate"
+		
 		val builder = AlertDialog.Builder(requireContext())
 			.setTitle(getString(R.string.dialog_about_title))
 			.setMessage(getString(R.string.dialog_about_message, version))
 			.setPositiveButton(getString(R.string.dialog_ok), null)
+
 			.setNeutralButton(getString(R.string.dialog_source_code)) { _, _ ->
 				val intent = Intent(Intent.ACTION_VIEW, Uri.parse(sourceUrl))
+				startActivity(intent)
+			}
+
+			.setNegativeButton(getString(R.string.dialog_donate)) { _, _ ->
+				val intent = Intent(Intent.ACTION_VIEW, Uri.parse(donateUrl))
 				startActivity(intent)
 			}
 
