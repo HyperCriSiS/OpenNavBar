@@ -2,6 +2,8 @@
 
 Open source alternative navigation bar for Android.
 
+[![LiberaPay](https://liberapay.com/assets/widgets/donate.svg)](https://liberapay.com/zariep/donate) 
+
 <table>
   <tr>
     <td><img src="https://codeberg.org/ItsZariep/OpenNavBar/raw/branch/main/fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="200"></td>

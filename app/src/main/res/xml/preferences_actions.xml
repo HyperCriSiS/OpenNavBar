@@ -126,6 +126,54 @@
 	</PreferenceCategory>
 
 	<!-- ========================= -->
+	<!-- Full-bar swipe actions    -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_bar_swipe">
+
+		<SwitchPreferenceCompat
+			app:key="enable_bar_swipe"
+			app:title="@string/pref_bar_swipe_enable"
+			app:summary="@string/pref_bar_swipe_enable_sum"
+			app:defaultValue="false" />
+
+		<SwitchPreferenceCompat
+			app:key="bar_swipe_require_visible"
+			app:title="@string/pref_bar_swipe_require_visible"
+			app:summary="@string/pref_bar_swipe_require_visible_sum"
+			app:defaultValue="true"
+			app:dependency="enable_bar_swipe" />
+
+		<ListPreference
+			app:key="bar_swipe_left"
+			app:title="@string/pref_bar_swipe_left"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="none"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_bar_swipe" />
+
+		<ListPreference
+			app:key="bar_swipe_right"
+			app:title="@string/pref_bar_swipe_right"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="none"
+			app:useSimpleSummaryProvider="true"
+			app:dependency="enable_bar_swipe" />
+
+		<SeekBarPreference
+			app:key="bar_swipe_threshold"
+			app:title="@string/pref_bar_swipe_threshold"
+			app:summary="@string/pref_bar_swipe_threshold_sum"
+			app:defaultValue="40"
+			app:min="5"
+			android:max="120"
+			app:showSeekBarValue="true"
+			app:dependency="enable_bar_swipe" />
+
+	</PreferenceCategory>
+
+	<!-- ========================= -->
 	<!-- Haptic -->
 	<!-- ========================= -->
 	<PreferenceCategory app:title="@string/cat_haptic">

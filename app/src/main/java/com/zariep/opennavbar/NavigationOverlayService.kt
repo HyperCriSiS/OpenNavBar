@@ -534,8 +534,16 @@ class NavigationOverlayService : AccessibilityService(),
 		}
 	}
 
+	private fun handleBarSwipe(direction: String) {
+		if (!prefs.getBoolean("enable_bar_swipe", false)) return
+		// "left" -> "bar_swipe_left" | "right" -> "bar_swipe_right"
+		executeAction("bar_swipe_$direction", 55)
+	}
+
 	private fun configureOverlayView(view: View) {
-		val container = view.findViewById<LinearLayout>(R.id.navContainer)
+		val container = view.findViewById<SwipeInterceptLayout>(R.id.navContainer)
+			container.isClickable = true
+			container.isFocusable = true
 		val backButton = view.findViewById<FrameLayout>(R.id.backButton)
 		val homeButton = view.findViewById<FrameLayout>(R.id.homeButton)
 		val recentButton = view.findViewById<FrameLayout>(R.id.recentButton)
@@ -570,7 +578,7 @@ class NavigationOverlayService : AccessibilityService(),
 			val lp = LinearLayout.LayoutParams(
 				if (isLandscape) LinearLayout.LayoutParams.MATCH_PARENT else hitboxSize,
 				if (isLandscape) hitboxSize else LinearLayout.LayoutParams.MATCH_PARENT,
-				0f // Weight set to 0 to prevent stretching to full width
+				0f
 			)
 
 			if (index < order.size - 1) {
@@ -585,100 +593,84 @@ class NavigationOverlayService : AccessibilityService(),
 
 		buttonMap.forEach { (type, frame) ->
 
-		val override = getOverrideAction(type)
-		val icon = when(type) {
-			"back" -> backIcon
-			"home" -> homeIcon
-			else -> recentIcon
-		}
-
-		when (override) {
-			"none_and_hide" -> {
-				frame.visibility = View.GONE
-				frame.isClickable = false
-				frame.isLongClickable = false
-				frame.setOnTouchListener(null)
-
-				return@forEach
+			val override = getOverrideAction(type)
+			val icon = when (type) {
+				"back" -> backIcon
+				"home" -> homeIcon
+				else -> recentIcon
 			}
 
-			"none_and_disable" -> {
-				frame.visibility = View.VISIBLE
-				frame.isClickable = false
-				frame.isLongClickable = false
-				frame.setOnTouchListener(null)
-
-				icon.visibility = View.INVISIBLE
-				frame.alpha = 0f
-
-				return@forEach
-			}
-
-			else -> {
-
-				frame.visibility = View.VISIBLE
-
-				frame.isClickable = true
-				frame.isLongClickable = true
-
-				icon.visibility = View.VISIBLE
-				frame.alpha = 1f
-			}
-		}
-
-		var startX = 0f
-		var startY = 0f
-		var slideTriggered = false
-
-		frame.setOnTouchListener { _, event ->
-
-			if (isButtonDisabled(type) || isButtonHidden(type))
-				return@setOnTouchListener true
-
-			when (event.action) {
-
-				MotionEvent.ACTION_DOWN -> {
-					startX = event.rawX
-					startY = event.rawY
-					slideTriggered = false
-					false // fixes OnClick/OnLongClick won't trigger 
+			when (override) {
+				"none_and_hide" -> {
+					frame.visibility = View.GONE
+					frame.isClickable = false
+					frame.isLongClickable = false
+					frame.setOnTouchListener(null)
+					return@forEach
 				}
 
-				MotionEvent.ACTION_MOVE -> {
+				"none_and_disable" -> {
+					frame.visibility = View.VISIBLE
+					frame.isClickable = false
+					frame.isLongClickable = false
+					frame.setOnTouchListener(null)
+					icon.visibility = View.INVISIBLE
+					frame.alpha = 0f
+					return@forEach
+				}
 
-					if (!slideTriggered &&
-						prefs.getBoolean("enable_slide_actions", true)) {
+				else -> {
+					frame.visibility = View.VISIBLE
+					frame.isClickable = true
+					frame.isLongClickable = true
+					icon.visibility = View.VISIBLE
+					frame.alpha = 1f
+				}
+			}
 
-						val deltaX = startX - event.rawX
-						val deltaY = startY - event.rawY
+			var startX = 0f
+			var startY = 0f
+			var slideTriggered = false
 
-						val threshold = dpToPx(
-							prefs.getInt("slide_action_threshold", 50)
-						)
+			frame.setOnTouchListener { _, event ->
 
-						val isTriggered =
-							if (isLandscape) deltaX > threshold
-							else deltaY > threshold
+				if (isButtonDisabled(type) || isButtonHidden(type))
+					return@setOnTouchListener true
 
-						if (isTriggered) {
+				when (event.action) {
 
-							handleSlideAction(type)
-							slideTriggered = true
-						}
+					MotionEvent.ACTION_DOWN -> {
+						startX = event.rawX
+						startY = event.rawY
+						slideTriggered = false
+						false
 					}
-					false
-				}
 
-				else -> false
+					MotionEvent.ACTION_MOVE -> {
+						if (!slideTriggered && prefs.getBoolean("enable_slide_actions", true)) {
+							val deltaX = startX - event.rawX
+							val deltaY = startY - event.rawY
+							val threshold = dpToPx(prefs.getInt("slide_action_threshold", 50))
+
+							val isTriggered =
+								if (isLandscape) deltaX > threshold
+								else deltaY > threshold
+
+							if (isTriggered) {
+								handleSlideAction(type)
+								slideTriggered = true
+							}
+						}
+						false
+					}
+
+					else -> false
+				}
 			}
-		}
 
 			// Single Press Actions
 			frame.setOnClickListener {
-
 				if (isButtonDisabled(type)) return@setOnClickListener
-
-				// Updating bg/fg here instead of polling should be more efficient
 				updateOverlayBackground()
 				updateOverlayButtonColor()
 
@@ -691,6 +683,40 @@ class NavigationOverlayService : AccessibilityService(),
 				handleLongPress(type)
 				true
 			}
+		}
+
+		// Full-bar horizontal swipe detection via SwipeInterceptLayout
+		// onInterceptTouchEvent steals the gesture before children can fire click/longclick
+		if (prefs.getBoolean("enable_bar_swipe", false)) {
+
+			var barSwipeStartX = 0f
+
+			container.swipeThreshold = dpToPx(prefs.getInt("bar_swipe_threshold", 40)).toFloat()
+
+			container.setOnTouchListener { _, event ->
+				when (event.action) {
+					MotionEvent.ACTION_DOWN -> {
+						container.swipeStartX = event.rawX
+						container.intercepting = false
+						false
+					}
+					MotionEvent.ACTION_UP -> {
+						if (container.intercepting) {
+							val requireVisible = prefs.getBoolean("bar_swipe_require_visible", true)
+							if (!requireVisible || !isHidden) {
+								val dx = event.rawX - container.swipeStartX
+								if (dx < 0) handleBarSwipe("left") else handleBarSwipe("right")
+							}
+						}
+						false
+					}
+					else -> false
+				}
+			}
+
+		} else {
+			container.setOnTouchListener(null)
+			container.swipeThreshold = Float.MAX_VALUE
 		}
 	}
 

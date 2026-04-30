@@ -50,6 +50,15 @@
 	<string name="cat_override">Redefinir botones</string>
 	<string name="cat_long_press">Acciones de Pulsación Larga</string>
 	<string name="cat_slide_actions">Acciones de Deslizamiento</string>
+	<string name="cat_bar_swipe">Deslizar en toda la barra</string>
+	<string name="pref_bar_swipe_enable">Habilitar deslizar en toda la barra</string>
+	<string name="pref_bar_swipe_enable_sum">Desliza a la izquierda o derecha en cualquier parte de la barra</string>
+	<string name="pref_bar_swipe_require_visible">Solo cuando la barra sea visible</string>
+	<string name="pref_bar_swipe_require_visible_sum">Si está desactivado, el deslizamiento también funciona desde la zona de revelado oculta</string>
+	<string name="pref_bar_swipe_left">Acción al deslizar a la izquierda</string>
+	<string name="pref_bar_swipe_right">Acción al deslizar a la derecha</string>
+	<string name="pref_bar_swipe_threshold">Umbral de distancia de deslizamiento</string>
+	<string name="pref_bar_swipe_threshold_sum">Píxeles mínimos antes de activar el gesto (dp)</string>
 
 	<string name="pref_theme">Tema</string>
 	<string name="pref_bg_color">Color de Fondo</string>

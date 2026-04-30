@@ -51,6 +51,15 @@
 	<string name="cat_override">Button Override</string>
 	<string name="cat_long_press">Long Press Actions</string>
 	<string name="cat_slide_actions">Slide Actions</string>
+	<string name="cat_bar_swipe">Full-bar swipe</string>
+	<string name="pref_bar_swipe_enable">Enable full-bar swipe</string>
+	<string name="pref_bar_swipe_enable_sum">Swipe left or right anywhere on the bar</string>
+	<string name="pref_bar_swipe_require_visible">Only when bar is visible</string>
+	<string name="pref_bar_swipe_require_visible_sum">When off, swipe also works from the hidden reveal zone</string>
+	<string name="pref_bar_swipe_left">Swipe left action</string>
+	<string name="pref_bar_swipe_right">Swipe right action</string>
+	<string name="pref_bar_swipe_threshold">Swipe distance threshold</string>
+	<string name="pref_bar_swipe_threshold_sum">Minimum px before gesture fires (dp)</string>
 
 	<string name="pref_theme">Theme</string>
 	<string name="pref_bg_color">Background Color</string>
