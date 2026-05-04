@@ -527,11 +527,24 @@ class NavigationOverlayService : AccessibilityService(),
 			executeCustomActivity("override_$buttonType")
 			return
 		}
-		if (actionString == "volume_panel") {
-			val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-			am.adjustVolume(AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
-			scheduleAutoHide()
-			return
+
+		val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+		when (actionString) {
+			"volume_panel" -> {
+				am.adjustVolume(AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
+				scheduleAutoHide()
+				return
+			}
+			"volume_up" -> {
+				am.adjustVolume(AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
+				scheduleAutoHide()
+				return
+			}
+			"volume_down" -> {
+				am.adjustVolume(AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
+				scheduleAutoHide()
+				return
+			}
 		}
 
 		val actionId = getGlobalActionId(actionString)
@@ -804,6 +817,18 @@ class NavigationOverlayService : AccessibilityService(),
 			"volume_panel" -> {
 				val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 				am.adjustVolume(AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
+				scheduleAutoHide()
+				return
+			}
+			"volume_up" -> {
+				val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+				am.adjustVolume(AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
+				scheduleAutoHide()
+				return
+			}
+			"volume_down" -> {
+				val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+				am.adjustVolume(AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
 				scheduleAutoHide()
 				return
 			}

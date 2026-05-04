@@ -31,6 +31,8 @@
 		<item>System Menu</item>
 		<item>Hide Navbar</item>
 		<item>Volume Panel</item>
+		<item>Volume Up</item>
+		<item>Volume Down</item>
 		<item>Custom Activity</item>
 	</string-array>
 
@@ -50,6 +52,8 @@
 		<item>system_menu</item>
 		<item>hide_navbar</item>
 		<item>volume_panel</item>
+		<item>volume_up</item>
+		<item>volume_down</item>
 		<item>custom_activity</item>
 	</string-array>
 
@@ -75,6 +79,8 @@
 		<item>System Menu</item>
 		<item>Hide Navbar</item>
 		<item>Volume panel</item>
+		<item>Volume Up</item>
+		<item>Volume Down</item>
 		<item>Custom Activity</item>
 	</string-array>
 
@@ -97,6 +103,8 @@
 		<item>system_menu</item>
 		<item>hide_navbar</item>
 		<item>volume_panel</item>
+		<item>volume_up</item>
+		<item>volume_down</item>
 		<item>custom_activity</item>
 	</string-array>
 </resources>

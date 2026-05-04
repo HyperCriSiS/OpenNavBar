@@ -21,6 +21,8 @@
 		<item>Menú del sistema</item>
 		<item>Ocultar barra</item>
 		<item>Panel de volumen</item>
+		<item>Subir volumen</item>
+		<item>Bajar volumen</item>
 		<item>Actividad personalizada</item>
 	</string-array>
 
@@ -42,6 +44,8 @@
 		<item>Menú del sistema</item>
 		<item>Ocultar barra</item>
 		<item>Panel de volumen</item>
+		<item>Subir volumen</item>
+		<item>Bajar volumen</item>
 		<item>Actividad personalizada</item>
 	</string-array>
 </resources>
