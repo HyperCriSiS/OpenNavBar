@@ -20,6 +20,7 @@
 		<item>Reproducir/Pausar multimedia</item>
 		<item>Menú del sistema</item>
 		<item>Ocultar barra</item>
+		<item>Panel de volumen</item>
 		<item>Actividad personalizada</item>
 	</string-array>
 
@@ -40,6 +41,7 @@
 		<item>Reproducir/Pausar multimedia</item>
 		<item>Menú del sistema</item>
 		<item>Ocultar barra</item>
+		<item>Panel de volumen</item>
 		<item>Actividad personalizada</item>
 	</string-array>
 </resources>

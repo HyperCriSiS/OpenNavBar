@@ -31,6 +31,7 @@ import android.os.PowerManager
 import android.view.MotionEvent
 import android.view.ContextThemeWrapper
 import com.google.android.material.color.DynamicColors
+import android.media.AudioManager
 
 class NavigationOverlayService : AccessibilityService(),
 	SharedPreferences.OnSharedPreferenceChangeListener {
@@ -526,6 +527,12 @@ class NavigationOverlayService : AccessibilityService(),
 			executeCustomActivity("override_$buttonType")
 			return
 		}
+		if (actionString == "volume_panel") {
+			val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+			am.adjustVolume(AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
+			scheduleAutoHide()
+			return
+		}
 
 		val actionId = getGlobalActionId(actionString)
 		if (actionId != null) {
@@ -747,6 +754,8 @@ class NavigationOverlayService : AccessibilityService(),
 			// Android 15+
 			"media_play_pause" -> if (Build.VERSION.SDK_INT >= 35) 22 else null
 			"system_menu" -> if (Build.VERSION.SDK_INT >= 35) 21 else null
+			// Other
+			"volume_panel" -> -1 // Sentinel: not a real global action
 			else -> null
 		}
 	}
@@ -792,6 +801,12 @@ class NavigationOverlayService : AccessibilityService(),
 		when (actionString) {
 			"hide_navbar" -> { hideOverlay(); return }
 			"custom_activity" -> { executeCustomActivity(prefKey); return }
+			"volume_panel" -> {
+				val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+				am.adjustVolume(AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
+				scheduleAutoHide()
+				return
+			}
 		}
 
 		val actionId = getGlobalActionId(actionString)

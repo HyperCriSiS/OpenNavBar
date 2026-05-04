@@ -30,6 +30,7 @@
 		<item>Media Play/Pause</item>
 		<item>System Menu</item>
 		<item>Hide Navbar</item>
+		<item>Volume Panel</item>
 		<item>Custom Activity</item>
 	</string-array>
 
@@ -48,6 +49,7 @@
 		<item>media_play_pause</item>
 		<item>system_menu</item>
 		<item>hide_navbar</item>
+		<item>volume_panel</item>
 		<item>custom_activity</item>
 	</string-array>
 
@@ -72,6 +74,7 @@
 		<item>Media Play/Pause</item>
 		<item>System Menu</item>
 		<item>Hide Navbar</item>
+		<item>Volume panel</item>
 		<item>Custom Activity</item>
 	</string-array>
 
@@ -93,6 +96,7 @@
 		<item>media_play_pause</item>
 		<item>system_menu</item>
 		<item>hide_navbar</item>
+		<item>volume_panel</item>
 		<item>custom_activity</item>
 	</string-array>
 </resources>
