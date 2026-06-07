@@ -7,7 +7,6 @@
 
 	<string name="navigation_active">Navigation Active</string>
 
-
 	<string name="title_sys_config">System Configuration</string>
 	<string name="label_overlay">Screen Overlay</string>
 	<string name="label_notifications">Notifications</string>
@@ -80,6 +79,18 @@
 	<string name="pref_icon_sep">Icon Separation</string>
 	<string name="pref_hitbox_size">Button Width</string>
 	<string name="pref_padding">Button Padding</string>
+
+	<string name="pref_nav_position_portrait">Portrait position</string>
+	<string name="pref_nav_position_landscape">Landscape position</string>
+	<string name="nav_pos_bottom">Bottom</string>
+	<string name="nav_pos_left">Left</string>
+	<string name="nav_pos_right">Right</string>
+	<string name="nav_pos_natural">Natural (follows rotation)</string>
+	<string name="nav_pos_rotated">Rotated (opposite side)</string>
+	<string name="pref_nav_offset_x">Horizontal offset</string>
+	<string name="pref_nav_offset_x_sum">Shift the bar left or right (px)</string>
+	<string name="pref_nav_offset_y">Vertical offset</string>
+	<string name="pref_nav_offset_y_sum">Shift the bar up or down (px)</string>
 
 	<string name="pref_swap_back_recent">Swap Back and Recent</string>
 	<string name="pref_swap_back_recent_sum">Place Recent button on left and Back on right</string>

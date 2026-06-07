@@ -107,4 +107,30 @@
 		<item>volume_down</item>
 		<item>custom_activity</item>
 	</string-array>
+
+	<string-array name="nav_position_portrait_entries">
+		<item>@string/nav_pos_bottom</item>
+		<item>@string/nav_pos_left</item>
+		<item>@string/nav_pos_right</item>
+	</string-array>
+	<string-array name="nav_position_portrait_values">
+		<item>bottom</item>
+		<item>left</item>
+		<item>right</item>
+	</string-array>
+
+	<string-array name="nav_position_landscape_entries">
+		<item>@string/nav_pos_natural</item>
+		<item>@string/nav_pos_rotated</item>
+		<item>@string/nav_pos_bottom</item>
+		<item>@string/nav_pos_left</item>
+		<item>@string/nav_pos_right</item>
+	</string-array>
+	<string-array name="nav_position_landscape_values">
+		<item>natural</item>
+		<item>rotated</item>
+		<item>bottom</item>
+		<item>left</item>
+		<item>right</item>
+	</string-array>
 </resources>

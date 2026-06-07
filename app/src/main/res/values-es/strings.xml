@@ -80,6 +80,18 @@
 	<string name="pref_hitbox_size">Ancho de Botón</string>
 	<string name="pref_padding">Relleno (Padding) de Botón</string>
 
+	<string name="pref_nav_position_portrait">Posición en orientación vertical</string>
+	<string name="pref_nav_position_landscape">Posición en orientación horizontal</string>
+	<string name="nav_pos_bottom">Inferior</string>
+	<string name="nav_pos_left">Izquierda</string>
+	<string name="nav_pos_right">Derecha</string>
+	<string name="nav_pos_natural">Natural (sigue la rotación)</string>
+	<string name="nav_pos_rotated">Rotada (lado opuesto)</string>
+	<string name="pref_nav_offset_x">Desplazamiento horizontal</string>
+	<string name="pref_nav_offset_x_sum">Desplaza la barra hacia la izquierda o la derecha (px)</string>
+	<string name="pref_nav_offset_y">Desplazamiento vertical</string>
+	<string name="pref_nav_offset_y_sum">Desplaza la barra hacia arriba o hacia abajo (px)</string>
+
 	<string name="pref_swap_back_recent">Intercambiar Atrás y Recientes</string>
 	<string name="pref_swap_back_recent_sum">Botón Recientes a la izquierda y Atrás a la derecha</string>
 	<string name="pref_swap_landscape">Intercambiar en Horizontal</string>

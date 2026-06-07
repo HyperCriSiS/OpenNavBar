@@ -244,10 +244,26 @@ class NavigationOverlayService : AccessibilityService(),
 		}
 	}
 
+	private fun resolvePosition(): String {
+		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
+		return if (isLandscape) {
+			val pref = prefs.getString("nav_position_landscape", "natural") ?: "natural"
+			when (pref) {
+				"natural" -> if (isLandscapeInverted()) "left" else "right"
+				"rotated" -> if (isLandscapeInverted()) "right" else "left"
+				else -> pref // "bottom", "left", "right" used as-is
+			}
+		} else {
+			prefs.getString("nav_position_portrait", "bottom") ?: "bottom"
+		}
+	}
+
 	private fun updateOverlayLive() {
 		val view = overlayView ?: return
-		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
+		val position = resolvePosition() // "bottom" | "left" | "right"
 
+		// LinearLayout orientation of the inside the bar
+		val isVerticalBar = position == "left" || position == "right"
 		configureOverlayView(view)
 
 		val params = view.layoutParams as WindowManager.LayoutParams
@@ -255,31 +271,32 @@ class NavigationOverlayService : AccessibilityService(),
 		val screenHeight = resources.displayMetrics.heightPixels
 		val prefWidth = prefs.getInt("nav_width", screenWidth)
 		val prefHeight = dpToPx(prefs.getInt("nav_height", 60))
+		val offsetX = prefs.getInt("nav_offset_x", 0)
+		val offsetY = prefs.getInt("nav_offset_y", 0)
 
-		if (isLandscape) {
-			params.width = prefHeight
-			params.height = if (prefWidth >= screenWidth) {
-				WindowManager.LayoutParams.MATCH_PARENT
-			} else {
-				prefWidth
+		when (position) {
+			"bottom" -> {
+				params.width = prefWidth
+				params.height = prefHeight
+				params.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
 			}
-
-			// Check rotation after view is attached
-			val rotation = try {
-				view.display?.rotation ?: android.view.Surface.ROTATION_0
-			} catch (e: Exception) {
-				android.view.Surface.ROTATION_0
+			"left" -> {
+				params.width = prefHeight
+				params.height = if (prefWidth >= screenWidth) WindowManager.LayoutParams.MATCH_PARENT
+				else prefWidth
+					params.gravity = Gravity.START or Gravity.CENTER_VERTICAL
 			}
-			params.gravity = if (rotation == android.view.Surface.ROTATION_270) {
-				Gravity.START or Gravity.CENTER_VERTICAL
-			} else {
-				Gravity.END or Gravity.CENTER_VERTICAL
+			"right" -> {
+				params.width = prefHeight
+				params.height = if (prefWidth >= screenWidth) WindowManager.LayoutParams.MATCH_PARENT
+				else prefWidth
+					params.gravity = Gravity.END or Gravity.CENTER_VERTICAL
 			}
-		} else {
-			params.width = prefWidth
-			params.height = prefHeight
-			params.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
 		}
+
+		// Apply offsets: WindowManager uses x/y directly when gravity is set
+		params.x = offsetX
+		params.y = offsetY
 
 		windowManager.updateViewLayout(view, params)
 		isHidden = false
@@ -292,6 +309,7 @@ class NavigationOverlayService : AccessibilityService(),
 			scheduleAutoHide()
 		}
 	}
+
 	private fun removeOverlay() {
 		autoHideRunnable?.let { handler.removeCallbacks(it) }
 		overlayView?.let {
@@ -303,7 +321,8 @@ class NavigationOverlayService : AccessibilityService(),
 	private fun showRevealZone() {
 		removeRevealZone()
 
-		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
+		val position = resolvePosition() // "bottom" | "left" | "right"
+		val isVerticalBar = position == "left" || position == "right"
 		val thicknessPref = prefs.getInt("reveal_zone_thickness", 5)
 		val zoneThickness = dpToPx(thicknessPref)
 
@@ -325,21 +344,17 @@ class NavigationOverlayService : AccessibilityService(),
 						true
 					}
 					MotionEvent.ACTION_UP -> {
-						// Check rotation at touch time
-						val currentRotation = try {
-							overlayView?.display?.rotation ?: android.view.Surface.ROTATION_0
-						} catch (e: Exception) {
-							android.view.Surface.ROTATION_0
-						}
-						val currentInverted = currentRotation == android.view.Surface.ROTATION_270
+						val requireSlide = prefs.getBoolean("require_slide_gesture", true)
+						val position = resolvePosition()
 
-						val deltaX = if (currentInverted) {
-							event.rawX - touchStartX // Swipe right for inverted
-						} else {
-							touchStartX - event.rawX // Swipe left for normal
-						}
+						val deltaX = event.rawX - touchStartX
 						val deltaY = touchStartY - event.rawY
-						val slideDistance = if (isLandscape) deltaX else deltaY
+
+						val slideDistance = when (position) {
+							"left" -> deltaX // swipe right
+							"right" -> -deltaX // swipe left
+							else -> deltaY // swipe up
+						}
 
 						if (!requireSlide || slideDistance >= slideThreshold) {
 							showOverlayAnimated()
@@ -360,17 +375,17 @@ class NavigationOverlayService : AccessibilityService(),
 		revealZoneView = zone
 
 		val params = WindowManager.LayoutParams(
-			if (isLandscape) zoneThickness else WindowManager.LayoutParams.MATCH_PARENT,
-			if (isLandscape) WindowManager.LayoutParams.MATCH_PARENT else zoneThickness,
-			WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-			WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-			PixelFormat.TRANSLUCENT
+			if (isVerticalBar) zoneThickness else WindowManager.LayoutParams.MATCH_PARENT,
+				if (isVerticalBar) WindowManager.LayoutParams.MATCH_PARENT else zoneThickness,
+					WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+					WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+					PixelFormat.TRANSLUCENT
 		)
 
-		params.gravity = if (isLandscape) {
-			if (isInverted) Gravity.START else Gravity.END
-		} else {
-			Gravity.BOTTOM
+		params.gravity = when (position) {
+			"left" -> Gravity.START
+			"right" -> Gravity.END
+			else -> Gravity.BOTTOM
 		}
 
 		if (!isHidden) {
@@ -401,20 +416,21 @@ class NavigationOverlayService : AccessibilityService(),
 
 	private fun hideOverlay() {
 		if (overlayView == null || isHidden) return
-		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
+			val position = resolvePosition()
 
-		val rotation = try {
-			overlayView?.display?.rotation ?: android.view.Surface.ROTATION_0
-		} catch (e: Exception) {
-			android.view.Surface.ROTATION_0
-		}
-		val isInverted = rotation == android.view.Surface.ROTATION_270
+			val tx = when (position) {
+				"left" -> -overlayView!!.width.toFloat()
+				"right" -> overlayView!!.width.toFloat()
+				else -> 0f
+			}
+			val ty = when (position) {
+				"bottom" -> overlayView!!.height.toFloat()
+				else -> 0f
+			}
 
-		overlayView?.animate()
-			?.translationY(if (isLandscape) 0f else overlayView!!.height.toFloat())
-			?.translationX(if (isLandscape) {
-				if (isInverted) -overlayView!!.width.toFloat() else overlayView!!.width.toFloat()
-			} else 0f)
+			overlayView?.animate()
+			?.translationX(tx)
+			?.translationY(ty)
 			?.alpha(0f)
 			?.setDuration(250)
 			?.withEndAction {
@@ -572,15 +588,18 @@ class NavigationOverlayService : AccessibilityService(),
 
 		val bgColor = getCurrentBackgroundColor()
 		val buttonColor = getCurrentButtonColor()
-		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
-		val shouldSwap = prefs.getBoolean("swap_back_recent", false) xor (prefs.getBoolean("swap_landscape", false) && isLandscape)
+// 		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
+		val position = resolvePosition()
+		val isVerticalBar = position == "left" || position == "right"
+		val shouldSwap = prefs.getBoolean("swap_back_recent", false) xor (prefs.getBoolean("swap_landscape", false) && isVerticalBar)
 		val separation = dpToPx(prefs.getInt("icon_separation", 10))
 		val hitboxSize = dpToPx(prefs.getInt("button_hitbox_size", 100))
 
 		container.isClickable = true
 		container.isFocusable = true
 		container.setBackgroundColor(bgColor)
-		container.orientation = if (isLandscape) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+			container.orientation = if (position == "left" || position == "right") LinearLayout.VERTICAL
+				else LinearLayout.HORIZONTAL
 		container.gravity = Gravity.CENTER
 
 		val iconPadding = dpToPx(prefs.getInt("button_padding", 10))
@@ -596,13 +615,13 @@ class NavigationOverlayService : AccessibilityService(),
 
 		order.forEachIndexed { index, frame ->
 			val lp = LinearLayout.LayoutParams(
-				if (isLandscape) LinearLayout.LayoutParams.MATCH_PARENT else hitboxSize,
-				if (isLandscape) hitboxSize else LinearLayout.LayoutParams.MATCH_PARENT,
+				if (isVerticalBar) LinearLayout.LayoutParams.MATCH_PARENT else hitboxSize,
+				if (isVerticalBar) hitboxSize else LinearLayout.LayoutParams.MATCH_PARENT,
 				0f
 			)
 
 			if (index < order.size - 1) {
-				if (isLandscape) lp.bottomMargin = separation else lp.marginEnd = separation
+				if (isVerticalBar) lp.bottomMargin = separation else lp.marginEnd = separation
 			}
 
 			frame.layoutParams = lp
@@ -673,7 +692,7 @@ class NavigationOverlayService : AccessibilityService(),
 							val threshold = dpToPx(prefs.getInt("slide_action_threshold", 50))
 
 							val isTriggered =
-								if (isLandscape) deltaX > threshold
+								if (isVerticalBar) deltaX > threshold
 								else deltaY > threshold
 
 							if (isTriggered) {

@@ -26,6 +26,22 @@
 	<!-- ========================= -->
 	<PreferenceCategory app:title="@string/cat_size_position">
 
+		<ListPreference
+			app:key="nav_position_portrait"
+			app:title="@string/pref_nav_position_portrait"
+			app:summary="%s"
+			app:entries="@array/nav_position_portrait_entries"
+			app:entryValues="@array/nav_position_portrait_values"
+			app:defaultValue="bottom" />
+
+		<ListPreference
+			app:key="nav_position_landscape"
+			app:title="@string/pref_nav_position_landscape"
+			app:summary="%s"
+			app:entries="@array/nav_position_landscape_entries"
+			app:entryValues="@array/nav_position_landscape_values"
+			app:defaultValue="right" />
+
 		<SeekBarPreference
 			app:key="nav_width"
 			app:title="@string/pref_nav_width"
@@ -64,6 +80,24 @@
 			app:min="0"
 			android:max="50"
 			app:defaultValue="10"
+			app:showSeekBarValue="true" />
+
+		<SeekBarPreference
+			app:key="nav_offset_x"
+			app:title="@string/pref_nav_offset_x"
+			app:summary="@string/pref_nav_offset_x_sum"
+			app:min="-500"
+			android:max="500"
+			app:defaultValue="0"
+			app:showSeekBarValue="true" />
+
+		<SeekBarPreference
+			app:key="nav_offset_y"
+			app:title="@string/pref_nav_offset_y"
+			app:summary="@string/pref_nav_offset_y_sum"
+			app:min="-500"
+			android:max="500"
+			app:defaultValue="0"
 			app:showSeekBarValue="true" />
 
 	</PreferenceCategory>
