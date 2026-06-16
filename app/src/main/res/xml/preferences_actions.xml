@@ -113,7 +113,7 @@
 			app:useSimpleSummaryProvider="true"
 			app:dependency="enable_slide_actions" />
 
-		<SeekBarPreference
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="slide_action_threshold"
 			app:title="@string/pref_slide_action_threshold"
 			app:summary="@string/pref_slide_action_threshold_sum"
@@ -163,7 +163,7 @@
 			app:useSimpleSummaryProvider="true"
 			app:dependency="enable_bar_swipe" />
 
-		<SeekBarPreference
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="bar_swipe_threshold"
 			app:title="@string/pref_bar_swipe_threshold"
 			app:summary="@string/pref_bar_swipe_threshold_sum"

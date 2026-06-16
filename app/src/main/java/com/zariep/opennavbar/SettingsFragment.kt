@@ -794,15 +794,22 @@ class AppearanceSettingsFragment : SettingsFragment() {
 }
 
 class LayoutSettingsFragment : SettingsFragment() {
-
 	override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-
-		setPreferencesFromResource(
-			R.xml.preferences_layout,
-			rootKey
-		)
-
+		setPreferencesFromResource(R.xml.preferences_layout, rootKey)
 		setupListeners()
+
+		val screenMaxPx = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+			val windowMetrics = requireActivity().windowManager.currentWindowMetrics
+			val bounds = windowMetrics.bounds
+			maxOf(bounds.width(), bounds.height())
+		} else {
+			val realMetrics = android.util.DisplayMetrics()
+			@Suppress("DEPRECATION")
+			requireActivity().windowManager.defaultDisplay.getRealMetrics(realMetrics)
+			maxOf(realMetrics.widthPixels, realMetrics.heightPixels)
+		}
+
+		findPreference<EditableSeekBarPreference>("nav_width")?.max = screenMaxPx
 	}
 }
 

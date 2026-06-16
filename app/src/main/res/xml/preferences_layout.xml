@@ -42,7 +42,7 @@
 			app:entryValues="@array/nav_position_landscape_values"
 			app:defaultValue="right" />
 
-		<SeekBarPreference
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="nav_width"
 			app:title="@string/pref_nav_width"
 			app:min="100"
@@ -50,7 +50,7 @@
 			app:defaultValue="500"
 			app:showSeekBarValue="true" />
 
-		<SeekBarPreference
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="nav_height"
 			app:title="@string/pref_nav_height"
 			app:min="5"
@@ -58,7 +58,7 @@
 			app:defaultValue="60"
 			app:showSeekBarValue="true" />
 
-		<SeekBarPreference
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="icon_separation"
 			app:title="@string/pref_icon_sep"
 			app:min="0"
@@ -66,7 +66,7 @@
 			app:defaultValue="10"
 			app:showSeekBarValue="true" />
 
-		<SeekBarPreference
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="button_hitbox_size"
 			app:title="@string/pref_hitbox_size"
 			app:min="40"
@@ -74,7 +74,7 @@
 			app:defaultValue="100"
 			app:showSeekBarValue="true" />
 
-		<SeekBarPreference
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="button_padding"
 			app:title="@string/pref_padding"
 			app:min="0"
@@ -82,7 +82,7 @@
 			app:defaultValue="10"
 			app:showSeekBarValue="true" />
 
-		<SeekBarPreference
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="nav_offset_x"
 			app:title="@string/pref_nav_offset_x"
 			app:summary="@string/pref_nav_offset_x_sum"
@@ -91,7 +91,7 @@
 			app:defaultValue="0"
 			app:showSeekBarValue="true" />
 
-		<SeekBarPreference
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="nav_offset_y"
 			app:title="@string/pref_nav_offset_y"
 			app:summary="@string/pref_nav_offset_y_sum"
@@ -120,7 +120,7 @@
 			app:summary="@string/pref_hide_keyboard_sum"
 			app:defaultValue="true" />
 
-		<SeekBarPreference
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="auto_hide_delay"
 			app:title="@string/pref_auto_hide_delay"
 			app:defaultValue="3000"
@@ -136,7 +136,7 @@
 			app:defaultValue="true"
 			app:dependency="auto_hide_enabled" />
 
-		<SeekBarPreference
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="reveal_zone_thickness"
 			app:title="@string/pref_reveal_zone"
 			app:summary="@string/pref_reveal_zone_sum"
@@ -146,7 +146,7 @@
 			app:showSeekBarValue="true"
 			app:dependency="auto_hide_enabled" />
 
-		<SeekBarPreference
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="slide_threshold"
 			app:title="@string/pref_slide_threshold"
 			app:defaultValue="30"

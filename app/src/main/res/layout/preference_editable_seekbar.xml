@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical"
+	android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+	android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+	android:paddingTop="6dp"
+	android:paddingBottom="6dp"
+	android:clipToPadding="false">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="horizontal"
+		android:gravity="center_vertical">
+
+	<LinearLayout
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_weight="1"
+		android:orientation="vertical">
+
+	<TextView
+		android:id="@android:id/title"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="?android:attr/textAppearanceListItem"
+		android:ellipsize="marquee"
+		android:singleLine="true" />
+
+	<TextView
+		android:id="@android:id/summary"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="?android:attr/textAppearanceSmall"
+		android:textColor="?android:attr/textColorSecondary"
+		android:visibility="gone" />
+
+	</LinearLayout>
+
+	<!-- Visibility is required by SeekBarPreference
+		(if not, it will crash) -->
+	<TextView
+		android:id="@id/seekbar_value"
+		android:layout_width="0dp"
+		android:layout_height="0dp"
+		android:visibility="gone" />
+
+	<EditText
+		android:id="@+id/seekbar_value_input"
+		android:layout_width="64dp"
+		android:layout_height="wrap_content"
+		android:inputType="numberSigned"
+		android:textAlignment="center"
+		android:maxLines="1"
+		android:background="?attr/editTextBackground"
+		android:paddingStart="4dp"
+		android:paddingEnd="4dp" />
+
+	</LinearLayout>
+
+	<SeekBar
+		android:id="@+id/seekbar"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="4dp" />
+
+	</LinearLayout>
