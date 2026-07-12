@@ -76,8 +76,13 @@ class NavigationOverlayService : AccessibilityService(),
 
 		private fun applyLockVisibility(visible: Boolean) {
 			isLockHidden = !visible
-			overlayView?.visibility = if (visible && !isHidden) View.VISIBLE else View.GONE
-			revealZoneView?.visibility = if (visible) View.VISIBLE else View.GONE
+			if (visible) {
+				if (overlayView == null) showOverlay() else updateOverlayLive()
+					if (revealZoneView == null) showRevealZone()
+			} else {
+				removeOverlay()
+				removeRevealZone()
+			}
 		}
 		//
 
@@ -291,7 +296,7 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun updateOverlayLive() {
-		if (isLockHidden) return
+// 		if (isLockHidden) return
 		val view = overlayView ?: return
 		val position = resolvePosition() // "bottom" | "left" | "right"
 
@@ -475,7 +480,7 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun showOverlayAnimated() {
-		if (isLockHidden) return
+// 		if (isLockHidden) return
 		if (overlayView == null || !isHidden) return
 		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
 
