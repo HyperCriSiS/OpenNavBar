@@ -141,6 +141,10 @@
 	<string name="pref_slide_action_threshold">Slide distance required</string>
 	<string name="pref_slide_action_threshold_sum">Minimum distance to trigger slide action</string>
 
+	<string name="label_swipe_force">Force: %1$d dp</string>
+	<string name="dialog_swipe_force_title">Swipe distance</string>
+	<string name="summary_swipe_force">Swipe force: %1$d dp</string>
+
 	<string name="dialog_choose_new_image">Choose new image</string>
 	<string name="dialog_save_current_image">Save current image</string>
 	<string name="dialog_save_default_image">Save default image</string>

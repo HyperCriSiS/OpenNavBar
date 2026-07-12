@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.*
 import android.widget.Toast
+import android.widget.SeekBar
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.MenuProvider
@@ -50,9 +51,47 @@ open class SettingsFragment :
 		activityPickerLauncher.launch(intent)
 	}
 
+	private fun showSwipeForceDialog(key: String) {
+		val prefs = preferenceManager.sharedPreferences
+		val current = prefs?.getInt("${key}_swipe_force", 40) ?: 40
+
+		val container = android.widget.LinearLayout(requireContext()).apply {
+			orientation = android.widget.LinearLayout.VERTICAL
+			setPadding(48, 24, 48, 24)
+		}
+		val label = android.widget.TextView(requireContext()).apply {
+			text = getString(R.string.label_swipe_force, current)
+		}
+		val seekBar = android.widget.SeekBar(requireContext()).apply {
+			max = 500
+			progress = current
+		}
+		seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+			override fun onProgressChanged(sb: SeekBar, progress: Int, fromUser: Boolean) {
+				label.text = getString(R.string.label_swipe_force, progress)
+			}
+			override fun onStartTrackingTouch(sb: SeekBar) {}
+			override fun onStopTrackingTouch(sb: SeekBar) {}
+		})
+		container.addView(label)
+		container.addView(seekBar)
+
+		AlertDialog.Builder(requireContext())
+		.setTitle(getString(R.string.dialog_swipe_force_title))
+		.setView(container)
+		.setPositiveButton(getString(R.string.dialog_ok)) { _, _ ->
+			prefs?.edit()?.putInt("${key}_swipe_force", seekBar.progress)?.apply()
+			updateSummaries()
+		}
+		.setNegativeButton(getString(R.string.dialog_cancel), null)
+		.show()
+	}
+
 	private fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
 		if (newValue == "custom_activity") {
 			handleCustomActivitySelection(preference.key)
+		} else if (newValue == "gesture_swipe_up" || newValue == "gesture_swipe_down") {
+			showSwipeForceDialog(preference.key)
 		}
 		return true
 	}
@@ -418,15 +457,19 @@ open class SettingsFragment :
 		)
 		actionPrefs.forEach { key ->
 			findPreference<ListPreference>(key)?.let { pref ->
-				if (pref.value == "custom_activity") {
-					val component = prefs.getString("${key}_custom_target", null)
-					if (component != null) {
-						pref.summaryProvider = null
-						pref.summary = component
+				when {
+					pref.value == "custom_activity" -> {
+						val component = prefs.getString("${key}_custom_target", null)
+						if (component != null) {
+							pref.summaryProvider = null
+							pref.summary = component
+						}
 					}
-				} else {
-					// restore default summary provider if it was cleared before
-					pref.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+					pref.value == "gesture_swipe_up" || pref.value == "gesture_swipe_down" -> {
+						pref.summaryProvider = null
+						pref.summary = getString(R.string.summary_swipe_force, prefs.getInt("${key}_swipe_force", 40))
+					}
+					else -> pref.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
 				}
 			}
 		}

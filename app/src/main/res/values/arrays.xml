@@ -33,6 +33,8 @@
 		<item>Volume Panel</item>
 		<item>Volume Up</item>
 		<item>Volume Down</item>
+		<item>Swipe Up</item>
+		<item>Swipe Down</item>
 		<item>Custom Activity</item>
 	</string-array>
 
@@ -54,6 +56,8 @@
 		<item>volume_panel</item>
 		<item>volume_up</item>
 		<item>volume_down</item>
+		<item>gesture_swipe_up</item>
+		<item>gesture_swipe_down</item>
 		<item>custom_activity</item>
 	</string-array>
 
@@ -81,6 +85,8 @@
 		<item>Volume panel</item>
 		<item>Volume Up</item>
 		<item>Volume Down</item>
+		<item>Swipe Up</item>
+		<item>Swipe Down</item>
 		<item>Custom Activity</item>
 	</string-array>
 
@@ -105,6 +111,8 @@
 		<item>volume_panel</item>
 		<item>volume_up</item>
 		<item>volume_down</item>
+		<item>gesture_swipe_up</item>
+		<item>gesture_swipe_down</item>
 		<item>custom_activity</item>
 	</string-array>
 

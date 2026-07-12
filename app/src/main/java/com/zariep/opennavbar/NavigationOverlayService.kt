@@ -60,12 +60,40 @@ class NavigationOverlayService : AccessibilityService(),
 		private const val CHANNEL_ID = "nav_overlay_channel"
 	}
 
+	// Section/TODO: Test if the navbar acutally hides when AOD
+	private lateinit var keyguardManager: android.app.KeyguardManager
+		private var isLockHidden = false
+
+		private val screenStateReceiver = object : android.content.BroadcastReceiver() {
+			override fun onReceive(context: Context?, intent: Intent?) {
+				when (intent?.action) {
+					Intent.ACTION_SCREEN_OFF -> applyLockVisibility(false)
+					Intent.ACTION_SCREEN_ON -> applyLockVisibility(!keyguardManager.isKeyguardLocked)
+					Intent.ACTION_USER_PRESENT -> applyLockVisibility(true)
+				}
+			}
+		}
+
+		private fun applyLockVisibility(visible: Boolean) {
+			isLockHidden = !visible
+			overlayView?.visibility = if (visible && !isHidden) View.VISIBLE else View.GONE
+			revealZoneView?.visibility = if (visible) View.VISIBLE else View.GONE
+		}
+		//
+
 	override fun onServiceConnected() {
 		super.onServiceConnected()
 		windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
 		prefs = PreferenceManager.getDefaultSharedPreferences(this)
 		vibrator = getSystemService(Vibrator::class.java)
 		powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+
+		keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+		registerReceiver(screenStateReceiver, android.content.IntentFilter().apply {
+			addAction(Intent.ACTION_SCREEN_OFF)
+			addAction(Intent.ACTION_SCREEN_ON)
+			addAction(Intent.ACTION_USER_PRESENT)
+		})
 
 		if (!prefs.contains("nav_width")) {
 			val displayMetrics = resources.displayMetrics
@@ -97,6 +125,10 @@ class NavigationOverlayService : AccessibilityService(),
 	override fun onDestroy() {
 		try {
 			prefs.unregisterOnSharedPreferenceChangeListener(this)
+		} catch (_: Exception) {}
+
+		try {
+			unregisterReceiver(screenStateReceiver)
 		} catch (_: Exception) {}
 
 		handler.removeCallbacksAndMessages(null)
@@ -259,6 +291,7 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun updateOverlayLive() {
+		if (isLockHidden) return
 		val view = overlayView ?: return
 		val position = resolvePosition() // "bottom" | "left" | "right"
 
@@ -442,6 +475,7 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun showOverlayAnimated() {
+		if (isLockHidden) return
 		if (overlayView == null || !isHidden) return
 		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
 
@@ -541,6 +575,11 @@ class NavigationOverlayService : AccessibilityService(),
 
 		if (actionString == "custom_activity") {
 			executeCustomActivity("override_$buttonType")
+			return
+		}
+
+		if (actionString == "gesture_swipe_up" || actionString == "gesture_swipe_down") {
+			performSwipeGesture("override_$buttonType", if (actionString == "gesture_swipe_up") "up" else "down")
 			return
 		}
 
@@ -833,6 +872,8 @@ class NavigationOverlayService : AccessibilityService(),
 		when (actionString) {
 			"hide_navbar" -> { hideOverlay(); return }
 			"custom_activity" -> { executeCustomActivity(prefKey); return }
+			"gesture_swipe_up" -> { performSwipeGesture(prefKey, "up"); return }
+			"gesture_swipe_down" -> { performSwipeGesture(prefKey, "down"); return }
 			"volume_panel" -> {
 				val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 				am.adjustVolume(AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
@@ -910,4 +951,27 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
+
+
+	private fun performSwipeGesture(prefKey: String, direction: String) {
+		val forceDp = prefs.getInt("${prefKey}_swipe_force", 40)
+		val distancePx = dpToPx(forceDp).toFloat()
+		val metrics = resources.displayMetrics
+		val centerX = metrics.widthPixels / 2f
+		val centerY = metrics.heightPixels / 2f
+
+		val startY = if (direction == "up") centerY + distancePx / 2 else centerY - distancePx / 2
+		val endY = if (direction == "up") centerY - distancePx / 2 else centerY + distancePx / 2
+
+		val path = android.graphics.Path().apply {
+			moveTo(centerX, startY)
+			lineTo(centerX, endY)
+		}
+
+		val gesture = android.accessibilityservice.GestureDescription.Builder()
+		.addStroke(android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 300))
+		.build()
+
+		dispatchGesture(gesture, null, null)
+	}
 }
