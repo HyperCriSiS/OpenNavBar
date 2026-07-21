@@ -24,6 +24,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.core.app.NotificationCompat
 import androidx.preference.PreferenceManager
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import android.view.accessibility.AccessibilityWindowInfo
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -54,13 +56,19 @@ class NavigationOverlayService : AccessibilityService(),
 	private val handler = Handler(Looper.getMainLooper())
 	private var autoHideRunnable: Runnable? = null
 	private var isHidden = false
+	private var isRotating = false
+	private val rotationSettleRunnable = Runnable { isRotating = false }
+	private var isFullscreenHidden = false
+	private var pendingNavBarsVisible: Boolean? = null
+
+	private var insetsDebounce: Runnable? = null
 
 	companion object {
 		private const val NOTIFICATION_ID = 1001
 		private const val CHANNEL_ID = "nav_overlay_channel"
 	}
 
-	// Section/TODO: Test if the navbar acutally hides when AOD
+	// Hide navbar on AOD
 	private lateinit var keyguardManager: android.app.KeyguardManager
 		private var isLockHidden = false
 
@@ -77,8 +85,9 @@ class NavigationOverlayService : AccessibilityService(),
 		private fun applyLockVisibility(visible: Boolean) {
 			isLockHidden = !visible
 			if (visible) {
+				currentOrientation = resources.configuration.orientation
 				if (overlayView == null) showOverlay() else updateOverlayLive()
-					if (revealZoneView == null) showRevealZone()
+				if (revealZoneView == null) showRevealZone()
 			} else {
 				removeOverlay()
 				removeRevealZone()
@@ -144,10 +153,38 @@ class NavigationOverlayService : AccessibilityService(),
 
 	override fun onInterrupt() {}
 
+	private var navBarCheckRunnable: Runnable? = null
+
 	override fun onAccessibilityEvent(event: AccessibilityEvent?) {
 		if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
 			event?.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
 			handleKeyboardStateChange(checkIsKeyboardVisible())
+
+			if (prefs.getBoolean("hide_on_fullscreen", true)) {
+				navBarCheckRunnable?.let { handler.removeCallbacks(it) }
+				navBarCheckRunnable = Runnable {
+					if (isRotating) return@Runnable
+					val navBarPresent = isSystemNavBarPresent()
+					if (!navBarPresent && !isHidden) {
+						isFullscreenHidden = true
+						hideOverlay()
+					} else if (navBarPresent && isFullscreenHidden) {
+						isFullscreenHidden = false
+						if (!prefs.getBoolean("auto_hide_enabled", false) && !checkIsKeyboardVisible()) {
+							showOverlayAnimated()
+						}
+					}
+				}
+				handler.postDelayed(navBarCheckRunnable!!, 200)
+			}
+		}
+	}
+
+	private fun isSystemNavBarPresent(): Boolean {
+		return try {
+			windows.any { it.type == AccessibilityWindowInfo.TYPE_SYSTEM }
+		} catch (e: Exception) {
+			true
 		}
 	}
 
@@ -190,6 +227,11 @@ class NavigationOverlayService : AccessibilityService(),
 		super.onConfigurationChanged(newConfig)
 		if (newConfig.orientation != currentOrientation) {
 			currentOrientation = newConfig.orientation
+
+			isRotating = true
+			handler.removeCallbacks(rotationSettleRunnable)
+			handler.postDelayed(rotationSettleRunnable, 500)
+
 			updateOverlayLive()
 			showRevealZone()
 		}
@@ -203,6 +245,31 @@ class NavigationOverlayService : AccessibilityService(),
 		}
 
 		overlayView = LayoutInflater.from(this).inflate(R.layout.navigation_overlay, null, false)
+
+		// Hide on fullscreen
+		ViewCompat.setOnApplyWindowInsetsListener(overlayView!!) { _, insets ->
+			val navBarsVisible = insets.isVisible(WindowInsetsCompat.Type.navigationBars())
+
+			insetsDebounce?.let { handler.removeCallbacks(it) }
+			insetsDebounce = Runnable {
+				if (isRotating) return@Runnable
+				val stillNotVisible = ViewCompat.getRootWindowInsets(overlayView!!)
+					?.isVisible(WindowInsetsCompat.Type.navigationBars()) == false
+				if (prefs.getBoolean("hide_on_fullscreen", true)) {
+					if (stillNotVisible && !isHidden) {
+						isFullscreenHidden = true
+						hideOverlay()
+					} else if (!stillNotVisible && isFullscreenHidden) {
+						isFullscreenHidden = false
+						if (!prefs.getBoolean("auto_hide_enabled", false) && !checkIsKeyboardVisible()) {
+							showOverlayAnimated()
+						}
+					}
+				}
+			}
+			handler.postDelayed(insetsDebounce!!, 200)
+			insets
+		}
 
 		var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
 					WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
@@ -282,7 +349,7 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun resolvePosition(): String {
-		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
+		val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 		return if (isLandscape) {
 			val pref = prefs.getString("nav_position_landscape", "natural") ?: "natural"
 			when (pref) {
