@@ -453,7 +453,9 @@ open class SettingsFragment :
 		val actionPrefs = listOf(
 			"long_press_back", "long_press_home", "long_press_recent",
 			"slide_back", "slide_home", "slide_recent",
-			"override_back", "override_home", "override_recent"
+			"override_back", "override_home", "override_recent",
+			"rotate_landscape", "rotate_portrait",
+			"bar_swipe_left", "bar_swipe_right"
 		)
 		actionPrefs.forEach { key ->
 			findPreference<ListPreference>(key)?.let { pref ->
@@ -534,7 +536,9 @@ open class SettingsFragment :
 		val actionPrefs = listOf(
 			"long_press_back", "long_press_home", "long_press_recent",
 			"slide_back", "slide_home", "slide_recent",
-			"override_back", "override_home", "override_recent"
+			"override_back", "override_home", "override_recent",
+			"rotate_landscape", "rotate_portrait",
+			"bar_swipe_left", "bar_swipe_right"
 		)
 
 		actionPrefs.forEach { key ->

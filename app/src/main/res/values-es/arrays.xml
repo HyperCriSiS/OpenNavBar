@@ -20,9 +20,12 @@
 		<item>Reproducir/Pausar multimedia</item>
 		<item>Menú del sistema</item>
 		<item>Ocultar barra</item>
+		<item>Mostrar barra</item>
 		<item>Panel de volumen</item>
 		<item>Subir volumen</item>
 		<item>Bajar volumen</item>
+		<item>Deslizar hacia arriba</item>
+		<item>Deslizar hacia abajo</item>
 		<item>Actividad personalizada</item>
 	</string-array>
 
@@ -30,7 +33,7 @@
 		<item>Por defecto</item>
 		<item>Ninguna</item>
 		<item>Ninguna y desactivar</item>
-		<item>Ninguna y esconder</item>
+		<item>Ninguna y ocultar</item>
 		<item>Atrás</item>
 		<item>Inicio</item>
 		<item>Apps recientes</item>
@@ -43,9 +46,12 @@
 		<item>Reproducir/Pausar multimedia</item>
 		<item>Menú del sistema</item>
 		<item>Ocultar barra</item>
+		<item>Mostrar barra</item>
 		<item>Panel de volumen</item>
 		<item>Subir volumen</item>
 		<item>Bajar volumen</item>
+		<item>Deslizar hacia arriba</item>
+		<item>Deslizar hacia abajo</item>
 		<item>Actividad personalizada</item>
 	</string-array>
 </resources>

@@ -51,6 +51,11 @@
 	<string name="cat_long_press">Acciones de Pulsación Larga</string>
 	<string name="cat_slide_actions">Acciones de Deslizamiento</string>
 	<string name="cat_bar_swipe">Deslizar en toda la barra</string>
+	<string name="cat_on_rotate">Al Rotar</string>
+	<string name="pref_rotate_landscape">Al rotar a horizontal</string>
+	<string name="pref_rotate_landscape_sum">Acción a realizar cuando la pantalla rota a modo apaisado</string>
+	<string name="pref_rotate_portrait">Al rotar a vertical</string>
+	<string name="pref_rotate_portrait_sum">Acción a realizar cuando la pantalla rota a modo vertical</string>
 	<string name="pref_bar_swipe_enable">Habilitar deslizar en toda la barra</string>
 	<string name="pref_bar_swipe_enable_sum">Desliza a la izquierda o derecha en cualquier parte de la barra</string>
 	<string name="pref_bar_swipe_require_visible">Solo cuando la barra sea visible</string>
@@ -62,9 +67,9 @@
 
 	<string name="pref_theme">Tema</string>
 	<string name="pref_bg_color">Color de Fondo</string>
-	<string name="pref_bg_color_powersave">Color de Fondo (Ahorro de bateria)</string>
+	<string name="pref_bg_color_powersave">Color de Fondo (Ahorro de batería)</string>
 	<string name="pref_button_color">Color de Botones</string>
-	<string name="pref_button_color_powersave">Color de Botones (Ahorro de bateria)</string>
+	<string name="pref_button_color_powersave">Color de Botones (Ahorro de batería)</string>
 
 	<string name="color_option_custom">Color Hex personalizado</string>
 	<string name="color_option_monet">Material You (Monet)</string>
@@ -98,7 +103,7 @@
 	<string name="pref_swap_landscape_sum">Intercambiar botones automáticamente en modo apaisado</string>
 
 	<string name="pref_mask_images">Colorear imágenes personalizadas</string>
-	<string name="pref_mask_images_sum">Aplicar \'Color de Botones\' a iconos importados. Desactivar para mantener colores originales.</string>
+	<string name="pref_mask_images_sum">Aplica el \'Color de Botones\' a los iconos importados (Monocromo). Desactivar para mantener los colores originales del icono.</string>
 	<string name="pref_back_image">Imagen Botón Atrás</string>
 	<string name="pref_home_image">Imagen Botón Inicio</string>
 	<string name="pref_recent_image">Imagen Botón Recientes</string>
@@ -117,7 +122,7 @@
 	<string name="pref_require_slide">Deslizar para mostrar</string>
 	<string name="pref_require_slide_sum">Deslizar desde el borde para mostrar la barra (evita toques accidentales)</string>
 	<string name="pref_reveal_zone">Tamaño de zona de activación</string>
-	<string name="pref_reveal_zone_sum">Área táctil en el borde para recuperar la barra</string>
+	<string name="pref_reveal_zone_sum">Área táctil en el borde de la pantalla para recuperar la barra</string>
 	<string name="pref_slide_threshold">Distancia de deslizamiento</string>
 
 	<string name="pref_haptic_enable">Activar vibración</string>
@@ -125,7 +130,7 @@
 
 	<string name="pref_override_back">Redefinir botón: Atrás</string>
 	<string name="pref_override_home">Redefinir botón: Inicio</string>
-	<string name="pref_override_recent">Redefinir boton: Recientes</string>
+	<string name="pref_override_recent">Redefinir botón: Recientes</string>
 
 	<string name="pref_enable_long_press">Activar acciones de pulsación larga</string>
 	<string name="pref_enable_long_press_sum">Acciones especiales al mantener presionados los botones</string>
@@ -140,6 +145,10 @@
 	<string name="pref_slide_recent">Deslizar: Recientes</string>
 	<string name="pref_slide_action_threshold">Distancia de deslizamiento requerida</string>
 	<string name="pref_slide_action_threshold_sum">Distancia mínima para activar la acción</string>
+
+	<string name="label_swipe_force">Fuerza: %1$d dp</string>
+	<string name="dialog_swipe_force_title">Distancia de deslizamiento</string>
+	<string name="summary_swipe_force">Fuerza de deslizamiento: %1$d dp</string>
 
 	<string name="dialog_choose_new_image">Elegir nueva imagen</string>
 	<string name="dialog_save_current_image">Guardar imagen actual</string>
@@ -159,8 +168,8 @@
 
 	<string name="color_picker_title_background">Color de Fondo</string>
 	<string name="color_picker_title_button">Color de Botones</string>
-	<string name="color_picker_title_background_powersave">Color de Fondo (Ahorro de bateria)</string>
-	<string name="color_picker_title_button_powersave">Color de Botones (Ahorro de bateria)</string>
+	<string name="color_picker_title_background_powersave">Color de Fondo (Ahorro de batería)</string>
+	<string name="color_picker_title_button_powersave">Color de Botones (Ahorro de batería)</string>
 
 	<string name="dialog_full_restart_title">Reinicio Completo</string>
 	<string name="dialog_full_restart_message">Esto reiniciará el estado del servicio. ¿Continuar?</string>
@@ -174,7 +183,7 @@
 	<string name="dialog_open_wiki">Abrir Wiki</string>
 
 	<string name="dialog_about_title">Acerca de OpenNavBar</string>
-	<string name="dialog_about_message">Versión: %s\n\nUna barra de navegación personalizable para Android\n\nCopyright © 2026 Zariep\n\nEste programa es software libre: puede redistribuirlo y/o modificarlo bajo los términos de la Licencia Pública General de GNU publicada por la Free Software Foundation, exclusivamente en la versión 3 de la Licencia</string>
+	<string name="dialog_about_message">Versión: %s\n\nUna barra de navegación personalizable para Android\n\nCopyright © 2026 Zariep\n\nEste programa es software libre: puede redistribuirlo y/o modificarlo bajo los términos de la Licencia Pública General de GNU publicada por la Free Software Foundation, exclusivamente en la versión 3 de la Licencia.</string>
 	<string name="dialog_source_code">Código Fuente</string>
 	<string name="dialog_donate">Donar</string>
 
@@ -186,13 +195,13 @@
 	<string name="summary_ms">%d ms</string>
 	<string name="summary_custom_image_set">Imagen personalizada establecida</string>
 
-	<string name="custom_activity_not_set">Actividad sin definir</string>
+	<string name="custom_activity_not_set">Actividad personalizada sin definir</string>
 	<string name="label_use_manual">Usar manual: %s</string>
 	<string name="label_hidden">[oculta]</string>
 	<string name="hint_search">Buscar apps o paquetes…</string>
 	<string name="btn_manual_entry">Usar entrada manual</string>
 	<plurals name="activities_count">
-		 <item quantity="one">%d Actividad</item>
+		<item quantity="one">%d Actividad</item>
 		<item quantity="other">%d Actividades</item>
 	</plurals>
 

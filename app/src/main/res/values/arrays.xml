@@ -30,6 +30,7 @@
 		<item>Media Play/Pause</item>
 		<item>System Menu</item>
 		<item>Hide Navbar</item>
+		<item>Show Navbar</item>
 		<item>Volume Panel</item>
 		<item>Volume Up</item>
 		<item>Volume Down</item>
@@ -53,6 +54,7 @@
 		<item>media_play_pause</item>
 		<item>system_menu</item>
 		<item>hide_navbar</item>
+		<item>show_navbar</item>
 		<item>volume_panel</item>
 		<item>volume_up</item>
 		<item>volume_down</item>
@@ -82,6 +84,7 @@
 		<item>Media Play/Pause</item>
 		<item>System Menu</item>
 		<item>Hide Navbar</item>
+		<item>Show Navbar</item>
 		<item>Volume panel</item>
 		<item>Volume Up</item>
 		<item>Volume Down</item>
@@ -108,6 +111,7 @@
 		<item>media_play_pause</item>
 		<item>system_menu</item>
 		<item>hide_navbar</item>
+		<item>show_navbar</item>
 		<item>volume_panel</item>
 		<item>volume_up</item>
 		<item>volume_down</item>

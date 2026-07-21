@@ -167,7 +167,7 @@ class NavigationOverlayService : AccessibilityService(),
 					val navBarPresent = isSystemNavBarPresent()
 					if (!navBarPresent && !isHidden) {
 						isFullscreenHidden = true
-						hideOverlay()
+						scheduleTemporaryHide(prefs.getInt("auto_hide_delay", 3000).toLong())
 					} else if (navBarPresent && isFullscreenHidden) {
 						isFullscreenHidden = false
 						if (!prefs.getBoolean("auto_hide_enabled", false) && !checkIsKeyboardVisible()) {
@@ -196,7 +196,7 @@ class NavigationOverlayService : AccessibilityService(),
 		val hideOnKeyboard = prefs.getBoolean("hide_on_keyboard", true)
 
 		if (isKeyboardVisible) {
-			if (hideOnKeyboard) hideOverlay()
+			if (hideOnKeyboard) scheduleTemporaryHide(prefs.getInt("auto_hide_delay", 3000).toLong())
 		} else {
 			if (!autoHideInSettings) {
 				showOverlayAnimated()
@@ -234,6 +234,13 @@ class NavigationOverlayService : AccessibilityService(),
 
 			updateOverlayLive()
 			showRevealZone()
+
+			// On rotate actions
+			when (newConfig.orientation) {
+				Configuration.ORIENTATION_LANDSCAPE -> executeAction("rotate_landscape", 40)
+				Configuration.ORIENTATION_PORTRAIT -> executeAction("rotate_portrait", 40)
+				else -> {}
+			}
 		}
 	}
 
@@ -258,7 +265,7 @@ class NavigationOverlayService : AccessibilityService(),
 				if (prefs.getBoolean("hide_on_fullscreen", true)) {
 					if (stillNotVisible && !isHidden) {
 						isFullscreenHidden = true
-						hideOverlay()
+						scheduleTemporaryHide(prefs.getInt("auto_hide_delay", 3000).toLong())
 					} else if (!stillNotVisible && isFullscreenHidden) {
 						isFullscreenHidden = false
 						if (!prefs.getBoolean("auto_hide_enabled", false) && !checkIsKeyboardVisible()) {
@@ -456,18 +463,17 @@ class NavigationOverlayService : AccessibilityService(),
 						val deltaY = touchStartY - event.rawY
 
 						val slideDistance = when (position) {
-							"left" -> deltaX // swipe right
-							"right" -> -deltaX // swipe left
-							else -> deltaY // swipe up
+							"left" -> deltaX
+							"right" -> -deltaX
+							else -> deltaY
 						}
 
 						if (!requireSlide || slideDistance >= slideThreshold) {
 							showOverlayAnimated()
-
-							if (checkIsKeyboardVisible()) {
+							if (checkIsKeyboardVisible() && prefs.getBoolean("auto_hide_enabled", false)) {
 								autoHideRunnable?.let { handler.removeCallbacks(it) }
 								autoHideRunnable = Runnable { hideOverlay() }
-								handler.postDelayed(autoHideRunnable!!, 1000L)
+								handler.postDelayed(autoHideRunnable!!, prefs.getInt("auto_hide_delay", 3000).toLong())
 							}
 						}
 						true
@@ -642,6 +648,10 @@ class NavigationOverlayService : AccessibilityService(),
 
 		if (actionString == "hide_navbar") {
 			hideOverlay()
+			return
+		}
+		if (actionString == "show_navbar") {
+			showOverlayAnimated()
 			return
 		}
 
@@ -943,6 +953,7 @@ class NavigationOverlayService : AccessibilityService(),
 
 		when (actionString) {
 			"hide_navbar" -> { hideOverlay(); return }
+			"show_navbar" -> { showOverlayAnimated(); return }
 			"custom_activity" -> { executeCustomActivity(prefKey); return }
 			"gesture_swipe_up" -> { performSwipeGesture(prefKey, "up"); return }
 			"gesture_swipe_down" -> { performSwipeGesture(prefKey, "down"); return }

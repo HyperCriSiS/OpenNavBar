@@ -126,6 +126,30 @@
 	</PreferenceCategory>
 
 	<!-- ========================= -->
+	<!-- On Rotate -->
+	<!-- ========================= -->
+	<PreferenceCategory app:title="@string/cat_on_rotate">
+
+		<ListPreference
+			app:key="rotate_landscape"
+			app:title="@string/pref_rotate_landscape"
+			app:summary="@string/pref_rotate_landscape_sum"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="none"
+			app:useSimpleSummaryProvider="true" />
+
+		<ListPreference
+			app:key="rotate_portrait"
+			app:title="@string/pref_rotate_portrait"
+			app:summary="@string/pref_rotate_portrait_sum"
+			app:entries="@array/long_press_actions"
+			app:entryValues="@array/long_press_values"
+			app:defaultValue="none"
+			app:useSimpleSummaryProvider="true" />
+	</PreferenceCategory>
+
+	<!-- ========================= -->
 	<!-- Full-bar swipe actions    -->
 	<!-- ========================= -->
 	<PreferenceCategory app:title="@string/cat_bar_swipe">
