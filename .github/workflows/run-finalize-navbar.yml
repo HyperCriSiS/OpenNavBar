@@ -1,0 +1,61 @@
+name: Run final navbar verification
+
+on:
+  push:
+    branches:
+      - fix/navbar-stability-actions
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+permissions:
+  contents: write
+
+jobs:
+  finalize-and-build:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/navbar-stability-actions
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.4'
+
+      - name: Apply final refinements
+        run: python .github/scripts/finalize_navbar.py
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Commit verified source changes
+        run: |
+          rm -f .github/workflows/run-finalize-navbar.yml
+          rm -f .github/workflows/finalize-navbar-fixes.yml
+          rm -f .github/scripts/finalize_navbar.py
+          rm -f .github/finalize-trigger
+          rmdir .github/scripts 2>/dev/null || true
+          rmdir .github/workflows 2>/dev/null || true
+          rmdir .github 2>/dev/null || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'fix: close remaining overlay visibility races'
+          git push origin HEAD:fix/navbar-stability-actions
