@@ -25,6 +25,14 @@ open class SettingsFragment :
 	PreferenceFragmentCompat(),
 	SharedPreferences.OnSharedPreferenceChangeListener {
 
+	private val actionPreferenceKeys = listOf(
+		"long_press_back", "long_press_home", "long_press_recent",
+		"slide_back", "slide_home", "slide_recent",
+		"override_back", "override_home", "override_recent",
+		"rotate_landscape", "rotate_portrait",
+		"bar_swipe_left", "bar_swipe_right"
+	)
+
 	private var targetPrefKey: String? = null
 	private val activityPickerLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -89,8 +97,12 @@ open class SettingsFragment :
 
 	private fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
 		if (newValue == "custom_activity") {
+			// Commit the value only after the picker returns successfully. This also
+			// keeps full-bar swipe preferences from pointing to an empty target.
 			handleCustomActivitySelection(preference.key)
-		} else if (newValue == "gesture_swipe_up" || newValue == "gesture_swipe_down") {
+			return false
+		}
+		if (newValue == "gesture_swipe_up" || newValue == "gesture_swipe_down") {
 			showSwipeForceDialog(preference.key)
 		}
 		return true
@@ -158,11 +170,7 @@ open class SettingsFragment :
 
 	protected fun removeIncompatiblePreferences() {
 		val currentApiLevel = android.os.Build.VERSION.SDK_INT
-		val actionPreferences = listOf(
-			"long_press_back", "long_press_home", "long_press_recent",
-			"slide_back", "slide_home", "slide_recent",
-			"override_back", "override_home", "override_recent"
-		)
+		val actionPreferences = actionPreferenceKeys
 
 		actionPreferences.forEach { prefKey ->
 			findPreference<ListPreference>(prefKey)?.let { listPref ->
@@ -450,13 +458,7 @@ open class SettingsFragment :
 			it.summary = getString(R.string.summary_ms, prefs.getInt("auto_hide_delay", 3000))
 		}
 
-		val actionPrefs = listOf(
-			"long_press_back", "long_press_home", "long_press_recent",
-			"slide_back", "slide_home", "slide_recent",
-			"override_back", "override_home", "override_recent",
-			"rotate_landscape", "rotate_portrait",
-			"bar_swipe_left", "bar_swipe_right"
-		)
+		val actionPrefs = actionPreferenceKeys
 		actionPrefs.forEach { key ->
 			findPreference<ListPreference>(key)?.let { pref ->
 				when {
@@ -533,13 +535,7 @@ open class SettingsFragment :
 				true
 			}
 
-		val actionPrefs = listOf(
-			"long_press_back", "long_press_home", "long_press_recent",
-			"slide_back", "slide_home", "slide_recent",
-			"override_back", "override_home", "override_recent",
-			"rotate_landscape", "rotate_portrait",
-			"bar_swipe_left", "bar_swipe_right"
-		)
+		val actionPrefs = actionPreferenceKeys
 
 		actionPrefs.forEach { key ->
 			findPreference<ListPreference>(key)?.onPreferenceChangeListener =

@@ -36,6 +36,8 @@
 		<item>Volume Down</item>
 		<item>Swipe Up</item>
 		<item>Swipe Down</item>
+		<item>Previous App</item>
+		<item>Next App</item>
 		<item>Custom Activity</item>
 	</string-array>
 
@@ -60,6 +62,8 @@
 		<item>volume_down</item>
 		<item>gesture_swipe_up</item>
 		<item>gesture_swipe_down</item>
+		<item>previous_app</item>
+		<item>next_app</item>
 		<item>custom_activity</item>
 	</string-array>
 
@@ -90,6 +94,8 @@
 		<item>Volume Down</item>
 		<item>Swipe Up</item>
 		<item>Swipe Down</item>
+		<item>Previous App</item>
+		<item>Next App</item>
 		<item>Custom Activity</item>
 	</string-array>
 
@@ -117,6 +123,8 @@
 		<item>volume_down</item>
 		<item>gesture_swipe_up</item>
 		<item>gesture_swipe_down</item>
+		<item>previous_app</item>
+		<item>next_app</item>
 		<item>custom_activity</item>
 	</string-array>
 
