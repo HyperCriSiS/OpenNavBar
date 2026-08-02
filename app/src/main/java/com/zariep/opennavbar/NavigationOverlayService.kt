@@ -329,7 +329,7 @@ class NavigationOverlayService : AccessibilityService(),
 	private fun restoreOverlayIfAllowed() {
 		if (isLockHidden || isFullscreenHidden || isKeyboardHidden) return
 		if (prefs.getBoolean("auto_hide_enabled", false)) return
-		if (checkIsKeyboardVisible()) return
+		if (prefs.getBoolean("hide_on_keyboard", true) && checkIsKeyboardVisible()) return
 		showOverlayAnimated()
 	}
 
@@ -573,30 +573,34 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun hideOverlay() {
-		if (overlayView == null || isHidden) return
-			val position = resolvePosition()
+		val view = overlayView ?: return
+		if (isHidden) return
 
-			val tx = when (position) {
-				"left" -> -overlayView!!.width.toFloat()
-				"right" -> overlayView!!.width.toFloat()
-				else -> 0f
-			}
-			val ty = when (position) {
-				"bottom" -> overlayView!!.height.toFloat()
-				else -> 0f
-			}
+		isHidden = true
+		val position = resolvePosition()
+		val tx = when (position) {
+			"left" -> -view.width.toFloat()
+			"right" -> view.width.toFloat()
+			else -> 0f
+		}
+		val ty = when (position) {
+			"bottom" -> view.height.toFloat()
+			else -> 0f
+		}
 
-			overlayView?.animate()
-			?.translationX(tx)
-			?.translationY(ty)
-			?.alpha(0f)
-			?.setDuration(250)
-			?.withEndAction {
-				overlayView?.visibility = View.GONE
-				isHidden = true
-				enableRevealZoneTouch()
+		view.animate().cancel()
+		view.animate()
+			.translationX(tx)
+			.translationY(ty)
+			.alpha(0f)
+			.setDuration(250)
+			.withEndAction {
+				if (isHidden && overlayView === view) {
+					view.visibility = View.GONE
+					enableRevealZoneTouch()
+				}
 			}
-			?.start()
+			.start()
 	}
 
 	private fun showOverlayAnimated() {
@@ -1043,7 +1047,38 @@ class NavigationOverlayService : AccessibilityService(),
 	override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
 		handler.post {
 			when (key) {
-				"auto_hide_enabled", "require_slide_gesture", "hide_on_keyboard", "reveal_zone_thickness" -> {
+				"auto_hide_enabled" -> {
+					autoHideRunnable?.let(handler::removeCallbacks)
+					autoHideRunnable = null
+					if (prefs.getBoolean("auto_hide_enabled", false)) {
+						if (!isHidden) scheduleAutoHide()
+					} else if (isHidden && !isFullscreenHidden && !isKeyboardHidden && !isLockHidden) {
+						showOverlayAnimated()
+					}
+					showRevealZone()
+					updateOverlayLive()
+				}
+				"hide_on_keyboard" -> {
+					if (!prefs.getBoolean("hide_on_keyboard", true)) {
+						cancelKeyboardHide()
+						val wasKeyboardHidden = isKeyboardHidden
+						isKeyboardHidden = false
+						if (wasKeyboardHidden) restoreOverlayIfAllowed()
+					}
+					showRevealZone()
+					updateOverlayLive()
+				}
+				"hide_on_fullscreen" -> {
+					if (!prefs.getBoolean("hide_on_fullscreen", true)) {
+						cancelFullscreenHide()
+						val wasFullscreenHidden = isFullscreenHidden
+						isFullscreenHidden = false
+						if (wasFullscreenHidden) restoreOverlayIfAllowed()
+					}
+					overlayView?.let(ViewCompat::requestApplyInsets)
+					updateOverlayLive()
+				}
+				"require_slide_gesture", "reveal_zone_thickness" -> {
 					showRevealZone()
 					updateOverlayLive()
 				}
@@ -1072,26 +1107,41 @@ class NavigationOverlayService : AccessibilityService(),
 		val right = width * 0.80f
 		val startX = if (previous) left else right
 		val endX = if (previous) right else left
-
 		val path = android.graphics.Path().apply {
 			moveTo(startX, gestureY)
 			lineTo(endX, gestureY)
 		}
 		val gesture = android.accessibilityservice.GestureDescription.Builder()
 			.addStroke(
-				android.accessibilityservice.GestureDescription.StrokeDescription(
-					path,
-					0,
-					250
-				)
+				android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 250)
 			)
 			.build()
 
-		// AOSP/GrapheneOS gesture navigation interprets a rightward bottom-edge
-		// gesture as previous app and a leftward gesture as the next app.
-		if (!dispatchGesture(gesture, null, null)) {
-			performGlobalAction(GLOBAL_ACTION_RECENTS)
-		}
+		// Temporarily pass touches through the accessibility overlay so the
+		// bottom-edge gesture reaches SystemUI instead of triggering OpenNavBar again.
+		val view = overlayView
+		val wasTouchable = view?.let {
+			val params = it.layoutParams as WindowManager.LayoutParams
+			val touchable = params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE == 0
+			if (touchable) {
+				params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+				windowManager.updateViewLayout(it, params)
+			}
+			touchable
+		} ?: false
+
+		handler.postDelayed({
+			val accepted = dispatchGesture(gesture, null, null)
+			if (!accepted) performGlobalAction(GLOBAL_ACTION_RECENTS)
+
+			handler.postDelayed({
+				if (wasTouchable && overlayView === view && view != null) {
+					val params = view.layoutParams as WindowManager.LayoutParams
+					params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+					windowManager.updateViewLayout(view, params)
+				}
+			}, 350)
+		}, 32)
 		scheduleAutoHide()
 	}
 

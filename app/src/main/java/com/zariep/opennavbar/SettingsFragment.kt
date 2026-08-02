@@ -36,21 +36,18 @@ open class SettingsFragment :
 	private var targetPrefKey: String? = null
 	private val activityPickerLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+			val key = targetPrefKey
+			val component = result.data?.getStringExtra("selected_component")
 
-			if (result.resultCode == Activity.RESULT_OK) {
+			if (result.resultCode == Activity.RESULT_OK && key != null && component != null) {
+				preferenceManager.sharedPreferences?.edit()
+					?.putString("${key}_custom_target", component)
+					?.apply()
 
-				val component = result.data?.getStringExtra("selected_component")
-
-				targetPrefKey?.let { key ->
-					preferenceManager.sharedPreferences?.edit()
-						?.putString("${key}_custom_target", component)
-						?.apply()
-
-					updateSummaries()
-
-					findPreference<ListPreference>(key)?.value = "custom_activity"
-				}
+				findPreference<ListPreference>(key)?.value = "custom_activity"
+				updateSummaries()
 			}
+			targetPrefKey = null
 		}
 
 	private fun handleCustomActivitySelection(key: String) {
