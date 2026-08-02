@@ -1,0 +1,76 @@
+name: Apply navbar stability fixes
+
+on:
+  push:
+    branches:
+      - fix/navbar-stability-actions
+
+permissions:
+  contents: write
+
+jobs:
+  apply-and-build:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/navbar-stability-actions
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Prepare duplicate array entries
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          path = Path('app/src/main/res/values/arrays.xml')
+          text = path.read_text(encoding='utf-8')
+          text = text.replace(
+              '\t\t<item>Swipe Down</item>\n\t\t<item>Custom Activity</item>',
+              '\t\t<item>Swipe Down</item>\n\t\t<item>Previous App</item>\n\t\t<item>Next App</item>\n\t\t<item>Custom Activity</item>',
+              1,
+          )
+          text = text.replace(
+              '\t\t<item>gesture_swipe_down</item>\n\t\t<item>custom_activity</item>',
+              '\t\t<item>gesture_swipe_down</item>\n\t\t<item>previous_app</item>\n\t\t<item>next_app</item>\n\t\t<item>custom_activity</item>',
+              1,
+          )
+          path.write_text(text, encoding='utf-8')
+
+          path = Path('app/src/main/res/values-es/arrays.xml')
+          text = path.read_text(encoding='utf-8')
+          text = text.replace(
+              '\t\t<item>Deslizar hacia abajo</item>\n\t\t<item>Actividad personalizada</item>',
+              '\t\t<item>Deslizar hacia abajo</item>\n\t\t<item>Aplicación anterior</item>\n\t\t<item>Aplicación siguiente</item>\n\t\t<item>Actividad personalizada</item>',
+              1,
+          )
+          path.write_text(text, encoding='utf-8')
+          PY
+
+      - name: Apply fixes
+        run: python .github/scripts/apply_navbar_fixes.py
+
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Commit verified changes
+        run: |
+          rm -f .github/scripts/apply_navbar_fixes.py
+          rm -f .github/workflows/apply-navbar-fixes.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'fix: stabilize overlay service and navigation actions'
+          git push origin HEAD:fix/navbar-stability-actions
