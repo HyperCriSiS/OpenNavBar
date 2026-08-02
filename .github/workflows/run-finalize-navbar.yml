@@ -1,4 +1,4 @@
-name: Run final navbar verification
+name: Run final navbar verification build
 
 on:
   push:
