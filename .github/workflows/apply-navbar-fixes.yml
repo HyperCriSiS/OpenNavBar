@@ -33,7 +33,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.4'
 
       - name: Prepare duplicate array entries
         run: |
@@ -68,9 +72,7 @@ jobs:
         run: python .github/scripts/apply_navbar_fixes.py
 
       - name: Build debug APK
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Commit verified changes
         run: |
