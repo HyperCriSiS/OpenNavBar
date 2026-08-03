@@ -1,0 +1,52 @@
+name: Audit repository comments
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - reopened
+      - synchronize
+  push:
+    branches:
+      - fix/navbar-stability-actions
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/navbar-stability-actions
+          fetch-depth: 0
+
+      - name: Collect repository source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+
+          excluded_parts = {'.git', 'build', '.gradle'}
+          excluded_suffixes = {'.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico', '.jar', '.keystore', '.zip', '.apk'}
+
+          with zipfile.ZipFile('repository-source.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+              for path in Path('.').rglob('*'):
+                  if not path.is_file():
+                      continue
+                  if any(part in excluded_parts for part in path.parts):
+                      continue
+                  if path.suffix.lower() in excluded_suffixes:
+                      continue
+                  archive.write(path, path.as_posix())
+          PY
+
+      - name: Upload repository source
+        uses: actions/upload-artifact@v4
+        with:
+          name: repository-source
+          path: repository-source.zip
+          retention-days: 1
