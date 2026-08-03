@@ -4,6 +4,13 @@ on:
   push:
     branches:
       - fix/navbar-stability-actions
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
 
 permissions:
   contents: write
