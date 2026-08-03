@@ -1,7 +1,14 @@
 name: Finalize English comments
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - fix/navbar-stability-actions
+  pull_request:
+    branches:
+      - main
+    types:
+      - reopened
 
 permissions:
   contents: write
