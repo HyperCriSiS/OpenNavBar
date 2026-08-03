@@ -1,6 +1,6 @@
 name: Apply automatic system navbar sizing
 
-on:
+'on':
   push:
     branches:
       - fix/navbar-stability-actions
