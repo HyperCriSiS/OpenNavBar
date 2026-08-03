@@ -1,14 +1,7 @@
-name: Finalize English comments and APK workflow
+name: Finalize English comments
 
 on:
-  push:
-    branches:
-      - fix/navbar-stability-actions
-  pull_request:
-    branches:
-      - main
-    types:
-      - reopened
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -37,19 +30,18 @@ jobs:
         with:
           gradle-version: '8.4'
 
-      - name: Standardize comments and add APK workflow
+      - name: Standardize comments
         run: python .github/scripts/standardize_comments.py
 
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
 
-      - name: Commit verified changes
+      - name: Commit verified source changes
         run: |
           rm -f .github/scripts/standardize_comments.py
-          rm -f .github/workflows/audit-comments.yml
           rmdir .github/scripts 2>/dev/null || true
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -m 'chore: standardize comments and add APK build'
+          git commit -m 'chore: standardize repository comments in English'
           git push origin HEAD:fix/navbar-stability-actions
