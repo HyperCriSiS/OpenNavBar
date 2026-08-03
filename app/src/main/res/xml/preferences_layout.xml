@@ -50,12 +50,27 @@
 			app:defaultValue="500"
 			app:showSeekBarValue="true" />
 
+		<SwitchPreferenceCompat
+			app:key="auto_navbar_size"
+			app:title="@string/pref_auto_navbar_size"
+			app:summary="@string/pref_auto_navbar_size_sum"
+			app:defaultValue="true" />
+
 		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="nav_height"
 			app:title="@string/pref_nav_height"
 			app:min="5"
 			android:max="300"
 			app:defaultValue="60"
+			app:showSeekBarValue="true" />
+
+		<com.zariep.opennavbar.EditableSeekBarPreference
+			app:key="nav_size_adjustment"
+			app:title="@string/pref_nav_size_adjustment"
+			app:summary="@string/pref_nav_size_adjustment_sum"
+			app:min="-20"
+			android:max="20"
+			app:defaultValue="0"
 			app:showSeekBarValue="true" />
 
 		<com.zariep.opennavbar.EditableSeekBarPreference

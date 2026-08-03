@@ -160,7 +160,7 @@
 			app:summary="@string/pref_bar_swipe_enable_sum"
 			app:defaultValue="false" />
 
-<!-- TODO: FIX THIS, dunno how to properly implement slide when navbar is hidden
+<!-- TODO: Implement full-bar swipe handling while the navigation bar is hidden.
 		<SwitchPreferenceCompat
 			app:key="bar_swipe_require_visible"
 			app:title="@string/pref_bar_swipe_require_visible"

@@ -26,6 +26,8 @@
 		<item>Bajar volumen</item>
 		<item>Deslizar hacia arriba</item>
 		<item>Deslizar hacia abajo</item>
+		<item>Aplicación anterior</item>
+		<item>Aplicación siguiente</item>
 		<item>Actividad personalizada</item>
 	</string-array>
 
@@ -52,6 +54,8 @@
 		<item>Bajar volumen</item>
 		<item>Deslizar hacia arriba</item>
 		<item>Deslizar hacia abajo</item>
+		<item>Aplicación anterior</item>
+		<item>Aplicación siguiente</item>
 		<item>Actividad personalizada</item>
 	</string-array>
 </resources>

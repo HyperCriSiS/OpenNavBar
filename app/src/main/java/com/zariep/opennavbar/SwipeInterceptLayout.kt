@@ -4,85 +4,70 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.widget.LinearLayout
+import kotlin.math.abs
 
-class SwipeInterceptLayout(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
+class SwipeInterceptLayout(context: Context, attrs: AttributeSet? = null) :
+	LinearLayout(context, attrs) {
 
 	var swipeThreshold = 40f
-	internal var intercepting = false
-	internal var swipeStartX = 0f
-	private var startY = 0f
-	private var ownGesture = false
+	var onHorizontalSwipe: ((String) -> Unit)? = null
 
-	override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
-		when (ev.action) {
-			MotionEvent.ACTION_DOWN -> {
-				swipeStartX = ev.rawX
-				startY = ev.rawY
-				intercepting = false
-				ownGesture = false
-			}
+	private var startX = 0f
+	private var startY = 0f
+	private var intercepting = false
+
+	override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+		when (event.actionMasked) {
+			MotionEvent.ACTION_DOWN -> resetGesture(event)
 			MotionEvent.ACTION_MOVE -> {
-				val dx = Math.abs(ev.rawX - swipeStartX)
-				val dy = Math.abs(ev.rawY - startY)
-				if (!intercepting && dx >= swipeThreshold && dx > dy * 1.5f) {
+				if (!intercepting && isHorizontalSwipe(event)) {
 					intercepting = true
 					return true
 				}
 			}
-			MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-				intercepting = false
-			}
+			MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> intercepting = false
 		}
 		return false
 	}
 
-	override fun onTouchEvent(ev: MotionEvent): Boolean {
-		when (ev.action) {
+	override fun onTouchEvent(event: MotionEvent): Boolean {
+		when (event.actionMasked) {
 			MotionEvent.ACTION_DOWN -> {
-				swipeStartX = ev.rawX
-				startY = ev.rawY
-				ownGesture = true
-				intercepting = false
+				resetGesture(event)
 				return true
 			}
 			MotionEvent.ACTION_MOVE -> {
-				if (ownGesture && !intercepting) {
-					val dx = Math.abs(ev.rawX - swipeStartX)
-					val dy = Math.abs(ev.rawY - startY)
-					if (dx >= swipeThreshold && dx > dy * 1.5f) {
-						intercepting = true
-					}
-				}
+				if (!intercepting && isHorizontalSwipe(event)) intercepting = true
+				return intercepting || super.onTouchEvent(event)
 			}
 			MotionEvent.ACTION_UP -> {
-				if (ownGesture && intercepting) {
+				if (intercepting) {
+					val direction = if (event.rawX < startX) "left" else "right"
 					intercepting = false
-					ownGesture = false
-					val fakeUp = MotionEvent.obtain(ev)
-					callOnTouchListenerUp(fakeUp)
-					fakeUp.recycle()
+					performClick()
+					onHorizontalSwipe?.invoke(direction)
 					return true
 				}
-				ownGesture = false
-				intercepting = false
 			}
-			MotionEvent.ACTION_CANCEL -> {
-				ownGesture = false
-				intercepting = false
-			}
+			MotionEvent.ACTION_CANCEL -> intercepting = false
 		}
-		return super.onTouchEvent(ev)
+		return super.onTouchEvent(event)
 	}
 
-	private fun callOnTouchListenerUp(ev: MotionEvent) {
-		intercepting = true
-		performTouchListenerUp(ev)
+	override fun performClick(): Boolean {
+		super.performClick()
+		return true
+	}
+
+	private fun resetGesture(event: MotionEvent) {
+		startX = event.rawX
+		startY = event.rawY
 		intercepting = false
 	}
 
-	var onSwipeUpCallback: ((MotionEvent) -> Unit)? = null
-
-	private fun performTouchListenerUp(ev: MotionEvent) {
-		onSwipeUpCallback?.invoke(ev)
+	private fun isHorizontalSwipe(event: MotionEvent): Boolean {
+		val dx = abs(event.rawX - startX)
+		val dy = abs(event.rawY - startY)
+		return dx >= swipeThreshold && dx > dy * 1.5f
 	}
 }

@@ -9,10 +9,6 @@
 		</intent>
 	</queries>
 
-	<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-	<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 	<uses-permission android:name="android.permission.VIBRATE" />
 
 	<application
@@ -56,9 +52,9 @@
 		</activity>
 
 		<activity
-		android:name=".ActivityPickerActivity"
-		android:label="Choose Activity"
-		android:theme="@style/Theme.Material3.DayNight.NoActionBar" />
+			android:name=".ActivityPickerActivity"
+			android:label="Choose Activity"
+			android:theme="@style/Theme.Material3.DayNight.NoActionBar" />
 
 		<meta-data
 			android:name="android.app.shortcuts"
@@ -68,11 +64,7 @@
 			android:name=".NavigationOverlayService"
 			android:enabled="true"
 			android:exported="false"
-			android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
-			android:foregroundServiceType="specialUse">
-			<property
-				android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-				android:value="OpenNavBar overlay" />
+			android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
 			<intent-filter>
 				<action android:name="android.accessibilityservice.AccessibilityService" />
 			</intent-filter>

@@ -1,9 +1,6 @@
 package com.zariep.opennavbar
 
 import android.accessibilityservice.AccessibilityService
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.content.Intent
 import android.content.Context
 import android.content.SharedPreferences
@@ -22,7 +19,6 @@ import android.view.accessibility.AccessibilityEvent
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import androidx.core.app.NotificationCompat
 import androidx.preference.PreferenceManager
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -57,18 +53,22 @@ class NavigationOverlayService : AccessibilityService(),
 	private var autoHideRunnable: Runnable? = null
 	private var isHidden = false
 	private var isRotating = false
-	private val rotationSettleRunnable = Runnable { isRotating = false }
+	private val rotationSettleRunnable = Runnable {
+		isRotating = false
+		overlayView?.let(ViewCompat::requestApplyInsets)
+	}
 	private var isFullscreenHidden = false
-	private var pendingNavBarsVisible: Boolean? = null
-
-	private var insetsDebounce: Runnable? = null
+	private var isKeyboardHidden = false
+	private var navBarsVisible: Boolean? = null
+	private var systemNavBarThicknessPx = 0
+	private var keyboardHideRunnable: Runnable? = null
+	private var fullscreenHideRunnable: Runnable? = null
 
 	companion object {
-		private const val NOTIFICATION_ID = 1001
-		private const val CHANNEL_ID = "nav_overlay_channel"
+		private const val CONTEXT_HIDE_DEBOUNCE_MS = 250L
 	}
 
-	// Hide navbar on AOD
+	// Hide the overlay while the display is off or the lock screen is active.
 	private lateinit var keyguardManager: android.app.KeyguardManager
 		private var isLockHidden = false
 
@@ -86,14 +86,21 @@ class NavigationOverlayService : AccessibilityService(),
 			isLockHidden = !visible
 			if (visible) {
 				currentOrientation = resources.configuration.orientation
+				lastKeyboardState = false
+				isKeyboardHidden = false
+				isFullscreenHidden = false
+				navBarsVisible = null
+				isHidden = false
 				if (overlayView == null) showOverlay() else updateOverlayLive()
 				if (revealZoneView == null) showRevealZone()
+				overlayView?.let(ViewCompat::requestApplyInsets)
 			} else {
+				cancelKeyboardHide()
+				cancelFullscreenHide()
 				removeOverlay()
 				removeRevealZone()
 			}
 		}
-		//
 
 	override fun onServiceConnected() {
 		super.onServiceConnected()
@@ -117,8 +124,9 @@ class NavigationOverlayService : AccessibilityService(),
 		currentOrientation = resources.configuration.orientation
 		prefs.registerOnSharedPreferenceChangeListener(this)
 
-		createNotificationChannel()
-		startForeground(NOTIFICATION_ID, createNotification())
+		// Accessibility services are system-bound. A foreground service and its
+		// permanent notification are not required for this overlay.
+		stopForeground(android.app.Service.STOP_FOREGROUND_REMOVE)
 
 		showOverlay()
 		showRevealZone()
@@ -153,38 +161,14 @@ class NavigationOverlayService : AccessibilityService(),
 
 	override fun onInterrupt() {}
 
-	private var navBarCheckRunnable: Runnable? = null
-
 	override fun onAccessibilityEvent(event: AccessibilityEvent?) {
 		if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
 			event?.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
 			handleKeyboardStateChange(checkIsKeyboardVisible())
 
 			if (prefs.getBoolean("hide_on_fullscreen", true)) {
-				navBarCheckRunnable?.let { handler.removeCallbacks(it) }
-				navBarCheckRunnable = Runnable {
-					if (isRotating) return@Runnable
-					val navBarPresent = isSystemNavBarPresent()
-					if (!navBarPresent && !isHidden) {
-						isFullscreenHidden = true
-						scheduleTemporaryHide(prefs.getInt("auto_hide_delay", 3000).toLong())
-					} else if (navBarPresent && isFullscreenHidden) {
-						isFullscreenHidden = false
-						if (!prefs.getBoolean("auto_hide_enabled", false) && !checkIsKeyboardVisible()) {
-							showOverlayAnimated()
-						}
-					}
-				}
-				handler.postDelayed(navBarCheckRunnable!!, 200)
+				overlayView?.let(ViewCompat::requestApplyInsets)
 			}
-		}
-	}
-
-	private fun isSystemNavBarPresent(): Boolean {
-		return try {
-			windows.any { it.type == AccessibilityWindowInfo.TYPE_SYSTEM }
-		} catch (e: Exception) {
-			true
 		}
 	}
 
@@ -192,27 +176,35 @@ class NavigationOverlayService : AccessibilityService(),
 		if (isKeyboardVisible == lastKeyboardState) return
 		lastKeyboardState = isKeyboardVisible
 
-		val autoHideInSettings = prefs.getBoolean("auto_hide_enabled", false)
+		val autoHideEnabled = prefs.getBoolean("auto_hide_enabled", false)
 		val hideOnKeyboard = prefs.getBoolean("hide_on_keyboard", true)
 
-		if (isKeyboardVisible) {
-			if (hideOnKeyboard) scheduleTemporaryHide(prefs.getInt("auto_hide_delay", 3000).toLong())
-		} else {
-			if (!autoHideInSettings) {
-				showOverlayAnimated()
-				autoHideRunnable?.let { handler.removeCallbacks(it) }
-			} else {
-				if (!isHidden) {
-					scheduleAutoHide()
+		if (isKeyboardVisible && hideOnKeyboard) {
+			autoHideRunnable?.let(handler::removeCallbacks)
+			cancelKeyboardHide()
+			keyboardHideRunnable = Runnable {
+				if (!isLockHidden && overlayView != null && !isHidden &&
+					prefs.getBoolean("hide_on_keyboard", true) && checkIsKeyboardVisible()) {
+					isKeyboardHidden = true
+					hideOverlay()
 				}
+			}
+			handler.postDelayed(keyboardHideRunnable!!, CONTEXT_HIDE_DEBOUNCE_MS)
+		} else if (!isKeyboardVisible) {
+			cancelKeyboardHide()
+			val wasKeyboardHidden = isKeyboardHidden
+			isKeyboardHidden = false
+			if (wasKeyboardHidden) restoreOverlayIfAllowed()
+
+			if (autoHideEnabled && !isHidden) {
+				scheduleAutoHide()
 			}
 		}
 	}
 
-	private fun scheduleTemporaryHide(delayMs: Long) {
-		autoHideRunnable?.let { handler.removeCallbacks(it) }
-		autoHideRunnable = Runnable { hideOverlay() }
-		handler.postDelayed(autoHideRunnable!!, delayMs)
+	private fun cancelKeyboardHide() {
+		keyboardHideRunnable?.let(handler::removeCallbacks)
+		keyboardHideRunnable = null
 	}
 
 	private fun checkIsKeyboardVisible(): Boolean {
@@ -227,15 +219,17 @@ class NavigationOverlayService : AccessibilityService(),
 		super.onConfigurationChanged(newConfig)
 		if (newConfig.orientation != currentOrientation) {
 			currentOrientation = newConfig.orientation
+			systemNavBarThicknessPx = 0
 
 			isRotating = true
+			cancelFullscreenHide()
 			handler.removeCallbacks(rotationSettleRunnable)
 			handler.postDelayed(rotationSettleRunnable, 500)
 
 			updateOverlayLive()
 			showRevealZone()
 
-			// On rotate actions
+			// Execute the configured action after an orientation change.
 			when (newConfig.orientation) {
 				Configuration.ORIENTATION_LANDSCAPE -> executeAction("rotate_landscape", 40)
 				Configuration.ORIENTATION_PORTRAIT -> executeAction("rotate_portrait", 40)
@@ -253,28 +247,31 @@ class NavigationOverlayService : AccessibilityService(),
 
 		overlayView = LayoutInflater.from(this).inflate(R.layout.navigation_overlay, null, false)
 
-		// Hide on fullscreen
+		// Use one authoritative source for navigation-bar visibility. Accessibility
+		// windows of TYPE_SYSTEM are not specific to the navigation bar.
 		ViewCompat.setOnApplyWindowInsetsListener(overlayView!!) { _, insets ->
-			val navBarsVisible = insets.isVisible(WindowInsetsCompat.Type.navigationBars())
+			val navBarInsets = insets.getInsetsIgnoringVisibility(
+				WindowInsetsCompat.Type.navigationBars()
+			)
+			val measuredThickness = maxOf(
+				navBarInsets.left,
+				navBarInsets.top,
+				navBarInsets.right,
+				navBarInsets.bottom
+			)
 
-			insetsDebounce?.let { handler.removeCallbacks(it) }
-			insetsDebounce = Runnable {
-				if (isRotating) return@Runnable
-				val stillNotVisible = ViewCompat.getRootWindowInsets(overlayView!!)
-					?.isVisible(WindowInsetsCompat.Type.navigationBars()) == false
-				if (prefs.getBoolean("hide_on_fullscreen", true)) {
-					if (stillNotVisible && !isHidden) {
-						isFullscreenHidden = true
-						scheduleTemporaryHide(prefs.getInt("auto_hide_delay", 3000).toLong())
-					} else if (!stillNotVisible && isFullscreenHidden) {
-						isFullscreenHidden = false
-						if (!prefs.getBoolean("auto_hide_enabled", false) && !checkIsKeyboardVisible()) {
-							showOverlayAnimated()
-						}
+			if (measuredThickness > 0 && measuredThickness != systemNavBarThicknessPx) {
+				systemNavBarThicknessPx = measuredThickness
+				if (prefs.getBoolean("auto_navbar_size", true)) {
+					handler.post {
+						if (overlayView != null) updateOverlayLive()
 					}
 				}
 			}
-			handler.postDelayed(insetsDebounce!!, 200)
+
+			handleNavigationBarVisibility(
+				insets.isVisible(WindowInsetsCompat.Type.navigationBars())
+			)
 			insets
 		}
 
@@ -283,7 +280,7 @@ class NavigationOverlayService : AccessibilityService(),
 					WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
 					WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
 
-		// Attempt to fix Android12- not overlaying system navbar
+		// Allow the accessibility overlay to cover the system navigation bar on older Android versions.
 		val params = WindowManager.LayoutParams(
 			0, 0,
 			WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -302,6 +299,110 @@ class NavigationOverlayService : AccessibilityService(),
 
 		windowManager.addView(overlayView, params)
 		updateOverlayLive()
+	}
+
+
+	private fun handleNavigationBarVisibility(navBarsAreVisible: Boolean) {
+		navBarsVisible = navBarsAreVisible
+
+		if (!prefs.getBoolean("hide_on_fullscreen", true)) {
+			cancelFullscreenHide()
+			if (isFullscreenHidden) {
+				isFullscreenHidden = false
+				restoreOverlayIfAllowed()
+			}
+			return
+		}
+
+		if (navBarsAreVisible || isRotating || isLockHidden) {
+			cancelFullscreenHide()
+			if (navBarsAreVisible && isFullscreenHidden) {
+				isFullscreenHidden = false
+				restoreOverlayIfAllowed()
+			}
+			return
+		}
+
+		if (!isHidden && !isFullscreenHidden) {
+			scheduleFullscreenHide()
+		}
+	}
+
+	private fun scheduleFullscreenHide() {
+		cancelFullscreenHide()
+		fullscreenHideRunnable = Runnable {
+			if (!isLockHidden && !isRotating && overlayView != null && !isHidden &&
+				prefs.getBoolean("hide_on_fullscreen", true) && navBarsVisible == false) {
+				autoHideRunnable?.let(handler::removeCallbacks)
+				isFullscreenHidden = true
+				hideOverlay()
+			}
+		}
+		handler.postDelayed(fullscreenHideRunnable!!, CONTEXT_HIDE_DEBOUNCE_MS)
+	}
+
+	private fun cancelFullscreenHide() {
+		fullscreenHideRunnable?.let(handler::removeCallbacks)
+		fullscreenHideRunnable = null
+	}
+
+	private fun restoreOverlayIfAllowed() {
+		if (isLockHidden || isFullscreenHidden || isKeyboardHidden) return
+		if (prefs.getBoolean("auto_hide_enabled", false)) return
+		if (prefs.getBoolean("hide_on_keyboard", true) && checkIsKeyboardVisible()) return
+		showOverlayAnimated()
+	}
+
+	private fun getNavigationBarThicknessPx(): Int {
+		val manualSize = dpToPx(prefs.getInt("nav_height", 60))
+		if (!prefs.getBoolean("auto_navbar_size", true)) return manualSize
+
+		val measuredSize = measureSystemNavigationBarThicknessPx()
+		if (measuredSize <= 0) return manualSize
+
+		val adjustment = dpToPx(prefs.getInt("nav_size_adjustment", 0))
+		return (measuredSize + adjustment).coerceAtLeast(dpToPx(5))
+	}
+
+	private fun measureSystemNavigationBarThicknessPx(): Int {
+		if (systemNavBarThicknessPx > 0) return systemNavBarThicknessPx
+
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+			try {
+				val navBarInsets = windowManager.currentWindowMetrics.windowInsets
+					.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars())
+				val measuredThickness = maxOf(
+					navBarInsets.left,
+					navBarInsets.top,
+					navBarInsets.right,
+					navBarInsets.bottom
+				)
+				if (measuredThickness > 0) {
+					systemNavBarThicknessPx = measuredThickness
+					return measuredThickness
+				}
+			} catch (_: Exception) {
+				// Fall through to Android's legacy navigation-bar dimensions.
+			}
+		}
+
+		val resourceNames = if (
+			resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+		) {
+			listOf("navigation_bar_width", "navigation_bar_height_landscape", "navigation_bar_height")
+		} else {
+			listOf("navigation_bar_height", "navigation_bar_width")
+		}
+
+		resourceNames.forEach { resourceName ->
+			val resourceId = resources.getIdentifier(resourceName, "dimen", "android")
+			if (resourceId != 0) {
+				val size = resources.getDimensionPixelSize(resourceId)
+				if (size > 0) return size
+			}
+		}
+
+		return 0
 	}
 
 	private fun getScreenRotation(): Int {
@@ -362,7 +463,7 @@ class NavigationOverlayService : AccessibilityService(),
 			when (pref) {
 				"natural" -> if (isLandscapeInverted()) "left" else "right"
 				"rotated" -> if (isLandscapeInverted()) "right" else "left"
-				else -> pref // "bottom", "left", "right" used as-is
+				else -> pref // Use explicit "bottom", "left", or "right" values unchanged.
 			}
 		} else {
 			prefs.getString("nav_position_portrait", "bottom") ?: "bottom"
@@ -370,11 +471,10 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun updateOverlayLive() {
-// 		if (isLockHidden) return
 		val view = overlayView ?: return
 		val position = resolvePosition() // "bottom" | "left" | "right"
 
-		// LinearLayout orientation of the inside the bar
+		// Configure the internal layout for horizontal or vertical bar placement.
 		val isVerticalBar = position == "left" || position == "right"
 		configureOverlayView(view)
 
@@ -382,7 +482,7 @@ class NavigationOverlayService : AccessibilityService(),
 		val screenWidth = resources.displayMetrics.widthPixels
 		val screenHeight = resources.displayMetrics.heightPixels
 		val prefWidth = prefs.getInt("nav_width", screenWidth)
-		val prefHeight = dpToPx(prefs.getInt("nav_height", 60))
+		val prefHeight = getNavigationBarThicknessPx()
 		val offsetX = prefs.getInt("nav_offset_x", 0)
 		val offsetY = prefs.getInt("nav_offset_y", 0)
 
@@ -411,7 +511,12 @@ class NavigationOverlayService : AccessibilityService(),
 		params.y = offsetY
 
 		windowManager.updateViewLayout(view, params)
-		isHidden = false
+
+		if (isHidden) {
+			view.visibility = View.GONE
+			return
+		}
+
 		view.visibility = View.VISIBLE
 		view.alpha = 1f
 		view.translationX = 0f
@@ -423,9 +528,17 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun removeOverlay() {
-		autoHideRunnable?.let { handler.removeCallbacks(it) }
+		autoHideRunnable?.let(handler::removeCallbacks)
+		autoHideRunnable = null
+		cancelKeyboardHide()
+		cancelFullscreenHide()
 		overlayView?.let {
-			windowManager.removeView(it)
+			try {
+				it.animate().cancel()
+				windowManager.removeView(it)
+			} catch (_: Exception) {
+				// The system may already have detached the accessibility overlay.
+			}
 			overlayView = null
 		}
 	}
@@ -521,43 +634,60 @@ class NavigationOverlayService : AccessibilityService(),
 		}
 		val delay = prefs.getInt("auto_hide_delay", 3000)
 		autoHideRunnable?.let { handler.removeCallbacks(it) }
-		autoHideRunnable = Runnable { hideOverlay() }
+		autoHideRunnable = Runnable {
+			if (prefs.getBoolean("auto_hide_enabled", false) &&
+				!isLockHidden && !isKeyboardHidden && !isFullscreenHidden) {
+				hideOverlay()
+			}
+		}
 		handler.postDelayed(autoHideRunnable!!, delay.toLong())
 	}
 
 	private fun hideOverlay() {
-		if (overlayView == null || isHidden) return
-			val position = resolvePosition()
+		val view = overlayView ?: return
+		if (isHidden) return
 
-			val tx = when (position) {
-				"left" -> -overlayView!!.width.toFloat()
-				"right" -> overlayView!!.width.toFloat()
-				else -> 0f
-			}
-			val ty = when (position) {
-				"bottom" -> overlayView!!.height.toFloat()
-				else -> 0f
-			}
+		isHidden = true
+		val position = resolvePosition()
+		val tx = when (position) {
+			"left" -> -view.width.toFloat()
+			"right" -> view.width.toFloat()
+			else -> 0f
+		}
+		val ty = when (position) {
+			"bottom" -> view.height.toFloat()
+			else -> 0f
+		}
 
-			overlayView?.animate()
-			?.translationX(tx)
-			?.translationY(ty)
-			?.alpha(0f)
-			?.setDuration(250)
-			?.withEndAction {
-				overlayView?.visibility = View.GONE
-				isHidden = true
-				enableRevealZoneTouch()
+		view.animate().cancel()
+		view.animate()
+			.translationX(tx)
+			.translationY(ty)
+			.alpha(0f)
+			.setDuration(250)
+			.withEndAction {
+				if (isHidden && overlayView === view) {
+					view.visibility = View.GONE
+					enableRevealZoneTouch()
+				}
 			}
-			?.start()
+			.start()
 	}
 
 	private fun showOverlayAnimated() {
-// 		if (isLockHidden) return
-		if (overlayView == null || !isHidden) return
-		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
+		if (isLockHidden || isFullscreenHidden || isKeyboardHidden) return
 
+		if (overlayView == null) {
+			isHidden = false
+			showOverlay()
+			showRevealZone()
+			return
+		}
+		if (!isHidden) return
+
+		autoHideRunnable?.let(handler::removeCallbacks)
 		overlayView?.apply {
+			animate().cancel()
 			visibility = View.VISIBLE
 			animate()
 				.translationY(0f)
@@ -664,6 +794,10 @@ class NavigationOverlayService : AccessibilityService(),
 			performSwipeGesture("override_$buttonType", if (actionString == "gesture_swipe_up") "up" else "down")
 			return
 		}
+		if (actionString == "previous_app" || actionString == "next_app") {
+			performAppSwitch(previous = actionString == "previous_app")
+			return
+		}
 
 		val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 		when (actionString) {
@@ -709,7 +843,6 @@ class NavigationOverlayService : AccessibilityService(),
 
 		val bgColor = getCurrentBackgroundColor()
 		val buttonColor = getCurrentButtonColor()
-// 		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
 		val position = resolvePosition()
 		val isVerticalBar = position == "left" || position == "right"
 		val shouldSwap = prefs.getBoolean("swap_back_recent", false) xor (prefs.getBoolean("swap_landscape", false) && isVerticalBar)
@@ -828,7 +961,7 @@ class NavigationOverlayService : AccessibilityService(),
 				}
 			}
 
-			// Single Press Actions
+			// Single-press actions
 			frame.setOnClickListener {
 				if (isButtonDisabled(type)) return@setOnClickListener
 				updateOverlayBackground()
@@ -838,52 +971,24 @@ class NavigationOverlayService : AccessibilityService(),
 				executeActionDirect(action, 50, type)
 			}
 
-			// Long Press Actions
+			// Long-press actions
 			frame.setOnLongClickListener {
 				handleLongPress(type)
 				true
 			}
 		}
 
-		// Full-bar horizontal swipe detection via SwipeInterceptLayout
-		// onInterceptTouchEvent steals the gesture before children can fire click/longclick
-		if (prefs.getBoolean("enable_bar_swipe", false)) {
-
-			var barSwipeStartX = 0f
-
-			container.swipeThreshold = dpToPx(prefs.getInt("bar_swipe_threshold", 40)).toFloat()
-
-			container.onSwipeUpCallback = { event ->
-				val requireVisible = prefs.getBoolean("bar_swipe_require_visible", true)
-				if (!requireVisible || !isHidden) {
-					val dx = event.rawX - container.swipeStartX
-					if (dx < 0) handleBarSwipe("left") else handleBarSwipe("right")
-				}
-			}
-
-			container.setOnTouchListener { _, event ->
-				when (event.action) {
-					MotionEvent.ACTION_DOWN -> {
-						container.swipeStartX = event.rawX
-						container.intercepting = false
-						false
-					}
-					MotionEvent.ACTION_UP -> {
-						if (container.intercepting) {
-							val requireVisible = prefs.getBoolean("bar_swipe_require_visible", true)
-							if (!requireVisible || !isHidden) {
-								val dx = event.rawX - container.swipeStartX
-								if (dx < 0) handleBarSwipe("left") else handleBarSwipe("right")
-							}
-						}
-						false
-					}
-					else -> false
-				}
-			}
+		// SwipeInterceptLayout owns the complete gesture lifecycle. Do not attach a
+		// second touch listener here, otherwise the same swipe can be lost or fired twice.
+		container.swipeThreshold = if (prefs.getBoolean("enable_bar_swipe", false)) {
+			dpToPx(prefs.getInt("bar_swipe_threshold", 40)).toFloat()
 		} else {
-			container.setOnTouchListener(null)
-			container.swipeThreshold = Float.MAX_VALUE
+			Float.MAX_VALUE
+		}
+		container.onHorizontalSwipe = if (prefs.getBoolean("enable_bar_swipe", false)) {
+			{ direction -> handleBarSwipe(direction) }
+		} else {
+			null
 		}
 	}
 
@@ -907,7 +1012,7 @@ class NavigationOverlayService : AccessibilityService(),
 			// Android 15+
 			"media_play_pause" -> if (Build.VERSION.SDK_INT >= 35) 22 else null
 			"system_menu" -> if (Build.VERSION.SDK_INT >= 35) 21 else null
-			// Other
+			// Other actions
 			"volume_panel" -> -1 // Sentinel: not a real global action
 			else -> null
 		}
@@ -921,7 +1026,7 @@ class NavigationOverlayService : AccessibilityService(),
 				val parts = componentString.split("/")
 				Intent().setClassName(parts[0], parts[1])
 			} else {
-				// manual string/package name
+				// Support manually entered component or package names.
 				packageManager.getLaunchIntentForPackage(componentString) ?: Intent(componentString)
 			}
 
@@ -937,7 +1042,6 @@ class NavigationOverlayService : AccessibilityService(),
 				startActivity(intent)
 			}
 		} catch (e: Exception) {
-//			Toast.makeText(this, "Could not launch: $componentString", Toast.LENGTH_SHORT).show()
 			return;
 		}
 	}
@@ -957,6 +1061,8 @@ class NavigationOverlayService : AccessibilityService(),
 			"custom_activity" -> { executeCustomActivity(prefKey); return }
 			"gesture_swipe_up" -> { performSwipeGesture(prefKey, "up"); return }
 			"gesture_swipe_down" -> { performSwipeGesture(prefKey, "down"); return }
+			"previous_app" -> { performAppSwitch(previous = true); return }
+			"next_app" -> { performAppSwitch(previous = false); return }
 			"volume_panel" -> {
 				val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 				am.adjustVolume(AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
@@ -1010,7 +1116,44 @@ class NavigationOverlayService : AccessibilityService(),
 	override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
 		handler.post {
 			when (key) {
-				"auto_hide_enabled", "require_slide_gesture", "hide_on_keyboard", "reveal_zone_thickness" -> {
+				"auto_navbar_size" -> {
+					systemNavBarThicknessPx = 0
+					overlayView?.let(ViewCompat::requestApplyInsets)
+					updateOverlayLive()
+				}
+				"nav_size_adjustment", "nav_height" -> updateOverlayLive()
+				"auto_hide_enabled" -> {
+					autoHideRunnable?.let(handler::removeCallbacks)
+					autoHideRunnable = null
+					if (prefs.getBoolean("auto_hide_enabled", false)) {
+						if (!isHidden) scheduleAutoHide()
+					} else if (isHidden && !isFullscreenHidden && !isKeyboardHidden && !isLockHidden) {
+						showOverlayAnimated()
+					}
+					showRevealZone()
+					updateOverlayLive()
+				}
+				"hide_on_keyboard" -> {
+					if (!prefs.getBoolean("hide_on_keyboard", true)) {
+						cancelKeyboardHide()
+						val wasKeyboardHidden = isKeyboardHidden
+						isKeyboardHidden = false
+						if (wasKeyboardHidden) restoreOverlayIfAllowed()
+					}
+					showRevealZone()
+					updateOverlayLive()
+				}
+				"hide_on_fullscreen" -> {
+					if (!prefs.getBoolean("hide_on_fullscreen", true)) {
+						cancelFullscreenHide()
+						val wasFullscreenHidden = isFullscreenHidden
+						isFullscreenHidden = false
+						if (wasFullscreenHidden) restoreOverlayIfAllowed()
+					}
+					overlayView?.let(ViewCompat::requestApplyInsets)
+					updateOverlayLive()
+				}
+				"require_slide_gesture", "reveal_zone_thickness" -> {
 					showRevealZone()
 					updateOverlayLive()
 				}
@@ -1019,22 +1162,63 @@ class NavigationOverlayService : AccessibilityService(),
 		}
 	}
 
-	private fun createNotificationChannel() {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-			val chan = NotificationChannel(CHANNEL_ID, "Nav Overlay", NotificationManager.IMPORTANCE_LOW)
-			getSystemService(NotificationManager::class.java).createNotificationChannel(chan)
-		}
-	}
-
-	private fun createNotification(): Notification {
-		return NotificationCompat.Builder(this, CHANNEL_ID)
-			.setContentTitle(getString(R.string.navigation_active))
-			.setSmallIcon(R.drawable.ic_navigation)
-			.build()
-	}
-
 	private fun dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
 
+
+	private fun performAppSwitch(previous: Boolean) {
+		val metrics = resources.displayMetrics
+		val width = metrics.widthPixels.toFloat()
+		val height = metrics.heightPixels
+		val navigationInset = overlayView
+			?.let(ViewCompat::getRootWindowInsets)
+			?.getInsets(WindowInsetsCompat.Type.navigationBars())
+			?.bottom
+			?: dpToPx(24)
+
+		val gestureY = (height - maxOf(dpToPx(8), navigationInset / 2))
+			.coerceAtLeast(0)
+			.toFloat()
+		val left = width * 0.20f
+		val right = width * 0.80f
+		val startX = if (previous) left else right
+		val endX = if (previous) right else left
+		val path = android.graphics.Path().apply {
+			moveTo(startX, gestureY)
+			lineTo(endX, gestureY)
+		}
+		val gesture = android.accessibilityservice.GestureDescription.Builder()
+			.addStroke(
+				android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 250)
+			)
+			.build()
+
+		// Temporarily pass touches through the accessibility overlay so the
+		// bottom-edge gesture reaches SystemUI instead of triggering OpenNavBar again.
+		val view = overlayView
+		val wasTouchable = view?.let {
+			val params = it.layoutParams as WindowManager.LayoutParams
+			val touchable = params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE == 0
+			if (touchable) {
+				params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+				windowManager.updateViewLayout(it, params)
+			}
+			touchable
+		} ?: false
+
+		handler.postDelayed({
+			val accepted = dispatchGesture(gesture, null, null)
+			if (!accepted) performGlobalAction(GLOBAL_ACTION_RECENTS)
+
+			handler.postDelayed({
+				if (wasTouchable && overlayView === view && view != null) {
+					val params = view.layoutParams as WindowManager.LayoutParams
+					params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+					windowManager.updateViewLayout(view, params)
+				}
+			}, 350)
+		}, 32)
+		scheduleAutoHide()
+	}
 
 	private fun performSwipeGesture(prefKey: String, direction: String) {
 		val forceDp = prefs.getInt("${prefKey}_swipe_force", 40)
