@@ -153,7 +153,7 @@ open class SettingsFragment :
 		}
 
 	override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-		// child fragments load their own XML
+		// Child fragments load their own preference XML.
 	}
 
 	private fun getMinApiForAction(action: String): Int {
@@ -333,7 +333,7 @@ open class SettingsFragment :
 		AlertDialog.Builder(requireContext())
 			.setTitle(getString(titleRes))
 
-			// Main list
+			// Display the primary image-source options.
 			.setItems(options) { _, which ->
 				when {
 					which == 0 -> {
@@ -594,7 +594,7 @@ open class SettingsFragment :
 		val resolver = requireContext().contentResolver
 		val editor = preferenceManager.sharedPreferences?.edit()
 
-		// Detect names so settings can be used in both release and debug
+		// Resolve activity names for both release and debug application IDs.
 		val releasePkg = "com.zariep.opennavbar"
 		val debugPkg = "com.zariep.opennavbar.debug"
 		val currentPkg = requireContext().packageName

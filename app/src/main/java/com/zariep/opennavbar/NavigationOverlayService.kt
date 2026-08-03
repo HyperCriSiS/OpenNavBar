@@ -68,7 +68,7 @@ class NavigationOverlayService : AccessibilityService(),
 		private const val CONTEXT_HIDE_DEBOUNCE_MS = 250L
 	}
 
-	// Hide navbar on AOD
+	// Hide the overlay while the display is off or the lock screen is active.
 	private lateinit var keyguardManager: android.app.KeyguardManager
 		private var isLockHidden = false
 
@@ -101,7 +101,6 @@ class NavigationOverlayService : AccessibilityService(),
 				removeRevealZone()
 			}
 		}
-		//
 
 	override fun onServiceConnected() {
 		super.onServiceConnected()
@@ -230,7 +229,7 @@ class NavigationOverlayService : AccessibilityService(),
 			updateOverlayLive()
 			showRevealZone()
 
-			// On rotate actions
+			// Execute the configured action after an orientation change.
 			when (newConfig.orientation) {
 				Configuration.ORIENTATION_LANDSCAPE -> executeAction("rotate_landscape", 40)
 				Configuration.ORIENTATION_PORTRAIT -> executeAction("rotate_portrait", 40)
@@ -281,7 +280,7 @@ class NavigationOverlayService : AccessibilityService(),
 					WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
 					WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
 
-		// Attempt to fix Android12- not overlaying system navbar
+		// Allow the accessibility overlay to cover the system navigation bar on older Android versions.
 		val params = WindowManager.LayoutParams(
 			0, 0,
 			WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -464,7 +463,7 @@ class NavigationOverlayService : AccessibilityService(),
 			when (pref) {
 				"natural" -> if (isLandscapeInverted()) "left" else "right"
 				"rotated" -> if (isLandscapeInverted()) "right" else "left"
-				else -> pref // "bottom", "left", "right" used as-is
+				else -> pref // Use explicit "bottom", "left", or "right" values unchanged.
 			}
 		} else {
 			prefs.getString("nav_position_portrait", "bottom") ?: "bottom"
@@ -472,11 +471,10 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun updateOverlayLive() {
-// 		if (isLockHidden) return
 		val view = overlayView ?: return
 		val position = resolvePosition() // "bottom" | "left" | "right"
 
-		// LinearLayout orientation of the inside the bar
+		// Configure the internal layout for horizontal or vertical bar placement.
 		val isVerticalBar = position == "left" || position == "right"
 		configureOverlayView(view)
 
@@ -845,7 +843,6 @@ class NavigationOverlayService : AccessibilityService(),
 
 		val bgColor = getCurrentBackgroundColor()
 		val buttonColor = getCurrentButtonColor()
-// 		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
 		val position = resolvePosition()
 		val isVerticalBar = position == "left" || position == "right"
 		val shouldSwap = prefs.getBoolean("swap_back_recent", false) xor (prefs.getBoolean("swap_landscape", false) && isVerticalBar)
@@ -964,7 +961,7 @@ class NavigationOverlayService : AccessibilityService(),
 				}
 			}
 
-			// Single Press Actions
+			// Single-press actions
 			frame.setOnClickListener {
 				if (isButtonDisabled(type)) return@setOnClickListener
 				updateOverlayBackground()
@@ -974,7 +971,7 @@ class NavigationOverlayService : AccessibilityService(),
 				executeActionDirect(action, 50, type)
 			}
 
-			// Long Press Actions
+			// Long-press actions
 			frame.setOnLongClickListener {
 				handleLongPress(type)
 				true
@@ -1015,7 +1012,7 @@ class NavigationOverlayService : AccessibilityService(),
 			// Android 15+
 			"media_play_pause" -> if (Build.VERSION.SDK_INT >= 35) 22 else null
 			"system_menu" -> if (Build.VERSION.SDK_INT >= 35) 21 else null
-			// Other
+			// Other actions
 			"volume_panel" -> -1 // Sentinel: not a real global action
 			else -> null
 		}
@@ -1029,7 +1026,7 @@ class NavigationOverlayService : AccessibilityService(),
 				val parts = componentString.split("/")
 				Intent().setClassName(parts[0], parts[1])
 			} else {
-				// manual string/package name
+				// Support manually entered component or package names.
 				packageManager.getLaunchIntentForPackage(componentString) ?: Intent(componentString)
 			}
 
@@ -1045,7 +1042,6 @@ class NavigationOverlayService : AccessibilityService(),
 				startActivity(intent)
 			}
 		} catch (e: Exception) {
-//			Toast.makeText(this, "Could not launch: $componentString", Toast.LENGTH_SHORT).show()
 			return;
 		}
 	}

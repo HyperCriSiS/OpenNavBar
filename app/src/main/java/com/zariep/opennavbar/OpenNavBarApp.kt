@@ -7,7 +7,7 @@ import com.google.android.material.color.DynamicColors
 class OpenNavBarApp : Application() {
 	override fun onCreate() {
 		super.onCreate()
-		// Apply dynamic colors if available (Android 12+)
+		// Apply dynamic colors when supported on Android 12 and later.
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
 			DynamicColors.applyToActivitiesIfAvailable(this)
 		}

@@ -46,7 +46,7 @@ class EditableSeekBarPreference @JvmOverloads constructor(
 				if (callChangeListener(clamped)) value = clamped
 					seekBar.progress = clamped - min
 			} else {
-				input.setText(value.toString()) // revert bad input
+				input.setText(value.toString()) // Restore the previous value after invalid input.
 			}
 		}
 
@@ -64,7 +64,7 @@ class EditableSeekBarPreference @JvmOverloads constructor(
 			if (!hasFocus) commitInput()
 		}
 
-		// long press
+		// Allow editing through a long press.
 		holder.itemView.setOnLongClickListener {
 			input.requestFocus()
 			input.selectAll()

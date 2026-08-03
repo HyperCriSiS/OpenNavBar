@@ -21,12 +21,12 @@
 		<item>Quick Settings</item>
 		<item>Power Menu</item>
 		<!--<item>Split Screen</item>-->
-			<!--Android 9+-->
+			<!-- Android 9 and later -->
 		<item>Lock Screen</item>
 		<item>Take Screenshot</item>
-			<!--Android 12+-->
+			<!-- Android 12 and later -->
 		<item>All Apps Drawer</item>
-			<!--Android 15+-->
+			<!-- Android 15 and later -->
 		<item>Media Play/Pause</item>
 		<item>System Menu</item>
 		<item>Hide Navbar</item>
@@ -79,12 +79,12 @@
 		<item>Quick Settings</item>
 		<item>Power Menu</item>
 		<!--<item>Split Screen</item>-->
-			<!--Android 9+-->
+			<!-- Android 9 and later -->
 		<item>Lock Screen</item>
 		<item>Take Screenshot</item>
-			<!--Android 12+-->
+			<!-- Android 12 and later -->
 		<item>All Apps Drawer</item>
-			<!--Android 15+-->
+			<!-- Android 15 and later -->
 		<item>Media Play/Pause</item>
 		<item>System Menu</item>
 		<item>Hide Navbar</item>
