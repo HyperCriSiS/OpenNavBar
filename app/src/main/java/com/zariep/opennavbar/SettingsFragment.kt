@@ -444,7 +444,7 @@ open class SettingsFragment :
 					getString(R.string.using_default)
 		}
 
-		val dpKeys = listOf("nav_width", "nav_height", "icon_separation", "button_hitbox_size", "button_padding", "slide_threshold", "reveal_zone_thickness", "slide_action_threshold")
+		val dpKeys = listOf("nav_width", "nav_height", "nav_size_adjustment", "icon_separation", "button_hitbox_size", "button_padding", "slide_threshold", "reveal_zone_thickness", "slide_action_threshold")
 		dpKeys.forEach { key ->
 			findPreference<SeekBarPreference>(key)?.let {
 				it.summary = getString(R.string.summary_dp, prefs.getInt(key, it.value))
@@ -850,6 +850,21 @@ class LayoutSettingsFragment : SettingsFragment() {
 		}
 
 		findPreference<EditableSeekBarPreference>("nav_width")?.max = screenMaxPx
+
+		val autoSizePreference = findPreference<SwitchPreferenceCompat>("auto_navbar_size")
+		val manualHeightPreference = findPreference<EditableSeekBarPreference>("nav_height")
+		val adjustmentPreference = findPreference<EditableSeekBarPreference>("nav_size_adjustment")
+
+		fun updateSizePreferenceState(autoSizeEnabled: Boolean) {
+			manualHeightPreference?.isEnabled = !autoSizeEnabled
+			adjustmentPreference?.isEnabled = autoSizeEnabled
+		}
+
+		autoSizePreference?.setOnPreferenceChangeListener { _, newValue ->
+			updateSizePreferenceState(newValue as Boolean)
+			true
+		}
+		updateSizePreferenceState(autoSizePreference?.isChecked ?: true)
 	}
 }
 

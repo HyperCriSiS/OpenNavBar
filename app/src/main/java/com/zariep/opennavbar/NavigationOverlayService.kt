@@ -60,6 +60,7 @@ class NavigationOverlayService : AccessibilityService(),
 	private var isFullscreenHidden = false
 	private var isKeyboardHidden = false
 	private var navBarsVisible: Boolean? = null
+	private var systemNavBarThicknessPx = 0
 	private var keyboardHideRunnable: Runnable? = null
 	private var fullscreenHideRunnable: Runnable? = null
 
@@ -219,6 +220,7 @@ class NavigationOverlayService : AccessibilityService(),
 		super.onConfigurationChanged(newConfig)
 		if (newConfig.orientation != currentOrientation) {
 			currentOrientation = newConfig.orientation
+			systemNavBarThicknessPx = 0
 
 			isRotating = true
 			cancelFullscreenHide()
@@ -249,6 +251,25 @@ class NavigationOverlayService : AccessibilityService(),
 		// Use one authoritative source for navigation-bar visibility. Accessibility
 		// windows of TYPE_SYSTEM are not specific to the navigation bar.
 		ViewCompat.setOnApplyWindowInsetsListener(overlayView!!) { _, insets ->
+			val navBarInsets = insets.getInsetsIgnoringVisibility(
+				WindowInsetsCompat.Type.navigationBars()
+			)
+			val measuredThickness = maxOf(
+				navBarInsets.left,
+				navBarInsets.top,
+				navBarInsets.right,
+				navBarInsets.bottom
+			)
+
+			if (measuredThickness > 0 && measuredThickness != systemNavBarThicknessPx) {
+				systemNavBarThicknessPx = measuredThickness
+				if (prefs.getBoolean("auto_navbar_size", true)) {
+					handler.post {
+						if (overlayView != null) updateOverlayLive()
+					}
+				}
+			}
+
 			handleNavigationBarVisibility(
 				insets.isVisible(WindowInsetsCompat.Type.navigationBars())
 			)
@@ -333,6 +354,58 @@ class NavigationOverlayService : AccessibilityService(),
 		showOverlayAnimated()
 	}
 
+	private fun getNavigationBarThicknessPx(): Int {
+		val manualSize = dpToPx(prefs.getInt("nav_height", 60))
+		if (!prefs.getBoolean("auto_navbar_size", true)) return manualSize
+
+		val measuredSize = measureSystemNavigationBarThicknessPx()
+		if (measuredSize <= 0) return manualSize
+
+		val adjustment = dpToPx(prefs.getInt("nav_size_adjustment", 0))
+		return (measuredSize + adjustment).coerceAtLeast(dpToPx(5))
+	}
+
+	private fun measureSystemNavigationBarThicknessPx(): Int {
+		if (systemNavBarThicknessPx > 0) return systemNavBarThicknessPx
+
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+			try {
+				val navBarInsets = windowManager.currentWindowMetrics.windowInsets
+					.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars())
+				val measuredThickness = maxOf(
+					navBarInsets.left,
+					navBarInsets.top,
+					navBarInsets.right,
+					navBarInsets.bottom
+				)
+				if (measuredThickness > 0) {
+					systemNavBarThicknessPx = measuredThickness
+					return measuredThickness
+				}
+			} catch (_: Exception) {
+				// Fall through to Android's legacy navigation-bar dimensions.
+			}
+		}
+
+		val resourceNames = if (
+			resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+		) {
+			listOf("navigation_bar_width", "navigation_bar_height_landscape", "navigation_bar_height")
+		} else {
+			listOf("navigation_bar_height", "navigation_bar_width")
+		}
+
+		resourceNames.forEach { resourceName ->
+			val resourceId = resources.getIdentifier(resourceName, "dimen", "android")
+			if (resourceId != 0) {
+				val size = resources.getDimensionPixelSize(resourceId)
+				if (size > 0) return size
+			}
+		}
+
+		return 0
+	}
+
 	private fun getScreenRotation(): Int {
 		return try {
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -411,7 +484,7 @@ class NavigationOverlayService : AccessibilityService(),
 		val screenWidth = resources.displayMetrics.widthPixels
 		val screenHeight = resources.displayMetrics.heightPixels
 		val prefWidth = prefs.getInt("nav_width", screenWidth)
-		val prefHeight = dpToPx(prefs.getInt("nav_height", 60))
+		val prefHeight = getNavigationBarThicknessPx()
 		val offsetX = prefs.getInt("nav_offset_x", 0)
 		val offsetY = prefs.getInt("nav_offset_y", 0)
 
@@ -1047,6 +1120,12 @@ class NavigationOverlayService : AccessibilityService(),
 	override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
 		handler.post {
 			when (key) {
+				"auto_navbar_size" -> {
+					systemNavBarThicknessPx = 0
+					overlayView?.let(ViewCompat::requestApplyInsets)
+					updateOverlayLive()
+				}
+				"nav_size_adjustment", "nav_height" -> updateOverlayLive()
 				"auto_hide_enabled" -> {
 					autoHideRunnable?.let(handler::removeCallbacks)
 					autoHideRunnable = null
