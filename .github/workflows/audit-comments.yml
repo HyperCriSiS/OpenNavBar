@@ -1,22 +1,19 @@
-name: Audit repository comments
+name: Finalize English comments and APK workflow
 
 on:
-  pull_request:
-    branches:
-      - main
-    types:
-      - reopened
-      - synchronize
   push:
     branches:
       - fix/navbar-stability-actions
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  audit:
+  finalize:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+
     steps:
       - name: Check out branch
         uses: actions/checkout@v4
@@ -24,29 +21,30 @@ jobs:
           ref: fix/navbar-stability-actions
           fetch-depth: 0
 
-      - name: Collect repository source
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import zipfile
-
-          excluded_parts = {'.git', 'build', '.gradle'}
-          excluded_suffixes = {'.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico', '.jar', '.keystore', '.zip', '.apk'}
-
-          with zipfile.ZipFile('repository-source.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
-              for path in Path('.').rglob('*'):
-                  if not path.is_file():
-                      continue
-                  if any(part in excluded_parts for part in path.parts):
-                      continue
-                  if path.suffix.lower() in excluded_suffixes:
-                      continue
-                  archive.write(path, path.as_posix())
-          PY
-
-      - name: Upload repository source
-        uses: actions/upload-artifact@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
-          name: repository-source
-          path: repository-source.zip
-          retention-days: 1
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.4'
+
+      - name: Standardize comments and add APK workflow
+        run: python .github/scripts/standardize_comments.py
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Commit verified changes
+        run: |
+          rm -f .github/scripts/standardize_comments.py
+          rm -f .github/workflows/audit-comments.yml
+          rmdir .github/scripts 2>/dev/null || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'chore: standardize comments and add APK build'
+          git push origin HEAD:fix/navbar-stability-actions
