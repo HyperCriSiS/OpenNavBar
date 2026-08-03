@@ -5,6 +5,9 @@ on:
     branches:
       - main
       - fix/navbar-stability-actions
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
