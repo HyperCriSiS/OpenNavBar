@@ -11,8 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Check out target repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
@@ -27,417 +26,73 @@ jobs:
           echo "cb0fc574e5a556a26f89f13d48116323b9e18f4b4b18b44ba66cbf0e2e7bdb92  app/src/main/java/com/zariep/opennavbar/NavigationOverlayService.kt" | sha256sum -c -
           echo "5fb28ea774e6d36d21c9f2a0919cb7f67347bde01e3e7de602f9157653bc3ef6  app/src/main/res/values/arrays.xml" | sha256sum -c -
 
-      - name: Apply requested features
+      - name: Apply requested feature patch
         shell: bash
         run: |
           set -euo pipefail
-          cat > /tmp/features.patch <<'PATCH'
-diff -ruN '--exclude=.github' '--exclude=ROADMAP.md' opennavbar_orig/opennavbar/app/src/main/java/com/zariep/opennavbar/NavigationOverlayService.kt opennavbar_work/opennavbar/app/src/main/java/com/zariep/opennavbar/NavigationOverlayService.kt
---- opennavbar_orig/opennavbar/app/src/main/java/com/zariep/opennavbar/NavigationOverlayService.kt	2026-08-11 13:52:36.000000000 +0000
-+++ opennavbar_work/opennavbar/app/src/main/java/com/zariep/opennavbar/NavigationOverlayService.kt	2026-08-23 13:28:29.539304367 +0000
-@@ -30,6 +30,8 @@
- import android.os.VibrationEffect
- import android.os.Vibrator
- import android.os.PowerManager
-+import android.content.BroadcastReceiver
-+import android.content.IntentFilter
- import android.view.MotionEvent
- import android.view.ContextThemeWrapper
- import com.google.android.material.color.DynamicColors
-@@ -39,6 +41,9 @@
- 	SharedPreferences.OnSharedPreferenceChangeListener {
- 
- 	private lateinit var powerManager: PowerManager
-+	private val recentAppPackages = ArrayDeque<String>()
-+	private var currentForegroundPackage: String? = null
-+	private var pendingCyclePackage: String? = null
- 	private lateinit var windowManager: WindowManager
- 	private lateinit var prefs: SharedPreferences
- 	private lateinit var vibrator: Vibrator
-@@ -72,6 +77,17 @@
- 	private lateinit var keyguardManager: android.app.KeyguardManager
- 		private var isLockHidden = false
- 
-+		private val powerSaveReceiver = object : BroadcastReceiver() {
-+			override fun onReceive(context: Context?, intent: Intent?) {
-+				if (intent?.action == PowerManager.ACTION_POWER_SAVE_MODE_CHANGED) {
-+					handler.post {
-+						updateOverlayBackground()
-+						updateOverlayButtonColor()
-+					}
-+				}
-+			}
-+		}
-+
- 		private val screenStateReceiver = object : android.content.BroadcastReceiver() {
- 			override fun onReceive(context: Context?, intent: Intent?) {
- 				when (intent?.action) {
-@@ -108,6 +124,7 @@
- 			addAction(Intent.ACTION_SCREEN_ON)
- 			addAction(Intent.ACTION_USER_PRESENT)
- 		})
-+		registerReceiver(powerSaveReceiver, IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED))
- 
- 		if (!prefs.contains("nav_width")) {
- 			val displayMetrics = resources.displayMetrics
-@@ -145,6 +162,10 @@
- 			unregisterReceiver(screenStateReceiver)
- 		} catch (_: Exception) {}
- 
-+		try {
-+			unregisterReceiver(powerSaveReceiver)
-+		} catch (_: Exception) {}
-+
- 		handler.removeCallbacksAndMessages(null)
- 		removeOverlay()
- 		removeRevealZone()
-@@ -156,6 +177,10 @@
- 	private var navBarCheckRunnable: Runnable? = null
- 
- 	override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-+		if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-+			recordForegroundPackage(event.packageName?.toString())
-+		}
-+
- 		if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
- 			event?.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
- 			handleKeyboardStateChange(checkIsKeyboardVisible())
-@@ -180,6 +205,48 @@
- 		}
- 	}
- 
-+	private fun recordForegroundPackage(packageName: String?) {
-+		if (packageName.isNullOrBlank()) return
-+		if (packageName == this.packageName || packageName == "com.android.systemui") return
-+
-+		if (packageName == pendingCyclePackage) {
-+			currentForegroundPackage = packageName
-+			pendingCyclePackage = null
-+			return
-+		}
-+		if (packageName == currentForegroundPackage) return
-+
-+		currentForegroundPackage = packageName
-+		recentAppPackages.remove(packageName)
-+		recentAppPackages.addFirst(packageName)
-+		while (recentAppPackages.size > 8) recentAppPackages.removeLast()
-+	}
-+
-+	private fun cycleRecentApp() {
-+		val packages = recentAppPackages.toList()
-+		if (packages.size < 2) {
-+			performGlobalAction(GLOBAL_ACTION_RECENTS)
-+			return
-+		}
-+
-+		val currentIndex = packages.indexOf(currentForegroundPackage).let { if (it >= 0) it else 0 }
-+		for (offset in 1 until packages.size) {
-+			val targetPackage = packages[(currentIndex + offset) % packages.size]
-+			val launchIntent = packageManager.getLaunchIntentForPackage(targetPackage) ?: continue
-+			launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-+			try {
-+				pendingCyclePackage = targetPackage
-+				startActivity(launchIntent)
-+				scheduleAutoHide()
-+				return
-+			} catch (_: Exception) {
-+				pendingCyclePackage = null
-+			}
-+		}
-+
-+		performGlobalAction(GLOBAL_ACTION_RECENTS)
-+	}
-+
- 	private fun isSystemNavBarPresent(): Boolean {
- 		return try {
- 			windows.any { it.type == AccessibilityWindowInfo.TYPE_SYSTEM }
-@@ -369,6 +436,27 @@
- 		}
- 	}
- 
-+	private fun getSystemNavBarThickness(position: String): Int {
-+		val fallback = dpToPx(prefs.getInt("nav_height", 60))
-+		if (!prefs.getBoolean("auto_nav_height", true)) return fallback
-+
-+		return try {
-+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-+				val insets = windowManager.currentWindowMetrics.windowInsets
-+					.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars())
-+				val thickness = maxOf(insets.left, insets.top, insets.right, insets.bottom)
-+				if (thickness > 0) thickness else fallback
-+			} else {
-+				val resourceName = if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
-+					"navigation_bar_height_landscape" else "navigation_bar_height"
-+				val id = resources.getIdentifier(resourceName, "dimen", "android")
-+				if (id != 0) resources.getDimensionPixelSize(id) else fallback
-+			}
-+		} catch (_: Exception) {
-+			fallback
-+		}
-+	}
-+
- 	private fun updateOverlayLive() {
- // 		if (isLockHidden) return
- 		val view = overlayView ?: return
-@@ -382,7 +470,7 @@
- 		val screenWidth = resources.displayMetrics.widthPixels
- 		val screenHeight = resources.displayMetrics.heightPixels
- 		val prefWidth = prefs.getInt("nav_width", screenWidth)
--		val prefHeight = dpToPx(prefs.getInt("nav_height", 60))
-+		val prefHeight = getSystemNavBarThickness(position)
- 		val offsetX = prefs.getInt("nav_offset_x", 0)
- 		val offsetY = prefs.getInt("nav_offset_y", 0)
- 
-@@ -660,6 +748,11 @@
- 			return
- 		}
- 
-+		if (actionString == "cycle_recent_apps") {
-+			cycleRecentApp()
-+			return
-+		}
-+
- 		if (actionString == "gesture_swipe_up" || actionString == "gesture_swipe_down") {
- 			performSwipeGesture("override_$buttonType", if (actionString == "gesture_swipe_up") "up" else "down")
- 			return
-@@ -853,7 +946,7 @@
- 
- 			container.swipeThreshold = dpToPx(prefs.getInt("bar_swipe_threshold", 40)).toFloat()
- 
--			container.onSwipeUpCallback = { event ->
-+			container.onSwipeCallback = { event ->
- 				val requireVisible = prefs.getBoolean("bar_swipe_require_visible", true)
- 				if (!requireVisible || !isHidden) {
- 					val dx = event.rawX - container.swipeStartX
-@@ -955,6 +1048,7 @@
- 			"hide_navbar" -> { hideOverlay(); return }
- 			"show_navbar" -> { showOverlayAnimated(); return }
- 			"custom_activity" -> { executeCustomActivity(prefKey); return }
-+			"cycle_recent_apps" -> { cycleRecentApp(); return }
- 			"gesture_swipe_up" -> { performSwipeGesture(prefKey, "up"); return }
- 			"gesture_swipe_down" -> { performSwipeGesture(prefKey, "down"); return }
- 			"volume_panel" -> {
-diff -ruN '--exclude=.github' '--exclude=ROADMAP.md' opennavbar_orig/opennavbar/app/src/main/java/com/zariep/opennavbar/SettingsFragment.kt opennavbar_work/opennavbar/app/src/main/java/com/zariep/opennavbar/SettingsFragment.kt
---- opennavbar_orig/opennavbar/app/src/main/java/com/zariep/opennavbar/SettingsFragment.kt	2026-08-11 13:52:36.000000000 +0000
-+++ opennavbar_work/opennavbar/app/src/main/java/com/zariep/opennavbar/SettingsFragment.kt	2026-08-23 13:27:36.781865759 +0000
-@@ -161,7 +161,9 @@
- 		val actionPreferences = listOf(
- 			"long_press_back", "long_press_home", "long_press_recent",
- 			"slide_back", "slide_home", "slide_recent",
--			"override_back", "override_home", "override_recent"
-+			"override_back", "override_home", "override_recent",
-+			"rotate_landscape", "rotate_portrait",
-+			"bar_swipe_left", "bar_swipe_right"
- 		)
- 
- 		actionPreferences.forEach { prefKey ->
-@@ -548,6 +550,17 @@
- 				}
- 		}
- 
-+		fun updateNavHeightPreference(auto: Boolean) {
-+			findPreference<Preference>("nav_height")?.isEnabled = !auto
-+		}
-+		val autoHeight = preferenceManager.sharedPreferences?.getBoolean("auto_nav_height", true) ?: true
-+		updateNavHeightPreference(autoHeight)
-+		findPreference<SwitchPreferenceCompat>("auto_nav_height")?.onPreferenceChangeListener =
-+			Preference.OnPreferenceChangeListener { _, newValue ->
-+				updateNavHeightPreference(newValue as Boolean)
-+				true
-+			}
-+
- 		updateSummaries()
- 	}
- 
-diff -ruN '--exclude=.github' '--exclude=ROADMAP.md' opennavbar_orig/opennavbar/app/src/main/java/com/zariep/opennavbar/SwipeInterceptLayout.kt opennavbar_work/opennavbar/app/src/main/java/com/zariep/opennavbar/SwipeInterceptLayout.kt
---- opennavbar_orig/opennavbar/app/src/main/java/com/zariep/opennavbar/SwipeInterceptLayout.kt	2026-08-11 13:52:36.000000000 +0000
-+++ opennavbar_work/opennavbar/app/src/main/java/com/zariep/opennavbar/SwipeInterceptLayout.kt	2026-08-23 13:27:36.781381770 +0000
-@@ -80,9 +80,9 @@
- 		intercepting = false
- 	}
- 
--	var onSwipeUpCallback: ((MotionEvent) -> Unit)? = null
-+	var onSwipeCallback: ((MotionEvent) -> Unit)? = null
- 
- 	private fun performTouchListenerUp(ev: MotionEvent) {
--		onSwipeUpCallback?.invoke(ev)
-+		onSwipeCallback?.invoke(ev)
- 	}
- }
-\ No newline at end of file
-diff -ruN '--exclude=.github' '--exclude=ROADMAP.md' opennavbar_orig/opennavbar/app/src/main/res/values/arrays.xml opennavbar_work/opennavbar/app/src/main/res/values/arrays.xml
---- opennavbar_orig/opennavbar/app/src/main/res/values/arrays.xml	2026-08-11 13:52:36.000000000 +0000
-+++ opennavbar_work/opennavbar/app/src/main/res/values/arrays.xml	2026-08-23 13:27:36.782094389 +0000
-@@ -36,6 +36,7 @@
- 		<item>Volume Down</item>
- 		<item>Swipe Up</item>
- 		<item>Swipe Down</item>
-+		<item>Cycle recent apps</item>
- 		<item>Custom Activity</item>
- 	</string-array>
- 
-@@ -60,6 +61,7 @@
- 		<item>volume_down</item>
- 		<item>gesture_swipe_up</item>
- 		<item>gesture_swipe_down</item>
-+		<item>cycle_recent_apps</item>
- 		<item>custom_activity</item>
- 	</string-array>
- 
-@@ -90,6 +92,7 @@
- 		<item>Volume Down</item>
- 		<item>Swipe Up</item>
- 		<item>Swipe Down</item>
-+		<item>Cycle recent apps</item>
- 		<item>Custom Activity</item>
- 	</string-array>
- 
-@@ -117,6 +120,7 @@
- 		<item>volume_down</item>
- 		<item>gesture_swipe_up</item>
- 		<item>gesture_swipe_down</item>
-+		<item>cycle_recent_apps</item>
- 		<item>custom_activity</item>
- 	</string-array>
- 
-diff -ruN '--exclude=.github' '--exclude=ROADMAP.md' opennavbar_orig/opennavbar/app/src/main/res/values/strings.xml opennavbar_work/opennavbar/app/src/main/res/values/strings.xml
---- opennavbar_orig/opennavbar/app/src/main/res/values/strings.xml	2026-08-11 13:52:36.000000000 +0000
-+++ opennavbar_work/opennavbar/app/src/main/res/values/strings.xml	2026-08-23 13:27:36.782363008 +0000
-@@ -92,6 +92,8 @@
- 	<string name="nav_pos_right">Right</string>
- 	<string name="nav_pos_natural">Natural (follows rotation)</string>
- 	<string name="nav_pos_rotated">Rotated (opposite side)</string>
-+	<string name="pref_auto_nav_height">Match system navigation bar size</string>
-+	<string name="pref_auto_nav_height_sum">Automatically use the current system navigation bar thickness</string>
- 	<string name="pref_nav_offset_x">Horizontal offset</string>
- 	<string name="pref_nav_offset_x_sum">Shift the bar left or right (px)</string>
- 	<string name="pref_nav_offset_y">Vertical offset</string>
-diff -ruN '--exclude=.github' '--exclude=ROADMAP.md' opennavbar_orig/opennavbar/app/src/main/res/values-es/arrays.xml opennavbar_work/opennavbar/app/src/main/res/values-es/arrays.xml
---- opennavbar_orig/opennavbar/app/src/main/res/values-es/arrays.xml	2026-08-11 13:52:36.000000000 +0000
-+++ opennavbar_work/opennavbar/app/src/main/res/values-es/arrays.xml	2026-08-23 13:27:36.782260766 +0000
-@@ -26,6 +26,7 @@
- 		<item>Bajar volumen</item>
- 		<item>Deslizar hacia arriba</item>
- 		<item>Deslizar hacia abajo</item>
-+		<item>Cambiar entre apps recientes</item>
- 		<item>Actividad personalizada</item>
- 	</string-array>
- 
-@@ -52,6 +53,7 @@
- 		<item>Bajar volumen</item>
- 		<item>Deslizar hacia arriba</item>
- 		<item>Deslizar hacia abajo</item>
-+		<item>Cambiar entre apps recientes</item>
- 		<item>Actividad personalizada</item>
- 	</string-array>
- </resources>
-\ No newline at end of file
-diff -ruN '--exclude=.github' '--exclude=ROADMAP.md' opennavbar_orig/opennavbar/app/src/main/res/values-es/strings.xml opennavbar_work/opennavbar/app/src/main/res/values-es/strings.xml
---- opennavbar_orig/opennavbar/app/src/main/res/values-es/strings.xml	2026-08-11 13:52:36.000000000 +0000
-+++ opennavbar_work/opennavbar/app/src/main/res/values-es/strings.xml	2026-08-23 13:27:36.782487773 +0000
-@@ -92,6 +92,8 @@
- 	<string name="nav_pos_right">Derecha</string>
- 	<string name="nav_pos_natural">Natural (sigue la rotación)</string>
- 	<string name="nav_pos_rotated">Rotada (lado opuesto)</string>
-+	<string name="pref_auto_nav_height">Igualar tamaño de la barra del sistema</string>
-+	<string name="pref_auto_nav_height_sum">Usar automáticamente el grosor actual de la barra de navegación del sistema</string>
- 	<string name="pref_nav_offset_x">Desplazamiento horizontal</string>
- 	<string name="pref_nav_offset_x_sum">Desplaza la barra hacia la izquierda o la derecha (px)</string>
- 	<string name="pref_nav_offset_y">Desplazamiento vertical</string>
-diff -ruN '--exclude=.github' '--exclude=ROADMAP.md' opennavbar_orig/opennavbar/app/src/main/res/xml/preferences_actions.xml opennavbar_work/opennavbar/app/src/main/res/xml/preferences_actions.xml
---- opennavbar_orig/opennavbar/app/src/main/res/xml/preferences_actions.xml	2026-08-11 13:52:36.000000000 +0000
-+++ opennavbar_work/opennavbar/app/src/main/res/xml/preferences_actions.xml	2026-08-23 13:28:29.539604572 +0000
-@@ -59,7 +59,7 @@
- 			app:title="@string/pref_long_home"
- 			app:entries="@array/long_press_actions"
- 			app:entryValues="@array/long_press_values"
--			app:defaultValue="app_menu"
-+			app:defaultValue="all_apps"
- 			app:useSimpleSummaryProvider="true"
- 			app:dependency="enable_long_press" />
- 
-diff -ruN '--exclude=.github' '--exclude=ROADMAP.md' opennavbar_orig/opennavbar/app/src/main/res/xml/preferences_layout.xml opennavbar_work/opennavbar/app/src/main/res/xml/preferences_layout.xml
---- opennavbar_orig/opennavbar/app/src/main/res/xml/preferences_layout.xml	2026-08-11 13:52:36.000000000 +0000
-+++ opennavbar_work/opennavbar/app/src/main/res/xml/preferences_layout.xml	2026-08-23 13:27:36.781978747 +0000
-@@ -50,6 +50,12 @@
- 			app:defaultValue="500"
- 			app:showSeekBarValue="true" />
- 
-+		<SwitchPreferenceCompat
-+			app:key="auto_nav_height"
-+			app:title="@string/pref_auto_nav_height"
-+			app:summary="@string/pref_auto_nav_height_sum"
-+			app:defaultValue="true" />
-+
- 		<com.zariep.opennavbar.EditableSeekBarPreference
- 			app:key="nav_height"
- 			app:title="@string/pref_nav_height"
-PATCH
+          echo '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' | base64 -d | gzip -d > /tmp/features.patch
           cd /tmp/upstream
           patch -p2 < /tmp/features.patch
 
-      - name: Add repository CI and roadmap
+      - name: Add CI and roadmap
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p /tmp/upstream/.github/workflows
           cat > /tmp/upstream/.github/workflows/build-apk.yml <<'YAML'
-name: Build APK
-
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  build-debug-apk:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.4'
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: OpenNavBar-debug-${{ github.sha }}
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-YAML
+          name: Build APK
+          on:
+            push:
+              branches: [main]
+            pull_request:
+              branches: [main]
+            workflow_dispatch:
+          permissions:
+            contents: read
+          jobs:
+            build-debug-apk:
+              runs-on: ubuntu-latest
+              timeout-minutes: 20
+              steps:
+                - uses: actions/checkout@v4
+                - uses: actions/setup-java@v4
+                  with:
+                    distribution: temurin
+                    java-version: '17'
+                - uses: gradle/actions/setup-gradle@v4
+                  with:
+                    gradle-version: '8.4'
+                - name: Build debug APK
+                  run: gradle --no-daemon assembleDebug
+                - uses: actions/upload-artifact@v4
+                  with:
+                    name: OpenNavBar-debug-${{ github.sha }}
+                    path: app/build/outputs/apk/debug/app-debug.apk
+                    if-no-files-found: error
+                    retention-days: 14
+          YAML
+          sed -i 's/^          //' /tmp/upstream/.github/workflows/build-apk.yml
           cat > /tmp/upstream/ROADMAP.md <<'MD'
-# OpenNavBar Roadmap
+          # OpenNavBar Roadmap
 
-## Baseline
-- Source of truth reset to the supplied upstream OpenNavBar snapshot.
-- Android permissions are preserved exactly as supplied in the imported project; feature work adds none.
+          ## Baseline
+          - Source of truth reset to the supplied upstream OpenNavBar snapshot.
+          - Android permissions are preserved exactly as supplied in the imported project; feature work adds none.
 
-## Implemented in this reset
-- [x] Automatic navbar thickness from system navigation-bar insets, with manual fallback.
-- [x] Live power-save color refresh when Android power saver changes state.
-- [x] Full-bar swipe action picker compatibility filtering includes full-bar and rotation actions.
-- [x] Cycle through recently active foreground apps without adding permissions.
+          ## Implemented in this reset
+          - [x] Automatic navbar thickness from system navigation-bar insets, with manual fallback.
+          - [x] Live power-save color refresh when Android power saver changes state.
+          - [x] Full-bar swipe action picker compatibility filtering includes full-bar and rotation actions.
+          - [x] Cycle through recently active foreground apps without adding permissions.
 
-## Verification
-- [ ] CI debug APK build passes.
-- [ ] Test 3-button and gesture navigation modes on-device.
-- [ ] Test power-save transition while overlay stays visible.
-- [ ] Test full-bar swipe custom activity and swipe gesture actions.
-- [ ] Test recent-app cycling across at least three launchable apps.
-MD
+          ## Verification
+          - [ ] CI debug APK build passes.
+          - [ ] Test 3-button and gesture navigation modes on-device.
+          - [ ] Test power-save transition while overlay stays visible.
+          - [ ] Test full-bar swipe custom activity and swipe gesture actions.
+          - [ ] Test recent-app cycling across at least three launchable apps.
+          MD
+          sed -i 's/^          //' /tmp/upstream/ROADMAP.md
 
       - name: Replace repository contents and commit
         shell: bash
