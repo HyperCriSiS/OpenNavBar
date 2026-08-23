@@ -21,12 +21,12 @@
 		<item>Quick Settings</item>
 		<item>Power Menu</item>
 		<!--<item>Split Screen</item>-->
-			<!-- Android 9 and later -->
+			<!--Android 9+-->
 		<item>Lock Screen</item>
 		<item>Take Screenshot</item>
-			<!-- Android 12 and later -->
+			<!--Android 12+-->
 		<item>All Apps Drawer</item>
-			<!-- Android 15 and later -->
+			<!--Android 15+-->
 		<item>Media Play/Pause</item>
 		<item>System Menu</item>
 		<item>Hide Navbar</item>
@@ -36,8 +36,7 @@
 		<item>Volume Down</item>
 		<item>Swipe Up</item>
 		<item>Swipe Down</item>
-		<item>Previous App</item>
-		<item>Next App</item>
+		<item>Cycle recent apps</item>
 		<item>Custom Activity</item>
 	</string-array>
 
@@ -62,8 +61,7 @@
 		<item>volume_down</item>
 		<item>gesture_swipe_up</item>
 		<item>gesture_swipe_down</item>
-		<item>previous_app</item>
-		<item>next_app</item>
+		<item>cycle_recent_apps</item>
 		<item>custom_activity</item>
 	</string-array>
 
@@ -79,12 +77,12 @@
 		<item>Quick Settings</item>
 		<item>Power Menu</item>
 		<!--<item>Split Screen</item>-->
-			<!-- Android 9 and later -->
+			<!--Android 9+-->
 		<item>Lock Screen</item>
 		<item>Take Screenshot</item>
-			<!-- Android 12 and later -->
+			<!--Android 12+-->
 		<item>All Apps Drawer</item>
-			<!-- Android 15 and later -->
+			<!--Android 15+-->
 		<item>Media Play/Pause</item>
 		<item>System Menu</item>
 		<item>Hide Navbar</item>
@@ -94,8 +92,7 @@
 		<item>Volume Down</item>
 		<item>Swipe Up</item>
 		<item>Swipe Down</item>
-		<item>Previous App</item>
-		<item>Next App</item>
+		<item>Cycle recent apps</item>
 		<item>Custom Activity</item>
 	</string-array>
 
@@ -123,8 +120,7 @@
 		<item>volume_down</item>
 		<item>gesture_swipe_up</item>
 		<item>gesture_swipe_down</item>
-		<item>previous_app</item>
-		<item>next_app</item>
+		<item>cycle_recent_apps</item>
 		<item>custom_activity</item>
 	</string-array>
 

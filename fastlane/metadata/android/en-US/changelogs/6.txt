@@ -1,0 +1,6 @@
+- Implement full bar slides
+- Add new actions: Volume Panel, Raise/Lower Volume
+- Implement custom navbar positioning
+- Add manual number editing to seekbars
+- Allow users to define actions when rotating the device
+- Fix navbar not hiding in fullscreen mode
