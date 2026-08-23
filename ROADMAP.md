@@ -2,7 +2,7 @@
 
 ## Baseline
 - Source of truth reset to the supplied upstream OpenNavBar snapshot.
-- Android permissions must remain unchanged.
+- Android permissions are preserved exactly as supplied in the imported project; feature work adds none.
 
 ## Implemented in this reset
 - [x] Automatic navbar thickness from system navigation-bar insets, with manual fallback.

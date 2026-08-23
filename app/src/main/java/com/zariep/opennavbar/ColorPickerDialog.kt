@@ -20,7 +20,7 @@ object MonetColors {
 	const val MONET_SURFACE = "monet_surface"
 	const val MONET_BACKGROUND = "monet_background"
 
-	// Map stored values to localized labels.
+	// Map values so are translatable
 	fun getNamingMap(context: Context): Map<String, String> {
 		return mapOf(
 			context.getString(R.string.monet_name_primary) to MONET_PRIMARY,
@@ -136,7 +136,7 @@ class ColorPickerDialog(
 							binding.colorPreview.setBackgroundColor(currentColor)
 							isUpdatingFromEditText = false
 						} catch (e: IllegalArgumentException) {
-							// Ignore invalid color input.
+							// Invalid color format, ignore
 						}
 					}
 				}

@@ -25,29 +25,24 @@ open class SettingsFragment :
 	PreferenceFragmentCompat(),
 	SharedPreferences.OnSharedPreferenceChangeListener {
 
-	private val actionPreferenceKeys = listOf(
-		"long_press_back", "long_press_home", "long_press_recent",
-		"slide_back", "slide_home", "slide_recent",
-		"override_back", "override_home", "override_recent",
-		"rotate_landscape", "rotate_portrait",
-		"bar_swipe_left", "bar_swipe_right"
-	)
-
 	private var targetPrefKey: String? = null
 	private val activityPickerLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-			val key = targetPrefKey
-			val component = result.data?.getStringExtra("selected_component")
 
-			if (result.resultCode == Activity.RESULT_OK && key != null && component != null) {
-				preferenceManager.sharedPreferences?.edit()
-					?.putString("${key}_custom_target", component)
-					?.apply()
+			if (result.resultCode == Activity.RESULT_OK) {
 
-				findPreference<ListPreference>(key)?.value = "custom_activity"
-				updateSummaries()
+				val component = result.data?.getStringExtra("selected_component")
+
+				targetPrefKey?.let { key ->
+					preferenceManager.sharedPreferences?.edit()
+						?.putString("${key}_custom_target", component)
+						?.apply()
+
+					updateSummaries()
+
+					findPreference<ListPreference>(key)?.value = "custom_activity"
+				}
 			}
-			targetPrefKey = null
 		}
 
 	private fun handleCustomActivitySelection(key: String) {
@@ -94,12 +89,8 @@ open class SettingsFragment :
 
 	private fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
 		if (newValue == "custom_activity") {
-			// Commit the value only after the picker returns successfully. This also
-			// keeps full-bar swipe preferences from pointing to an empty target.
 			handleCustomActivitySelection(preference.key)
-			return false
-		}
-		if (newValue == "gesture_swipe_up" || newValue == "gesture_swipe_down") {
+		} else if (newValue == "gesture_swipe_up" || newValue == "gesture_swipe_down") {
 			showSwipeForceDialog(preference.key)
 		}
 		return true
@@ -153,7 +144,7 @@ open class SettingsFragment :
 		}
 
 	override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-		// Child fragments load their own preference XML.
+		// child fragments load their own XML
 	}
 
 	private fun getMinApiForAction(action: String): Int {
@@ -167,7 +158,13 @@ open class SettingsFragment :
 
 	protected fun removeIncompatiblePreferences() {
 		val currentApiLevel = android.os.Build.VERSION.SDK_INT
-		val actionPreferences = actionPreferenceKeys
+		val actionPreferences = listOf(
+			"long_press_back", "long_press_home", "long_press_recent",
+			"slide_back", "slide_home", "slide_recent",
+			"override_back", "override_home", "override_recent",
+			"rotate_landscape", "rotate_portrait",
+			"bar_swipe_left", "bar_swipe_right"
+		)
 
 		actionPreferences.forEach { prefKey ->
 			findPreference<ListPreference>(prefKey)?.let { listPref ->
@@ -333,7 +330,7 @@ open class SettingsFragment :
 		AlertDialog.Builder(requireContext())
 			.setTitle(getString(titleRes))
 
-			// Display the primary image-source options.
+			// Main list
 			.setItems(options) { _, which ->
 				when {
 					which == 0 -> {
@@ -444,7 +441,7 @@ open class SettingsFragment :
 					getString(R.string.using_default)
 		}
 
-		val dpKeys = listOf("nav_width", "nav_height", "nav_size_adjustment", "icon_separation", "button_hitbox_size", "button_padding", "slide_threshold", "reveal_zone_thickness", "slide_action_threshold")
+		val dpKeys = listOf("nav_width", "nav_height", "icon_separation", "button_hitbox_size", "button_padding", "slide_threshold", "reveal_zone_thickness", "slide_action_threshold")
 		dpKeys.forEach { key ->
 			findPreference<SeekBarPreference>(key)?.let {
 				it.summary = getString(R.string.summary_dp, prefs.getInt(key, it.value))
@@ -455,7 +452,13 @@ open class SettingsFragment :
 			it.summary = getString(R.string.summary_ms, prefs.getInt("auto_hide_delay", 3000))
 		}
 
-		val actionPrefs = actionPreferenceKeys
+		val actionPrefs = listOf(
+			"long_press_back", "long_press_home", "long_press_recent",
+			"slide_back", "slide_home", "slide_recent",
+			"override_back", "override_home", "override_recent",
+			"rotate_landscape", "rotate_portrait",
+			"bar_swipe_left", "bar_swipe_right"
+		)
 		actionPrefs.forEach { key ->
 			findPreference<ListPreference>(key)?.let { pref ->
 				when {
@@ -532,7 +535,13 @@ open class SettingsFragment :
 				true
 			}
 
-		val actionPrefs = actionPreferenceKeys
+		val actionPrefs = listOf(
+			"long_press_back", "long_press_home", "long_press_recent",
+			"slide_back", "slide_home", "slide_recent",
+			"override_back", "override_home", "override_recent",
+			"rotate_landscape", "rotate_portrait",
+			"bar_swipe_left", "bar_swipe_right"
+		)
 
 		actionPrefs.forEach { key ->
 			findPreference<ListPreference>(key)?.onPreferenceChangeListener =
@@ -540,6 +549,17 @@ open class SettingsFragment :
 					onPreferenceChange(preference, newValue)
 				}
 		}
+
+		fun updateNavHeightPreference(auto: Boolean) {
+			findPreference<Preference>("nav_height")?.isEnabled = !auto
+		}
+		val autoHeight = preferenceManager.sharedPreferences?.getBoolean("auto_nav_height", true) ?: true
+		updateNavHeightPreference(autoHeight)
+		findPreference<SwitchPreferenceCompat>("auto_nav_height")?.onPreferenceChangeListener =
+			Preference.OnPreferenceChangeListener { _, newValue ->
+				updateNavHeightPreference(newValue as Boolean)
+				true
+			}
 
 		updateSummaries()
 	}
@@ -594,7 +614,7 @@ open class SettingsFragment :
 		val resolver = requireContext().contentResolver
 		val editor = preferenceManager.sharedPreferences?.edit()
 
-		// Resolve activity names for both release and debug application IDs.
+		// Detect names so settings can be used in both release and debug
 		val releasePkg = "com.zariep.opennavbar"
 		val debugPkg = "com.zariep.opennavbar.debug"
 		val currentPkg = requireContext().packageName
@@ -850,21 +870,6 @@ class LayoutSettingsFragment : SettingsFragment() {
 		}
 
 		findPreference<EditableSeekBarPreference>("nav_width")?.max = screenMaxPx
-
-		val autoSizePreference = findPreference<SwitchPreferenceCompat>("auto_navbar_size")
-		val manualHeightPreference = findPreference<EditableSeekBarPreference>("nav_height")
-		val adjustmentPreference = findPreference<EditableSeekBarPreference>("nav_size_adjustment")
-
-		fun updateSizePreferenceState(autoSizeEnabled: Boolean) {
-			manualHeightPreference?.isEnabled = !autoSizeEnabled
-			adjustmentPreference?.isEnabled = autoSizeEnabled
-		}
-
-		autoSizePreference?.setOnPreferenceChangeListener { _, newValue ->
-			updateSizePreferenceState(newValue as Boolean)
-			true
-		}
-		updateSizePreferenceState(autoSizePreference?.isChecked ?: true)
 	}
 }
 

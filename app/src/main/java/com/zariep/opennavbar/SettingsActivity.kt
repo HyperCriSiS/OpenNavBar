@@ -14,7 +14,7 @@ class SettingsActivity : AppCompatActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 
-		// Force the background only on Android 7-11 to support freeform window mode.
+		// Only force background on Android 7-11 for freeform mode fix
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
 			window.setBackgroundDrawableResource(R.color.window_background)
 		}

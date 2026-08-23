@@ -59,7 +59,7 @@
 			app:title="@string/pref_long_home"
 			app:entries="@array/long_press_actions"
 			app:entryValues="@array/long_press_values"
-			app:defaultValue="app_menu"
+			app:defaultValue="all_apps"
 			app:useSimpleSummaryProvider="true"
 			app:dependency="enable_long_press" />
 
@@ -160,7 +160,7 @@
 			app:summary="@string/pref_bar_swipe_enable_sum"
 			app:defaultValue="false" />
 
-<!-- TODO: Implement full-bar swipe handling while the navigation bar is hidden.
+<!-- TODO: FIX THIS, dunno how to properly implement slide when navbar is hidden
 		<SwitchPreferenceCompat
 			app:key="bar_swipe_require_visible"
 			app:title="@string/pref_bar_swipe_require_visible"

@@ -80,11 +80,7 @@
 	<string name="monet_name_background">Background</string>
 
 	<string name="pref_nav_width">Navigation Bar Width</string>
-	<string name="pref_auto_navbar_size">Match system navigation bar size</string>
-	<string name="pref_auto_navbar_size_sum">Automatically use the exact area reserved by Android for the system navigation bar</string>
-	<string name="pref_nav_height">Manual Navigation Bar Height</string>
-	<string name="pref_nav_size_adjustment">Automatic size adjustment</string>
-	<string name="pref_nav_size_adjustment_sum">Fine-tune the detected system navigation bar size</string>
+	<string name="pref_nav_height">Navigation Bar Height</string>
 	<string name="pref_icon_sep">Icon Separation</string>
 	<string name="pref_hitbox_size">Button Width</string>
 	<string name="pref_padding">Button Padding</string>
@@ -96,6 +92,8 @@
 	<string name="nav_pos_right">Right</string>
 	<string name="nav_pos_natural">Natural (follows rotation)</string>
 	<string name="nav_pos_rotated">Rotated (opposite side)</string>
+	<string name="pref_auto_nav_height">Match system navigation bar size</string>
+	<string name="pref_auto_nav_height_sum">Automatically use the current system navigation bar thickness</string>
 	<string name="pref_nav_offset_x">Horizontal offset</string>
 	<string name="pref_nav_offset_x_sum">Shift the bar left or right (px)</string>
 	<string name="pref_nav_offset_y">Vertical offset</string>

@@ -92,6 +92,8 @@
 	<string name="nav_pos_right">Derecha</string>
 	<string name="nav_pos_natural">Natural (sigue la rotación)</string>
 	<string name="nav_pos_rotated">Rotada (lado opuesto)</string>
+	<string name="pref_auto_nav_height">Igualar tamaño de la barra del sistema</string>
+	<string name="pref_auto_nav_height_sum">Usar automáticamente el grosor actual de la barra de navegación del sistema</string>
 	<string name="pref_nav_offset_x">Desplazamiento horizontal</string>
 	<string name="pref_nav_offset_x_sum">Desplaza la barra hacia la izquierda o la derecha (px)</string>
 	<string name="pref_nav_offset_y">Desplazamiento vertical</string>

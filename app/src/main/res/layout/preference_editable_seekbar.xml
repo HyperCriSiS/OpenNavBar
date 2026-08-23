@@ -39,7 +39,8 @@
 
 	</LinearLayout>
 
-	<!-- SeekBarPreference requires this view to remain visible; hiding it causes a crash. -->
+	<!-- Visibility is required by SeekBarPreference
+		(if not, it will crash) -->
 	<TextView
 		android:id="@id/seekbar_value"
 		android:layout_width="0dp"

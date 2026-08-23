@@ -2,7 +2,8 @@
 
 Open source alternative navigation bar for Android.
 
-[![LiberaPay](https://liberapay.com/assets/widgets/donate.svg)](https://liberapay.com/zariep/donate) 
+[![LiberaPay](https://liberapay.com/assets/widgets/donate.svg)](https://liberapay.com/zariep/donate)
+<a href='https://ko-fi.com/C0C1MBGAV' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi5.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a> 
 
 <table>
   <tr>
@@ -93,8 +94,8 @@ keytool -genkey -v -keystore app/my-release-key.jks -keyalg RSA -keysize 2048 -v
 
 ```
 
-> [!IMPORTANT]  
-> This command will prompt you for a password. Set a password and keep note of the **Alias** you choose.  
+> [!IMPORTANT]
+> This command will prompt you for a password. Set a password and keep note of the **Alias** you choose.
 
 > The file `my-release-key.jks` will be created in the **root directory**
 
@@ -113,7 +114,7 @@ RELEASE_KEY_ALIAS=zariep
 
 </details>
 
-## 3. Build the Program
+## Build
 
 ### Debug Build (For Development)
 
