@@ -9,12 +9,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 1
       - name: Restore parent files and apply fix
         shell: bash
         run: |
           set -euo pipefail
-          git checkout HEAD~2 -- app/src/main/java/com/zariep/opennavbar/NavigationOverlayService.kt app/src/main/res/xml/accessibility_service_config.xml ROADMAP.md
+          git fetch --depth=1 origin 7552546a605d725fff34a013ae8d32de912589ee
+          git checkout FETCH_HEAD -- app/src/main/java/com/zariep/opennavbar/NavigationOverlayService.kt app/src/main/res/xml/accessibility_service_config.xml ROADMAP.md
           python3 - <<'PY'
           from pathlib import Path
           p=Path('app/src/main/java/com/zariep/opennavbar/NavigationOverlayService.kt')
