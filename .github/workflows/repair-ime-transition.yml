@@ -14,7 +14,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git checkout HEAD^ -- app/src/main/java/com/zariep/opennavbar/NavigationOverlayService.kt app/src/main/res/xml/accessibility_service_config.xml ROADMAP.md
+          git checkout HEAD~2 -- app/src/main/java/com/zariep/opennavbar/NavigationOverlayService.kt app/src/main/res/xml/accessibility_service_config.xml ROADMAP.md
           python3 - <<'PY'
           from pathlib import Path
           p=Path('app/src/main/java/com/zariep/opennavbar/NavigationOverlayService.kt')
