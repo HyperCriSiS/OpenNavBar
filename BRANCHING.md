@@ -25,9 +25,15 @@ Branch from the current `main`, keep the scope cohesive, merge back into `main`,
 
 Stacked pull requests are acceptable when one unfinished change genuinely depends on another. They are temporary dependency chains, not permanent module branches.
 
-## Roadmap
+## Documentation authority
 
-The authoritative roadmap must live on `main`. Feature branches may update it as part of their pull request, but a roadmap that exists only on a long-lived side branch is not authoritative.
+The authoritative `ROADMAP.md`, `TODO.md`, project status and all other project-global current-state documentation live on `main`.
+
+Development branches document their own delta rather than maintaining an independent global project state. A canonical document edited on a side branch is only a proposed change until merged and must be reconciled with the latest `main` before integration. A roadmap, TODO state or other global state that exists only on a side branch is not authoritative.
+
+Feature designs, migrations, ADRs, API/behavior deltas and change-specific test specifications may travel with the code that requires them. After merge, permanent project-wide state must be reflected by the canonical documentation on `main`.
+
+Details: `docs/engineering/PROJECT-PLAYBOOK.md`.
 
 ## Repository hygiene
 
