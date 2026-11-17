@@ -36,6 +36,7 @@ import android.view.MotionEvent
 import android.view.ContextThemeWrapper
 import com.google.android.material.color.DynamicColors
 import android.media.AudioManager
+import android.util.Log
 
 class NavigationOverlayService : AccessibilityService(),
 	SharedPreferences.OnSharedPreferenceChangeListener {
@@ -62,13 +63,19 @@ class NavigationOverlayService : AccessibilityService(),
 	private var autoHideRunnable: Runnable? = null
 	private var isHidden = false
 	private var isRotating = false
-	private val rotationSettleRunnable = Runnable { isRotating = false }
+	private val rotationSettleRunnable = Runnable {
+		isRotating = false
+		reconcileWindowState()
+	}
 	private var isFullscreenHidden = false
-	private var pendingNavBarsVisible: Boolean? = null
+	private var isHiding = false
+	// Set by the "hide_navbar" action so the self-healing check does not undo an explicit hide.
+	private var isManuallyHidden = false
 
 	private var insetsDebounce: Runnable? = null
 
 	companion object {
+		private const val TAG = "OpenNavBar"
 		private const val NOTIFICATION_ID = 1001
 		private const val CHANNEL_ID = "nav_overlay_channel"
 	}
@@ -186,34 +193,61 @@ class NavigationOverlayService : AccessibilityService(),
 		if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
 			eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED ||
 			eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
-			reconcileWindowState()
+			// Content changes arrive in bursts: throttle them through the delayed check below
+			// instead of resetting it, so a constantly updating app cannot starve it.
+			if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+				if (navBarCheckRunnable != null) return
+			} else {
+				reconcileWindowState()
+			}
 
 			// IME and floating voice-input windows can disappear before the accessibility
 			// window list/insets have settled. Re-check once after the transition so a
 			// temporary system navbar cannot leave OpenNavBar stuck hidden.
 			navBarCheckRunnable?.let { handler.removeCallbacks(it) }
-			navBarCheckRunnable = Runnable { reconcileWindowState() }
+			navBarCheckRunnable = Runnable {
+				navBarCheckRunnable = null
+				reconcileWindowState()
+			}
 			handler.postDelayed(navBarCheckRunnable!!, 350)
 		}
 	}
 
 	private fun reconcileWindowState() {
-		if (isLockHidden) return
+		if (isLockHidden || overlayView == null) {
+			// Recover when the unlock broadcast was missed or the overlay could not be added.
+			if (!powerManager.isInteractive || keyguardManager.isKeyguardLocked) return
+			applyLockVisibility(true)
+			if (overlayView == null) return
+		}
 
 		val keyboardVisible = checkIsKeyboardVisible()
 		handleKeyboardStateChange(keyboardVisible)
 
-		if (!prefs.getBoolean("hide_on_fullscreen", true) || isRotating) return
-
-		val navBarVisible = isSystemNavBarVisible()
-		if (!navBarVisible && !isHidden) {
-			isFullscreenHidden = true
-			scheduleTemporaryHide(prefs.getInt("auto_hide_delay", 3000).toLong())
-		} else if (navBarVisible && isFullscreenHidden) {
+		if (!prefs.getBoolean("hide_on_fullscreen", true)) {
 			isFullscreenHidden = false
-			if (!prefs.getBoolean("auto_hide_enabled", false) && !keyboardVisible) {
-				showOverlayAnimated()
+		} else if (!isRotating) {
+			val navBarVisible = isSystemNavBarVisible()
+			if (!navBarVisible && !isHidden && !isFullscreenHidden) {
+				isFullscreenHidden = true
+				scheduleTemporaryHide(prefs.getInt("auto_hide_delay", 3000).toLong())
+			} else if (navBarVisible) {
+				isFullscreenHidden = false
 			}
+		}
+
+		// Level-triggered safety net: when no reason to hide remains, cancel any pending
+		// temporary hide and make sure the bar is visible. Without this, a short fullscreen
+		// phase could leave the bar hidden until a setting was changed.
+		val autoHide = prefs.getBoolean("auto_hide_enabled", false)
+		val keyboardHides = keyboardVisible && prefs.getBoolean("hide_on_keyboard", true)
+		if (!autoHide && !keyboardHides && !isFullscreenHidden && !isManuallyHidden) {
+			autoHideRunnable?.let { handler.removeCallbacks(it) }
+			showOverlayAnimated()
+		}
+
+		if (isHidden) {
+			if (revealZoneView == null) showRevealZone() else setRevealZoneTouchable(true)
 		}
 	}
 
@@ -336,10 +370,10 @@ class NavigationOverlayService : AccessibilityService(),
 			DynamicColors.wrapContextIfAvailable(it)
 		}
 
-		overlayView = LayoutInflater.from(this).inflate(R.layout.navigation_overlay, null, false)
+		val view = LayoutInflater.from(this).inflate(R.layout.navigation_overlay, null, false)
 
 		// Keep fullscreen/IME state synchronized with display inset changes.
-		ViewCompat.setOnApplyWindowInsetsListener(overlayView!!) { _, insets ->
+		ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
 			insetsDebounce?.let { handler.removeCallbacks(it) }
 			insetsDebounce = Runnable { reconcileWindowState() }
 			handler.postDelayed(insetsDebounce!!, 200)
@@ -368,7 +402,14 @@ class NavigationOverlayService : AccessibilityService(),
 			params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
 		}
 
-		windowManager.addView(overlayView, params)
+		try {
+			windowManager.addView(view, params)
+		} catch (e: Exception) {
+			// Retried by reconcileWindowState() on the next window event.
+			Log.w(TAG, "Could not add overlay", e)
+			return
+		}
+		overlayView = view
 		updateOverlayLive()
 	}
 
@@ -499,8 +540,22 @@ class NavigationOverlayService : AccessibilityService(),
 		params.x = offsetX
 		params.y = offsetY
 
-		windowManager.updateViewLayout(view, params)
+		try {
+			windowManager.updateViewLayout(view, params)
+		} catch (e: Exception) {
+			// The window is gone; drop it so reconcileWindowState() recreates it.
+			Log.w(TAG, "Could not update overlay", e)
+			removeOverlay()
+			return
+		}
+		// Stop a running hide animation so its end action cannot hide the bar again.
+		view.animate().cancel()
+		isHiding = false
 		isHidden = false
+		// Re-evaluate fullscreen on the next event, so the bar hides again if still fullscreen.
+		isFullscreenHidden = false
+		isManuallyHidden = false
+		setRevealZoneTouchable(false)
 		view.visibility = View.VISIBLE
 		view.alpha = 1f
 		view.translationX = 0f
@@ -514,13 +569,22 @@ class NavigationOverlayService : AccessibilityService(),
 	private fun removeOverlay() {
 		autoHideRunnable?.let { handler.removeCallbacks(it) }
 		overlayView?.let {
-			windowManager.removeView(it)
+			it.animate().cancel()
+			try {
+				windowManager.removeView(it)
+			} catch (_: Exception) {}
 			overlayView = null
 		}
+		setRevealZoneTouchable(false)
+		isHiding = false
+		isHidden = false
+		isFullscreenHidden = false
+		isManuallyHidden = false
 	}
 
 	private fun showRevealZone() {
 		removeRevealZone()
+		if (isLockHidden) return
 
 		val position = resolvePosition() // "bottom" | "left" | "right"
 		val isVerticalBar = position == "left" || position == "right"
@@ -572,8 +636,6 @@ class NavigationOverlayService : AccessibilityService(),
 			}
 		}
 
-		revealZoneView = zone
-
 		val params = WindowManager.LayoutParams(
 			if (isVerticalBar) zoneThickness else WindowManager.LayoutParams.MATCH_PARENT,
 				if (isVerticalBar) WindowManager.LayoutParams.MATCH_PARENT else zoneThickness,
@@ -592,7 +654,12 @@ class NavigationOverlayService : AccessibilityService(),
 			params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 		}
 
-		windowManager.addView(revealZoneView, params)
+		try {
+			windowManager.addView(zone, params)
+			revealZoneView = zone
+		} catch (e: Exception) {
+			Log.w(TAG, "Could not add reveal zone", e)
+		}
 	}
 
 	private fun removeRevealZone() {
@@ -614,69 +681,76 @@ class NavigationOverlayService : AccessibilityService(),
 		handler.postDelayed(autoHideRunnable!!, delay.toLong())
 	}
 
-	private fun hideOverlay() {
-		if (overlayView == null || isHidden) return
-			val position = resolvePosition()
+	private fun hideOverlay(manual: Boolean = false) {
+		val view = overlayView ?: return
+		if (manual) isManuallyHidden = true
+		if (isHidden) return
+		val position = resolvePosition()
 
-			val tx = when (position) {
-				"left" -> -overlayView!!.width.toFloat()
-				"right" -> overlayView!!.width.toFloat()
-				else -> 0f
-			}
-			val ty = when (position) {
-				"bottom" -> overlayView!!.height.toFloat()
-				else -> 0f
-			}
+		val tx = when (position) {
+			"left" -> -view.width.toFloat()
+			"right" -> view.width.toFloat()
+			else -> 0f
+		}
+		val ty = when (position) {
+			"bottom" -> view.height.toFloat()
+			else -> 0f
+		}
 
-			overlayView?.animate()
-			?.translationX(tx)
-			?.translationY(ty)
-			?.alpha(0f)
-			?.setDuration(250)
-			?.withEndAction {
-				overlayView?.visibility = View.GONE
+		isHiding = true
+		view.animate()
+			.translationX(tx)
+			.translationY(ty)
+			.alpha(0f)
+			.setDuration(250)
+			.withEndAction {
+				// The overlay may have been recreated (lock/unlock) while animating.
+				if (overlayView !== view) return@withEndAction
+				isHiding = false
+				view.visibility = View.GONE
 				isHidden = true
-				enableRevealZoneTouch()
+				setRevealZoneTouchable(true)
 			}
-			?.start()
+			.start()
 	}
 
 	private fun showOverlayAnimated() {
-// 		if (isLockHidden) return
-		if (overlayView == null || !isHidden) return
-		val isLandscape = currentOrientation == Configuration.ORIENTATION_LANDSCAPE
+		val view = overlayView ?: return
+		isManuallyHidden = false
+		// A hide animation that is still running counts as hidden: cancel it and show again.
+		if (!isHidden && !isHiding) return
 
-		overlayView?.apply {
-			visibility = View.VISIBLE
-			animate()
-				.translationY(0f)
-				.translationX(0f)
-				.alpha(1f)
-				.setDuration(200)
-				.start()
-		}
+		view.animate().cancel()
+		isHiding = false
+		view.visibility = View.VISIBLE
+		view.animate()
+			.translationY(0f)
+			.translationX(0f)
+			.alpha(1f)
+			.setDuration(200)
+			.start()
 
 		isHidden = false
-		disableRevealZoneTouch()
+		// Re-evaluate fullscreen on the next event, so a bar revealed in fullscreen hides again.
+		isFullscreenHidden = false
+		setRevealZoneTouchable(false)
 
 		if (prefs.getBoolean("auto_hide_enabled", false) && !checkIsKeyboardVisible()) {
 			scheduleAutoHide()
 		}
 	}
 
-	private fun enableRevealZoneTouch() {
-		revealZoneView?.let { zone ->
-			val params = zone.layoutParams as WindowManager.LayoutParams
-			params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+	private fun setRevealZoneTouchable(touchable: Boolean) {
+		val zone = revealZoneView ?: return
+		val params = zone.layoutParams as? WindowManager.LayoutParams ?: return
+		val notTouchable = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+		val flags = if (touchable) params.flags and notTouchable.inv() else params.flags or notTouchable
+		if (flags == params.flags) return
+		params.flags = flags
+		try {
 			windowManager.updateViewLayout(zone, params)
-		}
-	}
-
-	private fun disableRevealZoneTouch() {
-		revealZoneView?.let { zone ->
-			val params = zone.layoutParams as WindowManager.LayoutParams
-			params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-			windowManager.updateViewLayout(zone, params)
+		} catch (e: Exception) {
+			Log.w(TAG, "Could not update reveal zone", e)
 		}
 	}
 
@@ -736,7 +810,7 @@ class NavigationOverlayService : AccessibilityService(),
 		}
 
 		if (actionString == "hide_navbar") {
-			hideOverlay()
+			hideOverlay(manual = true)
 			return
 		}
 		if (actionString == "show_navbar") {
@@ -1046,7 +1120,7 @@ class NavigationOverlayService : AccessibilityService(),
 		}
 
 		when (actionString) {
-			"hide_navbar" -> { hideOverlay(); return }
+			"hide_navbar" -> { hideOverlay(manual = true); return }
 			"show_navbar" -> { showOverlayAnimated(); return }
 			"custom_activity" -> { executeCustomActivity(prefKey); return }
 			"cycle_recent_apps" -> { cycleRecentApp(); return }
