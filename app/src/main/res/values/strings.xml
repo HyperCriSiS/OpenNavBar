@@ -120,6 +120,8 @@
 	<string name="pref_auto_hide_summary">Hide navigation bar when not in use</string>
 	<string name="pref_hide_keyboard">Hide when keyboard appears</string>
 	<string name="pref_hide_keyboard_sum">Automatically hide the bar while typing, even if auto-hide is off</string>
+	<string name="pref_hide_fullscreen">Hide in fullscreen</string>
+	<string name="pref_hide_fullscreen_sum">Hide the bar while an app hides the system navigation bar</string>
 	<string name="pref_auto_hide_delay">Auto hide delay</string>
 	<string name="pref_require_slide">Require slide to reveal</string>
 	<string name="pref_require_slide_sum">Drag from edge to show navigation bar (prevents accidental touches)</string>
@@ -166,6 +168,8 @@
 	<string name="toast_export_success">Settings exported successfully</string>
 	<string name="toast_export_failed">Export failed: %s</string>
 	<string name="toast_import_success">Settings imported successfully. Restart recommended.</string>
+	<string name="toast_custom_activity_missing">No custom activity selected</string>
+	<string name="toast_custom_activity_failed">Could not launch %s</string>
 	<string name="toast_import_failed">Import failed: %s</string>
 
 	<string name="color_picker_title_background">Background Color</string>

@@ -126,6 +126,12 @@
 			app:summary="@string/pref_hide_keyboard_sum"
 			app:defaultValue="true" />
 
+		<SwitchPreferenceCompat
+			app:key="hide_on_fullscreen"
+			app:title="@string/pref_hide_fullscreen"
+			app:summary="@string/pref_hide_fullscreen_sum"
+			app:defaultValue="true" />
+
 		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="auto_hide_delay"
 			app:title="@string/pref_auto_hide_delay"

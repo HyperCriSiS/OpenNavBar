@@ -90,6 +90,8 @@ open class SettingsFragment :
 	private fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
 		if (newValue == "custom_activity") {
 			handleCustomActivitySelection(preference.key)
+			// The value is stored only once an activity was picked, so canceling keeps the old action.
+			return false
 		} else if (newValue == "gesture_swipe_up" || newValue == "gesture_swipe_down") {
 			showSwipeForceDialog(preference.key)
 		}
@@ -213,11 +215,17 @@ open class SettingsFragment :
 			file.delete()
 		}
 
-		requireContext().contentResolver.openInputStream(uri)?.use { input ->
-			FileOutputStream(file, false).use { output ->
-				input.copyTo(output)
-				output.flush()
-			}
+		try {
+			requireContext().contentResolver.openInputStream(uri)?.use { input ->
+				FileOutputStream(file, false).use { output ->
+					input.copyTo(output)
+					output.flush()
+				}
+			} ?: throw IOException("Cannot open $uri")
+		} catch (e: Exception) {
+			file.delete()
+			Toast.makeText(requireContext(), getString(R.string.toast_image_save_failed, e.message), Toast.LENGTH_LONG).show()
+			return
 		}
 
 		preferenceManager.sharedPreferences?.edit()
@@ -565,13 +573,20 @@ open class SettingsFragment :
 	}
 
 	private fun exportSettings(uri: Uri) {
+		try {
+			writeExport(uri)
+		} catch (e: Exception) {
+			Toast.makeText(requireContext(), getString(R.string.toast_export_failed, e.message), Toast.LENGTH_LONG).show()
+		}
+	}
+
+	private fun writeExport(uri: Uri) {
 
 		val resolver = requireContext().contentResolver
+		val stream = resolver.openOutputStream(uri) ?: throw IOException("Cannot open $uri")
 
 		ZipOutputStream(
-			BufferedOutputStream(
-				resolver.openOutputStream(uri)
-			)
+			BufferedOutputStream(stream)
 		).use { output ->
 
 			// Export preferences
@@ -611,58 +626,71 @@ open class SettingsFragment :
 	}
 
 	private fun performImport(uri: Uri) {
-		val resolver = requireContext().contentResolver
-		val editor = preferenceManager.sharedPreferences?.edit()
+		val prefs = preferenceManager.sharedPreferences ?: return
+		try {
+			readImport(uri, prefs)
+		} catch (e: Exception) {
+			// Nothing is stored unless the whole import was read.
+			Toast.makeText(requireContext(), getString(R.string.toast_import_failed, e.message), Toast.LENGTH_LONG).show()
+			return
+		}
+		updateSummaries()
 
-		// Detect names so settings can be used in both release and debug
-		val releasePkg = "com.zariep.opennavbar"
-		val debugPkg = "com.zariep.opennavbar.debug"
+		Toast.makeText(requireContext(), getString(R.string.toast_import_success), Toast.LENGTH_SHORT).show()
+	}
+
+	private fun readImport(uri: Uri, prefs: SharedPreferences) {
+		val resolver = requireContext().contentResolver
+		val editor = prefs.edit()
+		val existing = prefs.all
+		val images = HashMap<String, ByteArray>()
+
+		// The release or debug package name, as a whole name, so exports work in both builds.
+		// Class names keep their package, so a following "." is not matched.
+		val packagePattern = Regex("""com\.zariep\.opennavbar(\.debug)?(?=/|$)""")
 		val currentPkg = requireContext().packageName
+		val stream = resolver.openInputStream(uri) ?: throw IOException("Cannot open $uri")
 
 		ZipInputStream(
-			BufferedInputStream(
-				resolver.openInputStream(uri)
-			)
+			BufferedInputStream(stream)
 		).use { input ->
 			var entry: ZipEntry?
 			while (input.nextEntry.also { entry = it } != null) {
-				val name = entry!!.name
+				// Only a bare file name, so an entry cannot write outside the files folder.
+				val name = File(entry!!.name).name
 				when {
 					name == "preferences.json" -> {
 						val json = JSONObject(input.readBytes().toString(Charsets.UTF_8))
 
-						json.keys().forEach { originalKey ->
-							val key = originalKey.replace(releasePkg, currentPkg)
-								.replace(debugPkg, currentPkg)
-
-							val value = json.get(originalKey)
+						json.keys().forEach { key ->
+							val value = json.get(key)
+							// Skip values whose type differs from the stored one, so a reader cannot crash.
+							val current = existing[key]
+							if (current != null && current::class != value::class) return@forEach
 
 							when (value) {
 								is String -> {
-									val sanitizedValue = value.replace(releasePkg, currentPkg)
-										.replace(debugPkg, currentPkg)
-									editor?.putString(key, sanitizedValue)
+									val stored = if (key.endsWith("_image_path"))
+										File(requireContext().filesDir, File(value).name).absolutePath
+									else
+										packagePattern.replace(value, currentPkg)
+									editor.putString(key, stored)
 								}
-								is Int -> editor?.putInt(key, value)
-								is Boolean -> editor?.putBoolean(key, value)
-								is Long -> editor?.putLong(key, value)
-								is Float -> editor?.putFloat(key, value)
+								is Int -> editor.putInt(key, value)
+								is Boolean -> editor.putBoolean(key, value)
+								is Long -> editor.putLong(key, value)
 							}
 						}
 					}
 
-					name.endsWith("_button.png") -> {
-						val file = File(requireContext().filesDir, name)
-						FileOutputStream(file).use { input.copyTo(it) }
-					}
+					name.endsWith("_button.png") -> images[name] = input.readBytes()
 				}
 			}
 		}
 
-		editor?.apply()
-		updateSummaries()
-
-		Toast.makeText(requireContext(), getString(R.string.toast_import_success), Toast.LENGTH_SHORT).show()
+		// Write images only after the whole archive was read, so a broken file changes nothing.
+		images.forEach { (name, bytes) -> File(requireContext().filesDir, name).writeBytes(bytes) }
+		editor.apply()
 	}
 
 	private fun importSettings(uri: Uri) {
@@ -683,7 +711,7 @@ open class SettingsFragment :
 			.setTitle(getString(R.string.dialog_full_restart_title))
 			.setMessage(getString(R.string.dialog_full_restart_message))
 			.setPositiveButton(getString(R.string.dialog_restart)) { _, _ ->
-				System.exit(0)
+				requestOverlayRestart(requireContext())
 			}
 			.setNegativeButton(getString(R.string.dialog_cancel), null)
 			.show()

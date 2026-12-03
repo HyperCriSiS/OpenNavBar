@@ -4,85 +4,58 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.widget.LinearLayout
+import kotlin.math.abs
 
+// Detects a swipe along the bar, whether it starts on a button or in the gap between buttons.
 class SwipeInterceptLayout(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
 
-	var swipeThreshold = 40f
-	internal var intercepting = false
-	internal var swipeStartX = 0f
+	var swipeThreshold = Float.MAX_VALUE
+	// Called once per swipe with true for right (or down on a vertical bar).
+	var onSwipe: ((forward: Boolean) -> Unit)? = null
+
+	private var startX = 0f
 	private var startY = 0f
-	private var ownGesture = false
+	private var swiping = false
+
+	private fun along(ev: MotionEvent) = if (orientation == VERTICAL) ev.rawY - startY else ev.rawX - startX
+	private fun across(ev: MotionEvent) = if (orientation == VERTICAL) ev.rawX - startX else ev.rawY - startY
+
+	private fun isSwipe(ev: MotionEvent): Boolean {
+		val distance = abs(along(ev))
+		return distance >= swipeThreshold && distance > abs(across(ev)) * 1.5f
+	}
 
 	override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
-		when (ev.action) {
+		when (ev.actionMasked) {
 			MotionEvent.ACTION_DOWN -> {
-				swipeStartX = ev.rawX
+				startX = ev.rawX
 				startY = ev.rawY
-				intercepting = false
-				ownGesture = false
+				swiping = false
 			}
-			MotionEvent.ACTION_MOVE -> {
-				val dx = Math.abs(ev.rawX - swipeStartX)
-				val dy = Math.abs(ev.rawY - startY)
-				if (!intercepting && dx >= swipeThreshold && dx > dy * 1.5f) {
-					intercepting = true
-					return true
-				}
-			}
-			MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-				intercepting = false
+			MotionEvent.ACTION_MOVE -> if (!swiping && isSwipe(ev)) {
+				swiping = true
+				return true
 			}
 		}
 		return false
 	}
 
 	override fun onTouchEvent(ev: MotionEvent): Boolean {
-		when (ev.action) {
+		when (ev.actionMasked) {
 			MotionEvent.ACTION_DOWN -> {
-				swipeStartX = ev.rawX
+				startX = ev.rawX
 				startY = ev.rawY
-				ownGesture = true
-				intercepting = false
+				swiping = false
 				return true
 			}
-			MotionEvent.ACTION_MOVE -> {
-				if (ownGesture && !intercepting) {
-					val dx = Math.abs(ev.rawX - swipeStartX)
-					val dy = Math.abs(ev.rawY - startY)
-					if (dx >= swipeThreshold && dx > dy * 1.5f) {
-						intercepting = true
-					}
-				}
+			MotionEvent.ACTION_MOVE -> if (!swiping && isSwipe(ev)) swiping = true
+			MotionEvent.ACTION_UP -> if (swiping) {
+				swiping = false
+				onSwipe?.invoke(along(ev) > 0)
+				return true
 			}
-			MotionEvent.ACTION_UP -> {
-				if (ownGesture && intercepting) {
-					intercepting = false
-					ownGesture = false
-					val fakeUp = MotionEvent.obtain(ev)
-					callOnTouchListenerUp(fakeUp)
-					fakeUp.recycle()
-					return true
-				}
-				ownGesture = false
-				intercepting = false
-			}
-			MotionEvent.ACTION_CANCEL -> {
-				ownGesture = false
-				intercepting = false
-			}
+			MotionEvent.ACTION_CANCEL -> swiping = false
 		}
 		return super.onTouchEvent(ev)
-	}
-
-	private fun callOnTouchListenerUp(ev: MotionEvent) {
-		intercepting = true
-		performTouchListenerUp(ev)
-		intercepting = false
-	}
-
-	var onSwipeCallback: ((MotionEvent) -> Unit)? = null
-
-	private fun performTouchListenerUp(ev: MotionEvent) {
-		onSwipeCallback?.invoke(ev)
 	}
 }

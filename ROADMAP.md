@@ -12,7 +12,7 @@
 - [x] Recover OpenNavBar after IME/voice-input window transitions (including FUTO Voice Input) by tracking window-list changes and resynchronizing navbar/keyboard state.
 
 ## Verification
-- [ ] CI debug APK build passes.
+- [x] CI debug APK build passes.
 - [ ] Test 3-button and gesture navigation modes on-device.
 - [ ] Test power-save transition while overlay stays visible.
 - [ ] Test full-bar swipe custom activity and swipe gesture actions.
