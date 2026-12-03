@@ -64,6 +64,44 @@
 			app:title="@string/pref_recent_image"
 			app:summary="@string/using_default" />
 
+		<Preference
+			app:key="pick_keyboard_image"
+			app:title="@string/pref_keyboard_image"
+			app:summary="@string/using_default" />
+
+		<com.zariep.opennavbar.EditableSeekBarPreference
+			app:key="back_icon_scale"
+			app:title="@string/pref_back_icon_scale"
+			app:summary="@string/pref_button_icon_scale_sum"
+			app:min="25"
+			android:max="200"
+			app:defaultValue="100"
+			app:showSeekBarValue="true" />
+
+		<com.zariep.opennavbar.EditableSeekBarPreference
+			app:key="home_icon_scale"
+			app:title="@string/pref_home_icon_scale"
+			app:min="25"
+			android:max="200"
+			app:defaultValue="100"
+			app:showSeekBarValue="true" />
+
+		<com.zariep.opennavbar.EditableSeekBarPreference
+			app:key="recent_icon_scale"
+			app:title="@string/pref_recent_icon_scale"
+			app:min="25"
+			android:max="200"
+			app:defaultValue="100"
+			app:showSeekBarValue="true" />
+
+		<com.zariep.opennavbar.EditableSeekBarPreference
+			app:key="keyboard_icon_scale"
+			app:title="@string/pref_keyboard_icon_scale"
+			app:min="25"
+			android:max="200"
+			app:defaultValue="100"
+			app:showSeekBarValue="true" />
+
 	</PreferenceCategory>
 
 </PreferenceScreen>

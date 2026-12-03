@@ -48,6 +48,7 @@ class NavigationOverlayService : AccessibilityService(),
 	private lateinit var prefs: SharedPreferences
 	private lateinit var vibrator: Vibrator
 	private var lastKeyboardState = false
+	private var keyboardButton: View? = null
 
 	private var overlayView: View? = null
 	private var revealZoneView: View? = null
@@ -78,6 +79,12 @@ class NavigationOverlayService : AccessibilityService(),
 	private var insetsDebounce: Runnable? = null
 
 	companion object {
+		fun keyboardIconRes(style: String?) = when (style) {
+			"keyboard" -> R.drawable.ic_keyboard
+			"keyboard_outline" -> R.drawable.ic_keyboard_outline
+			else -> R.drawable.ic_keyboard_globe
+		}
+
 		private const val TAG = "OpenNavBar"
 		private const val NOTIFICATION_ID = 1001
 		private const val CHANNEL_ID = "nav_overlay_channel"
@@ -283,6 +290,8 @@ class NavigationOverlayService : AccessibilityService(),
 			return
 		}
 		if (packageName == currentForegroundPackage) return
+		// On the home screen no app is current, so "last app" returns to the newest one.
+		if (packageName == getHomePackage()) currentForegroundPackage = null
 		// Only track launchable apps: skip the keyboard, the launcher and helper windows.
 		if (packageManager.getLaunchIntentForPackage(packageName) == null ||
 			packageName == getHomePackage() || packageName == getInputMethodPackage()) return
@@ -306,29 +315,54 @@ class NavigationOverlayService : AccessibilityService(),
 		)?.substringBefore('/')
 	}
 
-	private fun cycleRecentApp() {
-		val packages = recentAppPackages.toList()
-		if (packages.size < 2) {
-			performGlobalAction(GLOBAL_ACTION_RECENTS)
-			return
+	// Switches to the app used before the current one; using it again switches back.
+	private fun toggleLastApp() {
+		// The current app may have been reached by stepping, which keeps the order: make it the newest.
+		currentForegroundPackage?.let { if (recentAppPackages.remove(it)) recentAppPackages.addFirst(it) }
+		for (target in recentAppPackages.toList()) {
+			if (target != currentForegroundPackage && launchRecentApp(target, keepOrder = false)) return
 		}
-
-		val currentIndex = packages.indexOf(currentForegroundPackage).let { if (it >= 0) it else 0 }
-		for (offset in 1 until packages.size) {
-			val targetPackage = packages[(currentIndex + offset) % packages.size]
-			val launchIntent = packageManager.getLaunchIntentForPackage(targetPackage) ?: continue
-			launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-			try {
-				pendingCyclePackage = targetPackage
-				startActivity(launchIntent)
-				scheduleAutoHide()
-				return
-			} catch (_: Exception) {
-				pendingCyclePackage = null
-			}
-		}
-
 		performGlobalAction(GLOBAL_ACTION_RECENTS)
+	}
+
+	// Steps through the recent apps without reordering them, so stepping back and forth is stable.
+	private fun stepRecentApp(older: Boolean) {
+		val packages = recentAppPackages.toList()
+		// Count from a launch that has not arrived yet, so quick repeated steps keep moving.
+		val index = packages.indexOf(pendingCyclePackage ?: currentForegroundPackage)
+		val targets = if (older) (index + 1 until packages.size) else (index - 1 downTo 0)
+		for (i in targets) {
+			if (launchRecentApp(packages[i], keepOrder = true)) return
+		}
+	}
+
+	// Toggles between the two keyboards chosen in the settings, or cycles through all enabled ones.
+	private fun switchKeyboard() {
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+		val enabled = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+			.enabledInputMethodList.map { it.id }
+		val pair = listOf("keyboard_a", "keyboard_b").mapNotNull { prefs.getString(it, null) }
+			.filter { it in enabled }.distinct()
+		val choices = if (pair.size == 2) pair else enabled
+		if (choices.size < 2) return
+		val current = android.provider.Settings.Secure.getString(
+			contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD
+		)
+		softKeyboardController.switchToInputMethod(choices[(choices.indexOf(current) + 1) % choices.size])
+	}
+
+	private fun launchRecentApp(target: String, keepOrder: Boolean): Boolean {
+		val launchIntent = packageManager.getLaunchIntentForPackage(target) ?: return false
+		launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+		return try {
+			pendingCyclePackage = if (keepOrder) target else null
+			startActivity(launchIntent)
+			scheduleAutoHide()
+			true
+		} catch (_: Exception) {
+			pendingCyclePackage = null
+			false
+		}
 	}
 
 	private fun isSystemNavBarVisible(): Boolean {
@@ -348,6 +382,8 @@ class NavigationOverlayService : AccessibilityService(),
 	}
 
 	private fun handleKeyboardStateChange(isKeyboardVisible: Boolean) {
+		// Before the early return: a rebuilt button may be out of step with an unchanged state.
+		keyboardButton?.visibility = if (isKeyboardVisible) View.VISIBLE else View.INVISIBLE
 		if (isKeyboardVisible == lastKeyboardState) return
 		lastKeyboardState = isKeyboardVisible
 
@@ -822,7 +858,7 @@ class NavigationOverlayService : AccessibilityService(),
 
 	val buttonColor = getCurrentButtonColor()
 
-		listOf(backIcon, homeIcon, recentIcon).forEach {
+		listOfNotNull(backIcon, homeIcon, recentIcon, keyboardButton as? ImageView).forEach {
 			if (prefs.getBoolean("mask_custom_images", true)) {
 				it.setColorFilter(buttonColor)
 			} else {
@@ -876,9 +912,11 @@ class NavigationOverlayService : AccessibilityService(),
 			return
 		}
 
-		if (actionString == "cycle_recent_apps") {
-			cycleRecentApp()
-			return
+		when (actionString) {
+			"cycle_recent_apps" -> { toggleLastApp(); return }
+			"previous_app" -> { stepRecentApp(older = true); return }
+			"next_app" -> { stepRecentApp(older = false); return }
+			"switch_keyboard" -> { switchKeyboard(); return }
 		}
 
 		if (actionString == "gesture_swipe_up" || actionString == "gesture_swipe_down") {
@@ -910,6 +948,53 @@ class NavigationOverlayService : AccessibilityService(),
 			performGlobalAction(actionId)
 			scheduleAutoHide()
 		}
+	}
+
+	// The size for all icons times the size for this button, both in percent.
+	private fun applyIconScale(icon: ImageView, type: String) {
+		val scale = prefs.getInt("icon_scale", 100) / 100f * prefs.getInt("${type}_icon_scale", 100) / 100f
+		icon.scaleX = scale
+		icon.scaleY = scale
+	}
+
+	// Puts a keyboard switch button in the free space after the last button, like the system bar. Two equal
+	// spacers keep the three main buttons centered. It only shows while a keyboard is open.
+	private fun addKeyboardButton(container: LinearLayout, isVerticalBar: Boolean, padding: Int, color: Int) {
+		fun weighted(view: View, weight: Float) = view.apply {
+			layoutParams = if (isVerticalBar) LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, weight)
+				else LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, weight)
+		}
+		// A square as thick as the bar, so the icon matches the size of the main button icons.
+		val size = getSystemNavBarThickness(resolvePosition())
+		val button = ImageView(this).apply {
+			applyIconScale(this, "keyboard")
+			val custom = prefs.getString("keyboard_image_path", null)?.let { decodeButtonImage(it) }
+			if (custom != null) setImageBitmap(custom)
+			else setImageResource(keyboardIconRes(prefs.getString("keyboard_button_icon", null)))
+			scaleType = ImageView.ScaleType.FIT_CENTER
+			setPadding(padding, padding, padding, padding)
+			if (prefs.getBoolean("mask_custom_images", true)) setColorFilter(color) else clearColorFilter()
+			setBackgroundResource(R.drawable.ripple_borderless)
+			contentDescription = getString(R.string.keyboard_button_description)
+			visibility = if (checkIsKeyboardVisible()) View.VISIBLE else View.INVISIBLE
+			setOnClickListener { executeActionDirect("switch_keyboard", 50, "keyboard") }
+		}
+		// Within the free space, the position (0 to 100) splits the room before and after the button.
+		// Below 0 it moves past the free space toward the last button, by up to its own size.
+		val setting = prefs.getInt("keyboard_button_position", 50).coerceIn(-100, 100)
+		val position = setting.coerceAtLeast(0).toFloat()
+		val end = weighted(LinearLayout(this), 1f) as LinearLayout
+		val shift = minOf(setting, 0) / 100f * size
+		val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+		if (isVerticalBar) end.translationY = shift else end.translationX = if (rtl) -shift else shift
+		end.orientation = if (isVerticalBar) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+		end.addView(weighted(View(this), position))
+		end.addView(button, if (isVerticalBar) LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, size)
+			else LinearLayout.LayoutParams(size, LinearLayout.LayoutParams.MATCH_PARENT))
+		end.addView(weighted(View(this), 100f - position))
+		container.addView(weighted(View(this), 1f), 0)
+		container.addView(end)
+		keyboardButton = button
 	}
 
 	private fun handleBarSwipe(direction: String) {
@@ -945,9 +1030,10 @@ class NavigationOverlayService : AccessibilityService(),
 		container.gravity = Gravity.CENTER
 
 		val iconPadding = dpToPx(prefs.getInt("button_padding", 10))
-		listOf(backIcon, homeIcon, recentIcon).forEach {
+		mapOf("back" to backIcon, "home" to homeIcon, "recent" to recentIcon).forEach { (type, it) ->
 			it.setPadding(iconPadding, iconPadding, iconPadding, iconPadding)
 			if (prefs.getBoolean("mask_custom_images", true)) it.setColorFilter(buttonColor) else it.clearColorFilter()
+			applyIconScale(it, type)
 		}
 
 		loadCustomImages(backIcon, homeIcon, recentIcon)
@@ -968,6 +1054,11 @@ class NavigationOverlayService : AccessibilityService(),
 
 			frame.layoutParams = lp
 			container.addView(frame)
+		}
+
+		keyboardButton = null
+		if (prefs.getBoolean("show_keyboard_button", false) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+			addKeyboardButton(container, isVerticalBar, iconPadding, buttonColor)
 		}
 
 		val buttonMap = mapOf("back" to backButton, "home" to homeButton, "recent" to recentButton)
@@ -1164,7 +1255,10 @@ class NavigationOverlayService : AccessibilityService(),
 			"hide_navbar" -> { hideOverlay(manual = true); return }
 			"show_navbar" -> { showOverlayAnimated(); return }
 			"custom_activity" -> { executeCustomActivity(prefKey); return }
-			"cycle_recent_apps" -> { cycleRecentApp(); return }
+			"cycle_recent_apps" -> { toggleLastApp(); return }
+			"previous_app" -> { stepRecentApp(older = true); return }
+			"next_app" -> { stepRecentApp(older = false); return }
+			"switch_keyboard" -> { switchKeyboard(); return }
 			"gesture_swipe_up" -> { performSwipeGesture(prefKey, "up"); return }
 			"gesture_swipe_down" -> { performSwipeGesture(prefKey, "down"); return }
 			"volume_panel" -> {

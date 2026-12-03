@@ -50,6 +50,14 @@
 	<string name="cat_override">Button Override</string>
 	<string name="cat_long_press">Long Press Actions</string>
 	<string name="cat_slide_actions">Slide Actions</string>
+	<string name="cat_keyboard_switch">Keyboard switch</string>
+	<string name="pref_keyboard_switch_sum">The Switch keyboard action toggles between these two. If one is not set, it cycles through all enabled keyboards.</string>
+	<string name="pref_keyboard_button">Keyboard button</string>
+	<string name="pref_keyboard_button_sum">Show a keyboard switch button at the end of the bar while a keyboard is open. Turn off \"Hide when keyboard appears\" in the layout settings to see it</string>
+	<string name="keyboard_not_set">Not set</string>
+	<string name="keyboard_button_description">Switch keyboard</string>
+	<string name="pref_keyboard_a">First keyboard</string>
+	<string name="pref_keyboard_b">Second keyboard</string>
 	<string name="cat_bar_swipe">Full-bar swipe</string>
 	<string name="cat_on_rotate">On Rotate</string>
 	<string name="pref_rotate_landscape">On rotate to landscape</string>
@@ -109,6 +117,16 @@
 	<string name="pref_back_image">Back Button Image</string>
 	<string name="pref_home_image">Home Button Image</string>
 	<string name="pref_recent_image">Recent Apps Button Image</string>
+	<string name="pref_keyboard_image">Keyboard Button Image</string>
+	<string name="pref_icon_scale">Icon size</string>
+	<string name="pref_icon_scale_sum">Size of all button icons in percent</string>
+	<string name="pref_button_icon_scale_sum">Size in percent, on top of the icon size for all buttons</string>
+	<string name="pref_back_icon_scale">Back icon size</string>
+	<string name="pref_home_icon_scale">Home icon size</string>
+	<string name="pref_recent_icon_scale">Recent icon size</string>
+	<string name="pref_keyboard_icon_scale">Keyboard icon size</string>
+	<string name="pref_keyboard_position">Keyboard button position</string>
+	<string name="pref_keyboard_position_sum">Place in the free space after the last button, from 0 (next to it) to 100 (at the edge). Negative values move it closer, by up to its own width</string>
 	<string name="using_default">Using default</string>
 
 	<string name="button_back">Back</string>

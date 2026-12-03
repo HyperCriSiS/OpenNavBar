@@ -200,6 +200,46 @@
 	</PreferenceCategory>
 
 	<!-- ========================= -->
+	<!-- Keyboard switch           -->
+	<!-- ========================= -->
+	<PreferenceCategory
+		app:key="cat_keyboard_switch"
+		app:title="@string/cat_keyboard_switch">
+
+		<Preference
+			app:summary="@string/pref_keyboard_switch_sum"
+			app:selectable="false" />
+
+		<SwitchPreferenceCompat
+			app:key="show_keyboard_button"
+			app:title="@string/pref_keyboard_button"
+			app:summary="@string/pref_keyboard_button_sum"
+			app:defaultValue="false" />
+
+		<com.zariep.opennavbar.EditableSeekBarPreference
+			app:key="keyboard_button_position"
+			app:title="@string/pref_keyboard_position"
+			app:summary="@string/pref_keyboard_position_sum"
+			app:defaultValue="50"
+			app:min="-100"
+			android:max="100"
+			app:showSeekBarValue="true"
+			app:dependency="show_keyboard_button" />
+
+		<!-- Entries are the enabled keyboards, filled in by ActionSettingsFragment. -->
+		<ListPreference
+			app:key="keyboard_a"
+			app:title="@string/pref_keyboard_a"
+			app:useSimpleSummaryProvider="true" />
+
+		<ListPreference
+			app:key="keyboard_b"
+			app:title="@string/pref_keyboard_b"
+			app:useSimpleSummaryProvider="true" />
+
+	</PreferenceCategory>
+
+	<!-- ========================= -->
 	<!-- Haptic -->
 	<!-- ========================= -->
 	<PreferenceCategory app:title="@string/cat_haptic">

@@ -153,6 +153,7 @@ open class SettingsFragment :
 		return when (action) {
 			"lock_screen", "screenshot" -> 28 // Android 9+
 			"all_apps" -> 31 // Android 12+
+			"switch_keyboard" -> 30 // Android 11+
 			"media_play_pause", "system_menu" -> 35 // Android 15+
 			else -> 1
 		}
@@ -266,6 +267,7 @@ open class SettingsFragment :
 					when (buttonType) {
 						"back" -> R.drawable.ic_back
 						"home" -> R.drawable.ic_home
+						"keyboard" -> NavigationOverlayService.keyboardIconRes(prefs?.getString("keyboard_button_icon", null))
 						else -> R.drawable.ic_recent
 					}
 
@@ -310,6 +312,9 @@ open class SettingsFragment :
 		}
 	}
 
+	private fun keyboardIconEntries() = resources.getStringArray(R.array.keyboard_icon_entries)
+	private fun keyboardIconValues() = resources.getStringArray(R.array.keyboard_icon_values)
+
 	private fun showImageActionDialog(buttonType: String) {
 
 		val prefs = preferenceManager.sharedPreferences
@@ -332,14 +337,24 @@ open class SettingsFragment :
 			"back" -> R.string.button_back
 			"home" -> R.string.button_home
 			"recent" -> R.string.button_recent
+			"keyboard" -> R.string.keyboard_button_description
 			else -> R.string.app_name
 		}
+
+		// The keyboard button lists its built-in icons first.
+		val builtIn = if (buttonType == "keyboard") keyboardIconEntries() else emptyArray()
 
 		AlertDialog.Builder(requireContext())
 			.setTitle(getString(titleRes))
 
 			// Main list
-			.setItems(options) { _, which ->
+			.setItems(builtIn + options) { _, picked ->
+				if (picked < builtIn.size) {
+					prefs?.edit()?.putString("keyboard_button_icon", keyboardIconValues()[picked])?.apply()
+					resetImage(buttonType)
+					return@setItems
+				}
+				val which = picked - builtIn.size
 				when {
 					which == 0 -> {
 						currentImageButton = buttonType
@@ -440,11 +455,13 @@ open class SettingsFragment :
 			}
 		}
 
-		val imageButtons = listOf("back", "home", "recent")
+		val imageButtons = listOf("back", "home", "recent", "keyboard")
 		imageButtons.forEach { btn ->
 			findPreference<Preference>("pick_${btn}_image")?.summary =
 				if (prefs.getString("${btn}_image_path", null) != null)
 					getString(R.string.summary_custom_image_set)
+				else if (btn == "keyboard")
+					keyboardIconEntries()[keyboardIconValues().indexOf(prefs.getString("keyboard_button_icon", "globe")).coerceAtLeast(0)]
 				else
 					getString(R.string.using_default)
 		}
@@ -504,6 +521,12 @@ open class SettingsFragment :
 		findPreference<Preference>("pick_recent_image")
 			?.setOnPreferenceClickListener {
 				showImageActionDialog("recent")
+				true
+			}
+
+		findPreference<Preference>("pick_keyboard_image")
+			?.setOnPreferenceClickListener {
+				showImageActionDialog("keyboard")
 				true
 			}
 
@@ -599,7 +622,7 @@ open class SettingsFragment :
 			output.write(json.toString().toByteArray())
 			output.closeEntry()
 
-			val buttons = listOf("back", "home", "recent")
+			val buttons = listOf("back", "home", "recent", "keyboard")
 
 			buttons.forEach { btn ->
 
@@ -905,6 +928,24 @@ class ActionSettingsFragment : SettingsFragment() {
 	override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
 		setPreferencesFromResource(R.xml.preferences_actions, rootKey)
 		removeIncompatiblePreferences()
+		setupKeyboardPreferences()
 		setupListeners()
+	}
+
+	private fun setupKeyboardPreferences() {
+		if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) {
+			findPreference<PreferenceCategory>("cat_keyboard_switch")?.isVisible = false
+			return
+		}
+		val pm = requireContext().packageManager
+		val keyboards = requireContext().getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+			.enabledInputMethodList
+		listOf("keyboard_a", "keyboard_b").forEach { key ->
+			findPreference<ListPreference>(key)?.apply {
+				// The empty first entry clears the choice again.
+				entries = arrayOf<CharSequence>(getString(R.string.keyboard_not_set)) + keyboards.map { it.loadLabel(pm) }
+				entryValues = arrayOf<CharSequence>("") + keyboards.map { it.id }
+			}
+		}
 	}
 }

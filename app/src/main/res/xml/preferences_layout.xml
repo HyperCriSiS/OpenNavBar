@@ -89,6 +89,15 @@
 			app:showSeekBarValue="true" />
 
 		<com.zariep.opennavbar.EditableSeekBarPreference
+			app:key="icon_scale"
+			app:title="@string/pref_icon_scale"
+			app:summary="@string/pref_icon_scale_sum"
+			app:min="25"
+			android:max="200"
+			app:defaultValue="100"
+			app:showSeekBarValue="true" />
+
+		<com.zariep.opennavbar.EditableSeekBarPreference
 			app:key="nav_offset_x"
 			app:title="@string/pref_nav_offset_x"
 			app:summary="@string/pref_nav_offset_x_sum"

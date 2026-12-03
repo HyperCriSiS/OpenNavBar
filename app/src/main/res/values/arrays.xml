@@ -36,7 +36,10 @@
 		<item>Volume Down</item>
 		<item>Swipe Up</item>
 		<item>Swipe Down</item>
-		<item>Cycle recent apps</item>
+		<item>Switch to last app</item>
+		<item>Previous app</item>
+		<item>Next app</item>
+		<item>Switch keyboard</item>
 		<item>Custom Activity</item>
 	</string-array>
 
@@ -62,6 +65,9 @@
 		<item>gesture_swipe_up</item>
 		<item>gesture_swipe_down</item>
 		<item>cycle_recent_apps</item>
+		<item>previous_app</item>
+		<item>next_app</item>
+		<item>switch_keyboard</item>
 		<item>custom_activity</item>
 	</string-array>
 
@@ -92,7 +98,10 @@
 		<item>Volume Down</item>
 		<item>Swipe Up</item>
 		<item>Swipe Down</item>
-		<item>Cycle recent apps</item>
+		<item>Switch to last app</item>
+		<item>Previous app</item>
+		<item>Next app</item>
+		<item>Switch keyboard</item>
 		<item>Custom Activity</item>
 	</string-array>
 
@@ -121,7 +130,21 @@
 		<item>gesture_swipe_up</item>
 		<item>gesture_swipe_down</item>
 		<item>cycle_recent_apps</item>
+		<item>previous_app</item>
+		<item>next_app</item>
+		<item>switch_keyboard</item>
 		<item>custom_activity</item>
+	</string-array>
+
+	<string-array name="keyboard_icon_entries">
+		<item>Globe (system)</item>
+		<item>Keyboard</item>
+		<item>Keyboard outline</item>
+	</string-array>
+	<string-array name="keyboard_icon_values">
+		<item>globe</item>
+		<item>keyboard</item>
+		<item>keyboard_outline</item>
 	</string-array>
 
 	<string-array name="nav_position_portrait_entries">

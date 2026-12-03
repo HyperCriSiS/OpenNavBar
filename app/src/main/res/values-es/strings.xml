@@ -50,6 +50,14 @@
 	<string name="cat_override">Redefinir botones</string>
 	<string name="cat_long_press">Acciones de Pulsación Larga</string>
 	<string name="cat_slide_actions">Acciones de Deslizamiento</string>
+	<string name="cat_keyboard_switch">Cambio de teclado</string>
+	<string name="pref_keyboard_switch_sum">La acción Cambiar teclado alterna entre estos dos. Si falta uno, recorre todos los teclados activados.</string>
+	<string name="pref_keyboard_button">Botón de teclado</string>
+	<string name="pref_keyboard_button_sum">Muestra un botón para cambiar de teclado al final de la barra mientras hay un teclado abierto. Desactiva \"Ocultar al usar el teclado\" en los ajustes de diseño para verlo</string>
+	<string name="keyboard_not_set">Sin definir</string>
+	<string name="keyboard_button_description">Cambiar teclado</string>
+	<string name="pref_keyboard_a">Primer teclado</string>
+	<string name="pref_keyboard_b">Segundo teclado</string>
 	<string name="cat_bar_swipe">Deslizar en toda la barra</string>
 	<string name="cat_on_rotate">Al Rotar</string>
 	<string name="pref_rotate_landscape">Al rotar a horizontal</string>
@@ -109,6 +117,16 @@
 	<string name="pref_back_image">Imagen Botón Atrás</string>
 	<string name="pref_home_image">Imagen Botón Inicio</string>
 	<string name="pref_recent_image">Imagen Botón Recientes</string>
+	<string name="pref_keyboard_image">Imagen Botón Teclado</string>
+	<string name="pref_icon_scale">Tamaño de iconos</string>
+	<string name="pref_icon_scale_sum">Tamaño de todos los iconos de botones en porcentaje</string>
+	<string name="pref_button_icon_scale_sum">Tamaño en porcentaje, sobre el tamaño de iconos de todos los botones</string>
+	<string name="pref_back_icon_scale">Tamaño icono Atrás</string>
+	<string name="pref_home_icon_scale">Tamaño icono Inicio</string>
+	<string name="pref_recent_icon_scale">Tamaño icono Recientes</string>
+	<string name="pref_keyboard_icon_scale">Tamaño icono Teclado</string>
+	<string name="pref_keyboard_position">Posición del botón de teclado</string>
+	<string name="pref_keyboard_position_sum">Lugar en el espacio libre tras el último botón, de 0 (junto a él) a 100 (en el borde). Los valores negativos lo acercan, hasta su propio ancho</string>
 	<string name="using_default">Usando predeterminado</string>
 
 	<string name="button_back">Atrás</string>
