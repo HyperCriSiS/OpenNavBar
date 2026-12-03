@@ -1,0 +1,8 @@
+- First release of this independent fork, based on OpenNavBar 0.0.6
+- Add Previous app and Next app actions; Cycle recent apps becomes Switch to last app
+- Add Switch keyboard action and an optional keyboard button in the bar
+- Add icon size for all buttons and per button
+- Add a switch for hiding in fullscreen
+- Fix the bar staying hidden after keyboard, voice input or fullscreen
+- Hide the bar at once when a keyboard opens
+- Make settings import check its values before writing
