@@ -9,7 +9,7 @@
 [![License](https://img.shields.io/github/license/HyperCriSiS/OpenNavBar)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](#-installation)
 
-This is an independent fork of [OpenNavBar by ItsZariep](https://codeberg.org/ItsZariep/OpenNavBar). It started from release 0.0.6 and is developed on its own from there. It draws its own navigation bar over the system one and lets you choose what every tap, long press and swipe does. I use it daily and changed it where it got in my way: the bar no longer gets stuck hidden, app switching works in both directions, and the keyboard can be switched from the bar.
+This is an independent fork of [OpenNavBar by ItsZariep](https://codeberg.org/ItsZariep/OpenNavBar). It started from release 0.0.6 and is developed on its own from there. It draws its own navigation bar over the system one and lets you choose what every tap, long press and swipe does. I use it daily and adapted it to my own needs, wherever the original got in my way: the bar no longer gets stuck hidden, app switching works in both directions, and the keyboard can be switched from the bar.
 
 It is not a drop-in update for the original app. It is signed with a different key, so it cannot be installed over a copy from Codeberg, IzzyOnDroid or Obtainium. Upstream changes after 0.0.6 are not pulled in automatically.
 
@@ -65,22 +65,45 @@ The options added by this fork:
 
 ## 🔀 Differences from upstream
 
-Compared with upstream release 0.0.6:
+I adapted the app to my own needs. Everything below differs from upstream release 0.0.6, the point where this fork started.
+
+### Added
+
+| Feature | What it does |
+|---|---|
+| Previous app / Next app | Two actions that step back and forth through the recently used apps, for example on a swipe along the bar |
+| Switch to last app | Replaces "Cycle recent apps": one use switches to the app used before, the next one switches back |
+| Switch keyboard | Action that toggles between two keyboards of your choice, or cycles through all enabled ones |
+| Keyboard button | Optional extra button while a keyboard is open, with adjustable position, three built-in icons or a custom image |
+| Icon size | One size for all button icons and one per button; upstream only has padding |
+| Hide in fullscreen switch | Upstream has no switch for it and always hides the bar in fullscreen apps |
+| Automatic bar height | The bar matches the height of the system navigation bar; the manual value is the fallback |
+
+### Changed behavior
 
 | Area | Upstream 0.0.6 | This fork |
 |---|---|---|
-| Hidden bar | Could stay hidden after a keyboard, voice input or fullscreen phase | A level check brings it back whenever no reason to hide remains |
-| Keyboard | Bar hides after the auto-hide delay | Bar hides at once and stays hidden while switching keyboards |
-| Fullscreen | Always hides | Switch to turn it off |
-| App switching | None | Previous app, next app and a last-app toggle |
-| Keyboard switching | None | Action and optional bar button with selectable icon |
+| Keyboard opens | Bar hides after the auto-hide delay | Bar hides at once and stays hidden while switching keyboards |
+| Slide actions | On side bars only a slide to the left counts, which is the wrong way for a bar on the left | Slide away from the screen edge on every bar position |
 | Bar swipe | Could fire more than once and blocked button presses | Fires once per gesture, works from buttons and gaps |
-| Slide actions | Upward only | Follow the bar position on left and right bars |
-| Bar height | Manual | Matches the system navigation bar, manual value as fallback |
-| Icon size | Padding only | Size for all icons and per button |
+| Rotation actions | Could run several times | Run once per orientation change and wait for the app after unlocking |
 | Restart | Kills the process | Recreates the bar without waiting for Android to rebind the service |
-| Settings import | Wrote files while reading and could crash on bad values | Checks value types, writes only after the whole file was read |
-| Build checks | None in the repository | CI builds debug and minified release and runs lint |
+| Power saver | Color changes on the next rebuild | Colors, including the keyboard button, follow power saver at once |
+| Untouched defaults | Installs that never opened a settings tab ran without the defaults shown there | The shown defaults apply: haptics off, slide actions off, long press on Back hides the bar, on Home opens all apps, on Recent takes a screenshot |
+
+### Fixed
+
+- The bar no longer stays hidden after a keyboard, voice input or fullscreen phase. A level check brings it back whenever no reason to hide remains.
+- App switching is no longer limited to two apps by keyboard or launcher events.
+- The bar is never wider than the screen.
+- Settings import checks value types and writes only after the whole file was read; a damaged file changes nothing.
+- Export, import and image picking report an error instead of crashing.
+
+### Project
+
+- CI builds the debug and the minified release APK and runs lint on every pull request.
+- Releases are signed with this fork's own key and published on GitHub only.
+- No permissions were added.
 
 Upstream development after 0.0.6 (settings rewrite, touch glow) is not merged. The fork goes its own way from here.
 
