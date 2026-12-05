@@ -89,25 +89,24 @@ I adapted the app to my own needs. Everything below differs from upstream releas
 |---|---|---|
 | Keyboard opens | Bar hides after the auto-hide delay | Bar hides at once and stays hidden while switching keyboards |
 | Slide actions | On side bars only a slide to the left counts, which is the wrong way for a bar on the left | Slide away from the screen edge on every bar position |
-| Bar swipe | Could fire more than once and blocked button presses | Fires once per gesture, works from buttons and gaps |
-| Rotation actions | Could run several times | Run once per orientation change and wait for the app after unlocking |
+| Bar swipe | Fires twice when the swipe starts between the buttons; always reads the horizontal direction, also on side bars | Fires once per gesture and follows the direction of the bar |
+| Rotation actions | Run at once, also while the phone is locked | Wait until the phone is unlocked |
 | Restart | Kills the process | Recreates the bar without waiting for Android to rebind the service |
 | Power saver | Color changes on the next rebuild | Colors, including the keyboard button, follow power saver at once |
 | Untouched defaults | Installs that never opened a settings tab ran without the defaults shown there | The shown defaults apply: haptics off, slide actions off, long press on Back hides the bar, on Home opens all apps, on Recent takes a screenshot |
 
 ### Fixed
 
-- The bar no longer stays hidden after a keyboard, voice input or fullscreen phase. A level check brings it back whenever no reason to hide remains.
-- App switching is no longer limited to two apps by keyboard or launcher events.
+- The bar no longer stays hidden after a keyboard, voice input or fullscreen phase. Upstream never cancels a hide it has scheduled, so the bar can disappear after the reason is gone. A level check now brings it back whenever no reason to hide remains.
 - The bar is never wider than the screen.
 - Settings import checks value types and writes only after the whole file was read; a damaged file changes nothing.
 - Export, import and image picking report an error instead of crashing.
 
 ### Project
 
-- CI builds the debug and the minified release APK and runs lint on every pull request.
+- CI builds the debug and the minified release APK and runs lint on every code change.
 - Releases are signed with this fork's own key and published on GitHub only.
-- No permissions were added.
+- No permissions were added. The manifest only gained a query for installed keyboards, which the keyboard choice needs.
 
 Upstream development after 0.0.6 (settings rewrite, touch glow) is not merged. The fork goes its own way from here.
 
