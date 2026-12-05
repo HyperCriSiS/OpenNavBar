@@ -29,6 +29,10 @@ It is not a drop-in update for the original app. It is signed with a different k
 
 ## 📦 Installation
 
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/HyperCriSiS/OpenNavBar"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54"></a>
+
+With [Obtainium](https://obtainium.imranr.dev/) installed, tap the badge on your phone to add the app and receive updates. Or install by hand:
+
 1. Download the APK from the [latest release](https://github.com/HyperCriSiS/OpenNavBar/releases/latest) and install it. Uninstall the original OpenNavBar first if it is installed.
 2. Open the app. On Android 13 or newer the permission switches can be grayed out: tap **Go to App Info**, open the three-dot menu and choose **Allow restricted settings**, then go back.
 3. Grant the **Notification** and **Accessibility** permissions.
