@@ -29,7 +29,7 @@ It is not a drop-in update for the original app. It is signed with a different k
 
 ## 📦 Installation
 
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/HyperCriSiS/OpenNavBar"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54"></a>
+[<img src="docs/badge_obtainium.png" alt="Get it on Obtainium" height="48">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.zariep.opennavbar%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FHyperCriSiS%2FOpenNavBar%22%2C%22author%22%3A%22HyperCriSiS%22%2C%22name%22%3A%22OpenNavBar%22%7D)
 
 With [Obtainium](https://obtainium.imranr.dev/) installed, tap the badge on your phone to add the app and receive updates. Or install by hand:
 
