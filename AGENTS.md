@@ -30,5 +30,5 @@ A change counts as checked only when:
 
 - Default branch: `main`. Pull requests are squash merged.
 - A change to the README alone is pushed straight to `main`, without a pull request.
-- A release needs approval first. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, build the signed release APK locally, tag the merge commit with the version name and attach the APK to the GitHub release.
-- The signing key and its passwords exist only on the maintainer's machine. Every release must be signed with the same key, or installed copies cannot update.
+- A release needs approval first. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, merge, then push a tag named after `versionName` on the merge commit. `.github/workflows/release.yml` builds and signs the APK, verifies the signature and creates the GitHub release with the changelog as notes.
+- The release workflow signs with the repository secrets `RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. Locally the build reads the same names from `local.properties`, with `RELEASE_STORE_FILE` pointing to the keystore outside the repository. Every release must be signed with the same key, or installed copies cannot update.
