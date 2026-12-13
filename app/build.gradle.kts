@@ -13,13 +13,19 @@ if (keystorePropertiesFile.exists()) {
 	keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
-val keystoreFile = rootProject.file("my-release-key.jks")
+// Signing values come from local.properties, or from environment variables in CI.
+fun signingValue(name: String): String? =
+	keystoreProperties.getProperty(name) ?: System.getenv(name)
+
+val keystoreFile =
+	signingValue("RELEASE_STORE_FILE")?.let { file(it) }
+		?: rootProject.file("my-release-key.jks")
 
 val hasSigning =
 	keystoreFile.exists() &&
-	keystoreProperties.containsKey("RELEASE_STORE_PASSWORD") &&
-	keystoreProperties.containsKey("RELEASE_KEY_ALIAS") &&
-	keystoreProperties.containsKey("RELEASE_KEY_PASSWORD")
+	signingValue("RELEASE_STORE_PASSWORD") != null &&
+	signingValue("RELEASE_KEY_ALIAS") != null &&
+	signingValue("RELEASE_KEY_PASSWORD") != null
 
 android {
 	namespace = "com.zariep.opennavbar"
@@ -43,11 +49,11 @@ android {
 			create("release") {
 				storeFile = keystoreFile
 				storePassword =
-					keystoreProperties["RELEASE_STORE_PASSWORD"] as String
+					signingValue("RELEASE_STORE_PASSWORD")!!
 				keyAlias =
-					keystoreProperties["RELEASE_KEY_ALIAS"] as String
+					signingValue("RELEASE_KEY_ALIAS")!!
 				keyPassword =
-					keystoreProperties["RELEASE_KEY_PASSWORD"] as String
+					signingValue("RELEASE_KEY_PASSWORD")!!
 			}
 		}
 	}
